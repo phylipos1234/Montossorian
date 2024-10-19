@@ -1,0 +1,23 @@
+/* print.css */
+@media print {
+    body {
+      -webkit-print-color-adjust: exact; 
+      color-adjust: exact; 
+    }
+  
+    .print-container {
+      padding: 20px;
+      background-color: white;
+      
+    }
+  
+    .no-print {
+      display: none;
+    }
+
+    .page-break {
+        page-break-before: always;
+      }
+  
+    /* Add more print-specific styles as needed */
+  }

@@ -1,0 +1,43 @@
+import express from 'express'
+import {
+ 
+  protect,
+  restrictTo,
+
+} from '../middleware/authMiddleware'
+// import multer from 'multer'
+// const upload = multer({dest:'uploads'})
+
+import { approveStudent, fetchStudentsAssessment, getAllStudents, getGradeStudents, getSectionStudents, getStudentRank, getStudentReport, getStudentResults, getStudentsSemesterAssessment, registerStudent } from '../controllers/studentController'
+// import { uploadFile } from '../middleware/uploadFile'
+
+const studentRoute = express.Router()
+
+
+// studentRoute.post('/',upload.fields([{
+//     name: 'profilePicture', maxCount: 1
+// },
+// {
+//     name: 'transferCertificate', maxCount: 1
+// },
+// {
+//     name: 'reportCard', maxCount: 1
+// },
+// {
+//     name:'parentProfilePicture', maxCount: 1
+// }
+// ]),uploadFile, registerStudent)
+
+studentRoute.post('/', registerStudent)
+
+studentRoute.get('/',protect,getAllStudents)
+studentRoute.get('/:studentId/rank',protect,getStudentRank)
+studentRoute.get('/:studentId/semsesterAssessment',protect,getStudentsSemesterAssessment)
+studentRoute.get('/grade/:grade',protect,getGradeStudents)
+studentRoute.get('/result/:id',protect,getStudentReport)
+studentRoute.post('/roster',protect,getStudentResults)
+studentRoute.post('/sections',protect,fetchStudentsAssessment)
+studentRoute.post('/sections/result',protect,getSectionStudents)
+studentRoute.put('/:id',protect,restrictTo('admin'),approveStudent)
+
+export default studentRoute
