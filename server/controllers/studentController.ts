@@ -134,6 +134,38 @@ export const getAllStudents = asyncError(
 )
 
 
+
+// GET Analysis ###############################################
+
+export const getStudentAnalysis = asyncError(
+  async (req: Request, res: Response) => {
+   
+    const {grade,section,year}=req.query
+    console.log("Yilal")
+    console.log(grade,section,year)
+    const enrollments= await Enrollment.find({grade,section,year}).populate({
+      path: 'student',
+      select: 'birthDate gender assessments',
+      populate: {
+        path: 'assessments',
+        select: 'totalScore course year semester grade',
+      },
+    }).exec()
+   
+    
+
+    res.status(201).json({
+      status: 'success',
+      data: enrollments
+    })
+
+    
+
+   
+  },
+)
+
+
 // For Roster Page ###############################################
 
 export const getStudentResults = asyncError(

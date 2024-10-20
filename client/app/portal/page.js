@@ -30,6 +30,8 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import Assessments from '@/componets/dashboard/Assessments'
 import MarkSheet from '@/componets/dashboard/MarkSheet'
 import SemesterReport from '@/componets/dashboard/SemeterReport'
+import Analysis from '@/componets/dashboard/Analysis'
+import { IoAnalytics } from "react-icons/io5";
 
 const page = () => {
          
@@ -146,6 +148,7 @@ const page = () => {
           { selectedTab == 'settings' && <GeneralSettings setting={settings} />}
         
           { selectedTab == 'sections' && <Sections />}
+         
           
        </>
         
@@ -168,6 +171,18 @@ const page = () => {
        </>
         
        }
+
+       
+
+{user && user.role !=='student' && <>
+          
+  { selectedTab == 'Analysis' && <Analysis user={user} />}
+         
+          
+            
+         </>
+          
+         }
       
       {/* {user && user.role !=='admin' &&<StudentDashboard />} */}
      
@@ -238,6 +253,8 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
   <div onClick={() => setSelectedTab('students')}>
       <SidebarItem icon={<PeopleIcon width={20} height={20} />} text='Students' active={selectedTab == 'students'} />
     </div>}
+
+    
     
     {user.role =='student' &&
     <div onClick={() => setSelectedTab('Grade Report')}>
@@ -257,6 +274,11 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
       </div>
         </>
   }
+
+{user.role !=='student' &&
+  <div onClick={() => setSelectedTab('Analysis')}>
+      <SidebarItem icon={<IoAnalytics width={20} height={20} />} text='Analysis' active={selectedTab == 'Analysis'} />
+    </div>}
 
  
   {/* <SidebarItem icon={<LogoutIcon width={20} height={20} />} text='Logout'  /> */}

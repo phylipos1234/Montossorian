@@ -253,7 +253,7 @@ return (
     </div>
     <div className='flex items-center justify-end w-full' >
          <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
-            <IoPrintOutline/> Print Report
+            <IoPrintOutline/> Print
           </button>
          </div>
     </div>
