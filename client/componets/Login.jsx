@@ -34,11 +34,13 @@ const router =useRouter()
             withCredentials:true
           })
             .then((response) => {
-              
              
-              if(response.data.status=='pending'){
+              if(!response.data.data.user.hasChangedPassword){
+                router.push('/portal/change-password');
+              }else if(response.data.data.user.status=='inactive'){
                 router.push('/portal/pending');
-              }else{
+              }
+              else{
                 router.push('/portal');
               }
     })
@@ -61,7 +63,7 @@ const router =useRouter()
       progress: undefined,
       theme: "light",
       
-      });;
+      });
 
 
 

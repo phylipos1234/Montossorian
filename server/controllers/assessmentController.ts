@@ -126,7 +126,8 @@ export const addCategory= asyncError(
      
        
         
-        const {name, score,grade ,studentId,section,course} = req.body; 
+        const {name, score,grade ,enrollId,section,course} = req.body; 
+
         const settings = await Setting.findOne();
         let coursesLength=10
         const gradeCourses = await Course.find({grade:grade})
@@ -141,7 +142,7 @@ export const addCategory= asyncError(
         const year = settings.calendarYear;
         try {
           // Find the student's assessment for the specified semester
-          let studentAssessment = await Assessment.findOne({ student: studentId, year, semester,course:course });
+          let studentAssessment = await Assessment.findOne({ student: enrollId, year, semester,course:course });
           const structure = await AssessmentStructure.findOne({ grade });
       
           if (!studentAssessment) {
@@ -149,12 +150,12 @@ export const addCategory= asyncError(
           
         
            
-           studentAssessment = new Assessment({ student: studentId, structure: structure._id, semester, year, grade,course, categoryScores: [{name,score}], totalScore: score });
+           studentAssessment = new Assessment({ student: enrollId, structure: structure._id, semester, year, grade,course, categoryScores: [{name,score}], totalScore: score });
            studentAssessment.calculateScores();
            await studentAssessment.save();
-          await calculateStudentSemesterScores(studentId, year, semester,score,coursesLength,grade,section);
+          await calculateStudentSemesterScores(enrollId, year, semester,score,coursesLength,grade,section);
 
-           await Student.findByIdAndUpdate(studentId, {
+           await Enrollment.findByIdAndUpdate(enrollId, {
             $push: { assessments: studentAssessment._id },
           });
            res.json({ message: 'Scores updated successfully', assessment: studentAssessment });
@@ -178,21 +179,14 @@ export const addCategory= asyncError(
           studentAssessment.totalScore = totalScore;
           studentAssessment.calculateScores();
             await studentAssessment.save();
-            await calculateStudentSemesterScores(studentId, year, semester,score,coursesLength,grade,section);
+            await calculateStudentSemesterScores(enrollId, year, semester,score,coursesLength,grade,section);
 
             res.json({ message: 'Scores updated successfully', assessment: studentAssessment });
             return;
           }
       
           
-         
-         
-      
-          // Calculate the total score based on the structure percentages
-          
-      
-          // Save the updated assessment
-         
+    
       
          
         } catch (error) {
@@ -215,34 +209,13 @@ export const addCategory= asyncError(
 
 
   // Calculate the student's semester scores
-  const calculateStudentSemesterScores = async (studentId: string, year: number, semester: string,score:number,coursesLength:number,grade:number,section:string) => {
+  const calculateStudentSemesterScores = async (enrollId: string, year: number, semester: string,score:number,coursesLength:number,grade:number,section:string) => {
     
     try {
       
      
-      const yearRemarks = await Enrollment.findOne({ student: studentId, year });
-      if (!yearRemarks) {
-        const newRemark = new Enrollment({ student: studentId, year,grade,section });
-        if(semester=="First"){
-          newRemark.firstSemester.totalScore=score
-          newRemark.firstSemester.averageScore=score/coursesLength
-        }else{
-          newRemark.secondSemester.totalScore=score
-          newRemark.secondSemester.averageScore=score/coursesLength
-        }
-        const firstTotal=newRemark.firstSemester ?newRemark.firstSemester.totalScore : 0
-        const secondTotal = newRemark.secondSemester? newRemark.secondSemester.totalScore : 0
-        
-        newRemark.average.totalScore=sumTheTwo(firstTotal , secondTotal)
-        newRemark.average.averageScore=sumTheTwo(firstTotal , secondTotal)/coursesLength
-        await newRemark.save();
-        await Student.findByIdAndUpdate(studentId, {
-          $push: { remarks: newRemark._id },
-        });
-
-       
-        return;
-      }else{
+      const yearRemarks = await Enrollment.findById(enrollId);
+     
        if(semester ==='First'){
         const total =sumTheTwo(Number(yearRemarks.firstSemester.totalScore), Number(score))
         yearRemarks.firstSemester.totalScore =Number(total)
@@ -255,13 +228,14 @@ export const addCategory= asyncError(
        }
        const firstTotal=yearRemarks.firstSemester ?yearRemarks.firstSemester.totalScore : 0
        const secondTotal = yearRemarks.secondSemester? yearRemarks.secondSemester.totalScore : 0
+       
        yearRemarks.average.totalScore=sumTheTwo(firstTotal , secondTotal)
        yearRemarks.average.averageScore=+((sumTheTwo(firstTotal , secondTotal)/coursesLength).toFixed(2))
         await yearRemarks.save();
        
         return;
        
-      }
+      
     
   } catch (error) {
     console.log("the error is ",error)
@@ -281,49 +255,29 @@ export const addCategory= asyncError(
       const semester = settings.semester;
       const year = settings.calendarYear;
        
-      const {conduct,remark,absentDays ,studentId,grade,section} = req.body; 
+      const {conduct,remark,absentDays ,studentId:enrollId,grade,section} = req.body; 
 
         try {
           
-            const yearRemarks = await Enrollment.findOne({ student: studentId, year });
-            if (!yearRemarks) {
-              const newRemark = new Enrollment({ student: studentId, year,grade,section});
-              if(semester=="First"){
-                newRemark.firstSemester.conduct=conduct
-                newRemark.firstSemester.remark=remark
-                newRemark.firstSemester.absentDays=absentDays
-
-              }else{
-                newRemark.secondSemester.conduct=conduct
-                newRemark.secondSemester.remark=remark
-                newRemark.secondSemester.absentDays=absentDays
-                
-              }
-              await newRemark.save();
-              await Student.findByIdAndUpdate(studentId, {
-                $push: { remarks: newRemark._id },
-              });
-
-              res.json({ message: 'Conduct added successfully',  newRemark });
-              return;
-            }else{
+            const enrollment = await Enrollment.findById( enrollId);
+            
 
               if(semester=="First"){
-                yearRemarks.firstSemester.conduct=conduct
-                yearRemarks.firstSemester.remark=remark
-                yearRemarks.firstSemester.absentDays=absentDays
+                enrollment.firstSemester.conduct=conduct
+                enrollment.firstSemester.remark=remark
+                enrollment.firstSemester.absentDays=absentDays
 
               }else{
-                yearRemarks.secondSemester.conduct=conduct
-                yearRemarks.secondSemester.remark=remark
-                yearRemarks.secondSemester.absentDays=absentDays
+                enrollment.secondSemester.conduct=conduct
+                enrollment.secondSemester.remark=remark
+                enrollment.secondSemester.absentDays=absentDays
               }
              
-              await yearRemarks.save();
+              await enrollment.save();
              
-              res.json({ message: 'Conduct updated successfully', yearRemarks });
+              res.json({ message: 'Conduct updated successfully', enrollment });
               return;
-            }
+           
           
         } catch (error) {
           res.status(500).json({ message: 'Error adding conduct', error });
@@ -336,15 +290,18 @@ export const addCategory= asyncError(
   export const getYearRemarks= asyncError(
     async (req: Request, res: Response): Promise<void> => {
       
-      const settings = await Setting.findOne();
-      const semester = settings.semester;
-      const year = settings.calendarYear;
+      // const settings = await Setting.findOne();
+      // const semester = settings.semester;
+      const {year,grade,section}=req.query
        
     
 
         try {
           
-            const yearRemarks = await Enrollment.find({ year });
+            const yearRemarks = await Enrollment.find({ year,grade,section }).populate({
+              path: 'student',
+              select: 'firstName middleName lastName birthDate gender'
+            });
            
               res.json({ message: 'Semester remarks successfully', data:yearRemarks });
             

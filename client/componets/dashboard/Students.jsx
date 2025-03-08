@@ -9,8 +9,6 @@ import {
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import MyModal from './Modals/MyModal';
-import { get } from 'react-hook-form';
 import AddStudent from './Modals/AddStudent';
 import CustomPagination from './CustomPagination';
 import SearchItems from './SearchItem';
@@ -37,27 +35,25 @@ function getBackgroundColor(status){
 }
 
 
-function createRange(start, end) {
-  const startGrade = parseInt(start);
-  const endGrade = parseInt(end);
 
-  
-  const range = [];
-  for (let i = startGrade; i <= endGrade; i++) {
-    range.push(i);
-  }
-  return range;
+
+const filterGradeOptions = (grades,adminGrades)=>{
+  const result  = grades.filter(item=>adminGrades.includes(item.grade))
+  return result
 }
 
 
-function Students({user}) {
+const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+
+function Students({user,setting}) {
   
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
-    const [gradeSelected,setGradeSelected]=useState(user.adminGrades.startGrade);
+    const [gradeSelected,setGradeSelected]=useState(null);
+    const [sectionSelected,setSectionSelected]=useState('A');
     const [open, setOpen] = React.useState(false);
     const [selectedStudent,setSelectedStudent]=useState(null)
-
+    const [gradeOptions, setGradeOptions] = React.useState([]);
   const toggleModal = () => setOpen(!open);
 
   const [open1, setOpen1] = React.useState(false);
@@ -75,15 +71,50 @@ function Students({user}) {
 
     const [students, setStudents] = React.useState([])
 
+    const getGradeOptions = async () => {
+      try {
+      
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=${setting.calendarYear}`,{
+          withCredentials:true
+        });
+
+        const grades = response.data.data;
+       
+        const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
+      
+        setGradeOptions(filteredGrades);
+        setGradeSelected(filteredGrades[0].grade)
+       
+        
+      } catch (error) {
+        
+          setShowerror(true);
+      }
+    };
+
+    useEffect(() => {
+      getGradeOptions()
+    }, []);
+
     const getStudents = async ()=>{
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/grade/${gradeSelected}`,{
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/grade/section?grade=${gradeSelected}&section=${sectionSelected}`,{
             
             withCredentials:true
         })
              
         .then((response) => {
-            const students = response.data.data;
-           
+            const enrollments = response.data.data || []
+           const students = enrollments.map(enrollment=>{
+            return {
+              ...enrollment.student,
+              enrollStatus:enrollment.status,
+              grade:enrollment.grade,
+              section:enrollment.section,
+              phone:enrollment.student.parentInfo.parentPhone,
+              email:enrollment.student.parentInfo.parentEmail
+
+            }
+           })
 
              setStudents(students);
              setLoading(false);
@@ -112,8 +143,12 @@ function Students({user}) {
     }
 
     useEffect(() => {
+      if(gradeSelected){
        getStudents()
+      }
       }, [gradeSelected]);
+
+     
 
       const formatedDate =(date)=>{
         const d = new Date(date);
@@ -131,19 +166,19 @@ const studentColumns = useMemo(()=>[
     footer: info => info.column.id,
   }),
   
-  columnHelper.accessor('birthDate', {
-    header: () => 'Birth Date',
-    cell: info => <i>{formatedDate(info.getValue())}</i>,
+  columnHelper.accessor('age', {
+    header: () => 'Age',
+    cell: info => info.getValue(),
     
     footer: info => info.column.id,
   }),
-  columnHelper.accessor('email', {
-    header: () => 'Email',
+  columnHelper.accessor("email", {
+    header: () => 'Parent Email',
     cell: info => info.getValue(),
     footer: info => info.column.id,
   }),
   columnHelper.accessor('phone', {
-    header: () => 'Phone',
+    header: () => 'Parent Phone',
     cell: info => info.getValue(),
     footer: info => info.column.id,
   }),
@@ -157,10 +192,10 @@ const studentColumns = useMemo(()=>[
     cell: info => info.getValue(),
     footer: info => info.column.id,
   }),
-  columnHelper.accessor('status', {
-    id: 'status',
-    header: () => 'Status',
-    cell: info => <div  className={` ${getBackgroundColor(info.getValue())}  text-white flex justify-center items-center py-1 px-2 rounded-md`}>{info.getValue()}</div>,
+  columnHelper.accessor('section', {
+    id: 'section',
+    header: () => 'Section',
+    cell: info => info.getValue(),
     
 }),
 columnHelper.display({
@@ -171,7 +206,7 @@ columnHelper.display({
 
       <VisibilityOutlinedIcon className='' />
       </button>
-      <button onClick={()=>{handleApproveStudent(props.row.original._id)}}  className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Approve</button>
+     
       </div>
      
 }),
@@ -180,6 +215,12 @@ columnHelper.display({
 
 const handleChange =(e)=>{
   setGradeSelected(e.target.value)
+
+}
+
+
+const handleSectionChange =(e)=>{
+  setSectionSelected(e.target.value)
 
 }
 
@@ -232,15 +273,35 @@ if(showerror){
                 
           
           {
-            createRange(user.adminGrades.startGrade,user.adminGrades.endGrade).map((grade)=>(
-              <MenuItem key={grade} value={grade}>{grade}</MenuItem>
+            gradeOptions.map((grade)=>(
+              <MenuItem key={grade.grade} value={grade.grade}>{grade.grade}</MenuItem>
               
             ))
           }
          
         </Select>
         </FormControl>
-               <SearchItems />
+        <FormControl sx={{ m: 1, minWidth: 120 }}>
+          <InputLabel id="section-label">Section</InputLabel>
+          <Select
+            labelId="section-label"
+            id="section"
+            value={sectionSelected}
+           
+            onChange={handleSectionChange}
+            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+          >
+                  
+                  
+            
+           {
+                sections.map((item,index)=>(
+                  <MenuItem value={item} key={index}>{item}</MenuItem>
+                ))
+           }
+          </Select>
+          </FormControl>
+               {/* <SearchItems /> */}
             </div>
     
         {/* dividing line */}

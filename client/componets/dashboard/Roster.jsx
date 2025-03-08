@@ -1,46 +1,23 @@
 'use client'
-import React, { useState,useEffect, useMemo } from 'react'
+import React, { useState,useEffect, useMemo, useRef } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-
-import CustomPagination from './CustomPagination';
-import SearchItems from './SearchItem';
-import AddGrade from './Modals/AddGrade';
 import PostRemark from './Modals/PostRemark';
-
-
+import { IoPrintOutline } from "react-icons/io5";
+import { useReactToPrint } from 'react-to-print';
+import './print.css'
 
 const columnHelper = createColumnHelper()
 
-
-function getBackgroundColor(status){
-  switch(status){
-      case 'pending':
-          return 'bg-[#FFB169]'
-      case 'approved':
-          return 'bg-[#088DA5]'
-      case 'reejected':
-          return 'bg-[#ff4c4c]'
-      default:
-       return  'bg-[#088DA5]'
-  }
+const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
 
-}
 
 
-function formatDate (date){
-  const d = new Date(date);
-  return d.toLocaleDateString();
-
-}
 
 
 const findCourseResult = (course,assessments)=>{
@@ -51,70 +28,20 @@ const findCourseResult = (course,assessments)=>{
   return null
   
 }
-const findConduct = (remarks,semester)=>{
-  
-  const result = remarks.find(remark=>remark.semester===semester)
-    if(result){
-      return result.conduct
-    }
-  return '-'
-}
 
 
-const findSemesterResult = (semester,remarks,type)=>{
-  if(remarks.length===0){
-    return null
-  }
-  const remark=remarks[0]
-  if(semester==='First'){
-    const firstResult =remark.firstSemester
-    if(firstResult){
-      return firstResult[type]
-    }else{
-      return null
-    }
-  }else if(semester ==='Second'){
-    const secondResult= remark.secondSemester
-    if(secondResult){
-      return secondResult[type]
-    }else{
-      return null
-    }
 
-  }else{
-    const averageReslt= remark.average
-    if(averageReslt){
-      return averageReslt[type]
-    }else{
-      return null
-    } 
-  }
-  
- 
-  
-}
 
-const findRemark = (remarks,semester)=>{
- 
-  const result = remarks.find(remark=>remark.semester===semester)
-    if(result){
-      return result
-    }
-  return null
-}
-
-const filterGradeOptions = (grades,start,end)=>{
-  const result  = grades.slice(start,end)
+const filterGradeOptions = (grades,adminGrades)=>{
+  const result  = grades.filter(item=>adminGrades.includes(item.grade))
   return result
 }
 
 
-function Roster({user}) {
+function Roster({user,setting}) {
     
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
-   
-    
     const [gradeSelected,setGradeSelected]=useState(null);
     const [sectionSelected,setSectionSelected]=useState('A');
     const [gradeOptions,setGradeOptions]=useState([])
@@ -126,15 +53,16 @@ function Roster({user}) {
  
 
   
-
+ const contentRef = useRef();
+  const reactToPrintFn = useReactToPrint({ contentRef })
 
 
 
   const toggleModal = (student,semester) => {
     if(student){
       setSelectedStudent(student)
-      const conduct=findSemesterResult('First',student.remarks,'conduct')
-      const remark=findSemesterResult('First',student.remarks,'remark')
+      const conduct=student[semester].conduct
+      const remark=student[semester].remark
       setRemark({
         conduct,
         remark
@@ -154,11 +82,12 @@ function Roster({user}) {
     const getGradeOptions = async () => {
       try {
           setLoading(true);
-        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
+        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
           withCredentials:true
         });
         const grades = response.data.data;
-        const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades.startGrade-1,user.adminGrades.endGrade):grades
+        const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
+     
         setGradeOptions(filteredGrades);
         setGradeSelected(filteredGrades[0]);
         setLoading(false);
@@ -172,7 +101,7 @@ function Roster({user}) {
       try {
         
           setLoading(true);
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/remarks`,{
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/remarks?year=2017&grade=${gradeSelected.grade}&section=${sectionSelected}`,{
           withCredentials:true
         });
        setLoading(false);
@@ -207,10 +136,12 @@ function Roster({user}) {
 
     const getStudents = async ()=>{
         
-        axios.post(`${process.env.NEXT_PUBLIC_API_URL}/students/sections/result`,{
-            grade:gradeSelected.grade,
-            section:sectionSelected},{
-            
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/sections/result`,
+            {
+            params:{
+              grade:gradeSelected.grade,
+              section:sectionSelected
+            },
            
             withCredentials:true
         })
@@ -231,30 +162,15 @@ function Roster({user}) {
     }
 
 
-    useEffect(() =>{
-      if(gradeOptions){
-    
-     
-      const grade=gradeOptions.find(item=>item.grade===gradeSelected.grade)
-      if(grade){
-        const secs = grade.sections.map((section) => section.name);
-        setSectionOptions(secs)
-      setSectionSelected(secs[0])
-      }
-    
-      
-      
-    }
-    
-    },[gradeSelected])
+   
 
     useEffect(() => {
       getGradeOptions()
-      getStudentRemarks()
+   
     }, []);
     useEffect(() => {
        if(gradeSelected && sectionSelected){
-
+        getStudentRemarks()
       getStudents()
     }
      }, [gradeSelected,sectionSelected]);
@@ -266,14 +182,7 @@ function Roster({user}) {
 
 
   
-      
-
-      const formatedDate =(date)=>{
-        const d = new Date(date);
-     
-        return d.toLocaleDateString();
-      }
-
+ 
      
 
 
@@ -355,7 +264,7 @@ if(showerror){
                   
             
            {
-                sectionOptions.map((item,index)=>(
+                sections.map((item,index)=>(
                   <MenuItem value={item} key={index}>{item}</MenuItem>
                 ))
            }
@@ -371,7 +280,11 @@ if(showerror){
           <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
   
   
-    <div className="overflow-x-auto">
+    <div ref={contentRef} className="overflow-x-auto p-6">
+      <div className=" w-full md:px-6 font-Montserrat printonly " >
+        <h1 className="text-2xl font-semibold font-Roboto text-[#1c643c] mt-4">Roster Management for grade {gradeSelected.grade}</h1>
+
+      </div>
     <table className="min-w-full bg-white border border-gray-200 shadow-md rounded-lg overflow-hidden">
       <thead className="bg-gray-50 text-gray-700 uppercase tracking-wide">
         <tr>
@@ -386,7 +299,7 @@ if(showerror){
           <th className="py-3 px-2 text-left">Ave</th>
           <th className="py-3 px-2 text-left">Con</th>
           <th className="py-3 px-2 text-left">Rank</th>
-          <th className="py-3 px-2 text-left">Action</th>
+          <th className="py-3 px-2 text-left no-print">Action</th>
         </tr>
       </thead>
       <tbody className="divide-y border divide-gray-200 ">
@@ -397,13 +310,13 @@ if(showerror){
 
           <tr className='border '>
             <td rowSpan='4' className=" px-2 border">
-              {`${student.firstName} ${student.middleName} ${student.lastName}`}
+              {`${student.student.firstName} ${student.student.middleName} ${student.student.lastName}`}
             </td>
             <td rowSpan='4' className=" px-2 border">
-              {student.age}
+              {student.student.age}
             </td>
             <td rowSpan='4' className=" px-2 border">
-              {student.gender}
+              {student.student.gender}
             </td>
 
           </tr>
@@ -419,14 +332,14 @@ if(showerror){
              
 
 
-              <td className="py-1.5 px-2 border">{findSemesterResult('First',student.remarks,'totalScore')}</td>
-              <td className="py-1.5 px-2 border">{findSemesterResult('First',student.remarks,'averageScore')}</td>
-              <td className="py-1.5 px-2 border">{findSemesterResult('First',student.remarks,'conduct')}</td>
+              <td className="py-1.5 px-2 border">{student.firstSemester.totalScore}</td>
+              <td className="py-1.5 px-2 border">{student.firstSemester.averageScore}</td>
+              <td className="py-1.5 px-2 border">{student.firstSemester.conduct}</td>
              
               
               <td rowSpan='4'  className="py-1.5 px-2 border">{indexF+1}</td>
-              <td   className="py-1.5 px-2 border">
-                <button onClick={()=>toggleModal(student,'First')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
+              <td   className="py-1.5 px-2 border no-print">
+                <button onClick={()=>toggleModal(student,'firstSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm ' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
               </td>
              
             </tr>
@@ -440,11 +353,11 @@ if(showerror){
 
 
               
-              <td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'totalScore')}</td>
-              <td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'averageScore')}</td>
-              <td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'conduct')}</td>
-                <td   className="py-1.5 px-2 border">
-                <button onClick={()=>toggleModal(student,'Second')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
+<td className="py-1.5 px-2 border">{student.secondSemester.totalScore}</td>
+              <td className="py-1.5 px-2 border">{student.secondSemester.averageScore}</td>
+              <td className="py-1.5 px-2 border">{student.secondSemester.conduct}</td>
+                <td   className="py-1.5 px-2 border no-print">
+                <button onClick={()=>toggleModal(student,'secondSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
               </td>
             </tr>
 
@@ -458,8 +371,8 @@ if(showerror){
 
 
               
-<td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'totalScore')}</td>
-<td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'averageScore')}</td>
+<td className="py-1.5 px-2 border">{student?.average?.totalScore}</td>
+              <td className="py-1.5 px-2 border">{student?.average?.averageScore}</td>
             </tr>
            
            
@@ -485,6 +398,12 @@ if(showerror){
   </tbody>
     </table>
   </div>
+
+   <div   className='flex items-center justify-end w-full' >
+           <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
+              <IoPrintOutline/> Print
+            </button>
+           </div>
   <PostRemark open={open} toggleModal={toggleModal} user={user} selectedStudent={selectedStudent} remark={remark} postStudentRemark={postStudentRemark} />
   </div>
     

@@ -20,19 +20,7 @@ const studentSchema = new Schema({
     type: String,
     required: [true, 'please provide user name'],
   },
-  email: {
-    type: String,
-    
-    unique: true,
-    lowercase: true,
-    
-  },
-  phone: {
-    type: String,
-    
-    unique: true,
-   
-  },
+
   birthDate: {
     type: Date,
     required: [true, 'please provide your birth date'],
@@ -42,21 +30,13 @@ const studentSchema = new Schema({
     required: [true, 'please provide your gender'],
     enum: ['Male', 'Female'],
   },
-  grade: {
-    type: Number,
-    required: [true, 'please provide your grade'],
-  },
-  section:{
-    type: String,
-    default: 'A',
-    
-  },
+ 
   assessments: [{
     type: Schema.Types.ObjectId,
     ref: 'Assessment',
   }],
   
-  remarks:[{
+  enrollments:[{
     type: Schema.Types.ObjectId,
     ref: 'Enrollment',
     
@@ -85,25 +65,12 @@ const studentSchema = new Schema({
         required: [true, 'please provide mother last name'],
 
     },
-    birthPlace:{
-        country: {
-            type: String,
-            required: [true, 'please provide your country'],
-        },
-        city: {
-            type: String,
-            required: [true, 'please provide your city'],
-        },
-        subCity: {
-            type: String,
-            required: [true, 'please provide your sub-city'],
-        },
-        woreda: {
-            type: String,
-            required: [true, 'please provide your woreda'],
-        },
-    },
-    currentAddress:{
+   
+    address:{
+      country:{
+        type: String,
+        required: [true, 'please provide your country'],
+      },
         
         city: {
             type: String,
@@ -146,6 +113,7 @@ const studentSchema = new Schema({
   
 password:{
         type: String,
+        select: false,
         required: [true, 'please provide password'],
     },
   parentInfo: {

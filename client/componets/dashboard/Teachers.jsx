@@ -8,56 +8,34 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import MyModal from './Modals/MyModal';
-import { get } from 'react-hook-form';
-import AddStudent from './Modals/AddStudent';
-import AddGrade from './Modals/AddGrade';
+import swal from 'sweetalert2';
 import CustomPagination from './CustomPagination';
 import SearchItems from './SearchItem';
 import AddTeacher from './Modals/AddTeacher';
-import AssignTeacher2 from './Modals/AssignTeacher2';
+import AssignClasses from './Modals/AssignClasses';
+import AssignHomeRoomSection from './Modals/AssignHomeRoomSection';
 
 
 const columnHelper = createColumnHelper()
 
 
-function getBackgroundColor(status){
-  switch(status){
-      case 'pending':
-          return 'bg-[#FFB169]'
-      case 'approved':
-          return 'bg-[#088DA5]'
-      case 'reejected':
-          return 'bg-[#ff4c4c]'
-      default:
-       return  'bg-[#088DA5]'
-  }
-
-
+const filterGradeOptions = (grades,adminGrades)=>{
+  const result  = grades.filter(item=>adminGrades.includes(item.grade))
+  return result
 }
 
-function findSection(sections,id){
-  const foundSection=sections.find(section=>section._id==id)
-  if(foundSection){
-    return foundSection.gradeName+foundSection.name
-  }
-  return 'Not Assigned'
 
-}
-
-function Teachers() {
+function Teachers({user,setting}) {
     const [grade,setGrade]=useState(10);
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
     const [sections, setSections] = useState(null);
-    const [subject, setSubject] = useState("");
-    const [gradeSelected,setGradeSelected]=useState(10);
     const [selectedTeacher,setSelectedTeacher]=useState(null);
     const [open, setOpen] = React.useState(false);
+    const [open1, setOpen1] = React.useState(false);
+    const [open2, setOpen2] = React.useState(false);
   const toggleModal = () => setOpen(!open);
 
-  const [open1, setOpen1] = React.useState(false);
  
 
     const [teachers, setTeachers] = React.useState([])
@@ -72,37 +50,138 @@ function Teachers() {
       }else{
         setSelectedTeacher(null)
       }
+     
       setOpen1(!open1);
+      
+    }
+
+    const toggleModal2 = (teacher) => {
+      if(teacher){
+        setSelectedTeacher(teacher)
+      }else{
+        setSelectedTeacher(null)
+      }
+     
+      setOpen2(!open2);
+      
     }
 
 
+    const doDelete = async(id) => {
+      try {
+       
+        swal.fire({
+            title: 'Loading...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton:false,
+            
+            iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+            
+             
+          
+          
+            });
+            await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/users/${id}`,{
+              withCredentials: true,
+            });
+
+            getTeahcers()
+            swal.close()
+            swal.fire("Success", "Teacher delted successfuly.", "success");
+        
+    } catch (error) {
+
+        swal.fire("Cancelled","something went wrong", "error");
+        
+    }
+        
+    }
+
+    const handleStatusChange = async (id,status) => {
+      try {
+       
+        swal.fire({
+            title: 'Loading...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton:false,
+            
+            iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+            
+             
+          
+          
+            });
+            await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/users/${id}/status`,{
+              status
+            },{
+              withCredentials: true,
+            });
+
+           getTeahcers()
+            swal.close()
+            swal.fire("Success", "Status changed successfuly.", "success");
+        
+    } catch (error) {
+
+        swal.fire("Cancelled","something went wrong", "error");
+        
+    }
+    }
+
+    const handleDeleteTeacher = async (id) => {
+      try {
+        swal.fire({
+          title: "Are you sure?",
+         
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonText: `Yes, Delete it!`,
+          cancelButtonText: "No, keep it",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+          
+            doDelete(id)
+        
+            
+          } else if (result.dismiss === swal.DismissReason.cancel) {
+  
+            // swal.fire("Cancelled", "Your group is safe :)", "error");
+          }
+        });
+        
+      } catch (error) {
+        
+      }
+    }
+
+
+    
 
     const getGradeOptions = async () => {
       try {
-          setLoading(true);
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
+      
+        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=${setting.calendarYear}`,{
           withCredentials:true
         });
-        const grades = response.data.data;
 
-        const allSections = grades.flatMap(grade => 
-          grade.sections.map(section => ({
-            ...section,
-            gradeName: grade.grade,
-            gradeId: grade._id
-          }))
-        );
-        setSections(allSections);
-        setGradeOptions(grades);
-        setLoading(false);
+        const grades = response.data.data;
+       
+        const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
+      
+        setGradeOptions(filteredGrades);
+       
+        
       } catch (error) {
-          setLoading(false);
+        
           setShowerror(true);
       }
     };
 
+ 
     const getTeahcers = async ()=>{
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users`,{
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users?role=teacher`,{
             withCredentials:true
         })
              
@@ -123,19 +202,14 @@ function Teachers() {
 
     useEffect(() => {
        getTeahcers()
-       getGradeOptions();
+       getGradeOptions()
+      
       }, []);
 
    
       
 
-      const formatedDate =(date)=>{
-        const d = new Date(date);
-     
-        return d.toLocaleDateString();
-      }
-
-
+      
 
 const teachersColumn = useMemo(()=>[
   columnHelper.accessor(row=>`${row.firstName} ${row.middleName} ${row.lastName}`, {
@@ -167,29 +241,34 @@ const teachersColumn = useMemo(()=>[
     
   }),
   columnHelper.accessor('homeroomFor', {
-    header: () => 'HomeRoom SEction',
-    cell: info => sections?findSection(sections,info.getValue()):'Not Assigned',
+    header: () => 'HomeRoom Section',
+    cell: info => <HomeRoomCell teacher={info.row.original} toggleModal={toggleModal1} />,
     
   }),
   columnHelper.accessor('classes', {
     header: () => 'Classes',
-    cell: info =>  !info.getValue()? 'No class': <div className='flex items-center gap-1'>{info.getValue().map((item,index)=><span key={index} className='bg-[#1976d2] text-white px-2 py-1 rounded-md'>{item.grade}{item.section},{item.subject.name.substring(0, 3)} </span>)}</div>,
+    cell: info =>  <button onClick={()=>toggleModal2(info.row.original)} className='bg-[#232a32] font-Montserrat px-3 text-white  py-1 rounded-md'>View</button>,
+    
+  }),
+  columnHelper.accessor('status', {
+    header: () => 'Status',
+    cell: info => <span className={`${info.getValue()==='active'?' text-green-600 ':' text-red-500'}`}>{info.getValue()}</span>,
     
   }),
   
   
 columnHelper.display({
-    id: 'action',
+    id: 'delete',
     header: () => 'Actions',
-     cell: (props) =><button  onClick={()=>toggleModal1(props.row.original)}  className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Assign Classes</button>,
+     cell: (props) =><div className='flex items-center gap-3' >
+       <button onClick={()=>handleStatusChange(props.row.original._id,props.row.original.status=== 'active'?'inactive':'active')}  className={`${props.row.original.status==='inactive'?'bg-[#14863a]':'bg-[#da6d25]'}  text-white flex justify-center items-center py-1 px-2 rounded-md`}>{props.row.original.status==='active'?'Deactivate':'Activate'}</button>
+      <button onClick={()=>handleDeleteTeacher(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>
+     </div>,
 }),
 
 ],[sections])
 
-const handleChange =(e)=>{
-  setGrade(e.target.value)
 
-}
 
 
     const table = useReactTable({
@@ -232,26 +311,7 @@ if(showerror){
         </div>
         
        <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
-       <FormControl sx={{ m: 1, minWidth: 120 }}>
-        <InputLabel id="demo-simple-select-helper-label">Grade</InputLabel>
-        <Select
-          labelId="demo-simple-select-helper-label"
-          id="demo-simple-select-helper"
-          value={grade}
-          label="Grade"
-          onChange={handleChange}
-          sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-        >
-                
-                
-          <MenuItem value={1}>
-           All
-          </MenuItem>
-          <MenuItem value={10}>10</MenuItem>
-          <MenuItem value={20}>11</MenuItem>
-          <MenuItem value={30}>12</MenuItem>
-        </Select>
-        </FormControl>
+       
                <SearchItems />
             </div>
     
@@ -306,7 +366,15 @@ if(showerror){
         <CustomPagination />
        
       <AddTeacher open={open} toggleModal={toggleModal} gradeOptions={gradeOptions} getTeahcers={getTeahcers} />
-      <AssignTeacher2 open={open1} toggleModal={toggleModal1} gradeOptions={gradeOptions} selectedTeacher={selectedTeacher} getTeahcers={getTeahcers} />
+
+      <AssignHomeRoomSection open={open1} toggleModal={toggleModal1} gradeOptions={gradeOptions} selectedTeacher={selectedTeacher} getTeahcers={getTeahcers} />
+
+
+   
+      
+      {selectedTeacher &&  <AssignClasses open={open2} toggleModal={toggleModal2} gradeOptions={gradeOptions} selectedTeacher={selectedTeacher} getTeahcers={getTeahcers} />}
+     
+      
      
 
       
@@ -316,3 +384,13 @@ if(showerror){
 }
 
 export default Teachers
+
+
+
+const HomeRoomCell = ({teacher,toggleModal})=>{
+  return <div className='flex items-end gap-3' >
+    {teacher.isHomeRoom && teacher.homeroomFor && <span className='text-lg' >{teacher.homeroomFor.grade} {teacher.homeroomFor.section}</span>}
+    {teacher.isHomeRoom?<button onClick={()=>toggleModal(teacher,'homeroom')} className='bg-[#eae17c] font-Montserrat px-3 text-white  py-1 rounded-md'>Edit</button>:<button onClick={()=>toggleModal(teacher,'homeroom')} className='bg-[#232a32] font-Montserrat px-3 text-white  py-1 rounded-md'>Assign</button>
+    }
+  </div>
+}

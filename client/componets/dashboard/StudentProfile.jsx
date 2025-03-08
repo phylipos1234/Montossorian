@@ -14,7 +14,7 @@ const StudentProfile = ({open,toggleModal,student}) => {
 
     <div className="flex flex-col h-full text-2xl  font-Poppins p-4 ">
             <div className='flex justify-end items-center '>
-                <CloseIcon className="w-10 h-10 hover:cursor-pointer" onClick={toggleModal} />
+                <CloseIcon className="w-10 h-10 hover:cursor-pointer" onClick={()=>toggleModal()} />
             </div>
 
 

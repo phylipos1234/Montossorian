@@ -81,99 +81,6 @@ const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M
 export default function AddTeacher({open,toggleModal,gradeOptions,getTeahcers}) {
 
   
-  const [selectedClasses, setSelectedClasses] = React.useState([]);
-  const [selectedSection, setSelectedSection] = React.useState(null);
-  const [selectedSubject, setSelectedSubject] = React.useState(null);
-  const [selectedGrade, setSelectedGrade] = React.useState(null);
-  const [subjectOptions, setSubjectOptions] = React.useState([]);
-  const [sectionOptions, setSectionOptions] = React.useState([]);
-  const [homeroomFor, setHomeroomFor] = React.useState({grade: null, section: null});
-
-  
-
-
-  const handleHomeroomForChange = (event) => {
-    const {
-      target: { value, name },
-    } = event;
-
-    setHomeroomFor((prev) => ({ ...prev, [name]: value }));
-  };
- 
-  const handleGradeChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    setSelectedGrade(
-     
-       value
-    );
-  };
-
-  const handleSectionChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    setSelectedSection(
-
-      value
-    );
-  };
- 
-
-
-  const handleSubjectChange = (event) => {  
-    const {
-      target: { value },
-    } = event;
-    setSelectedSubject(
-
-      value
-    );
-  };
-
-  const handleClassesAdd = () => {
-    setSelectedClasses([...selectedClasses,{grade:selectedGrade,section:selectedSection,subject:selectedSubject}]);
-
-    setSelectedGrade(null);
-    setSelectedSection(null);
-    setSelectedSubject(null);
-  }
-  
-
-  const handleClassesRemove = (index) => {
-    setSelectedClasses(selectedClasses.filter((_, i) => i !== index));
-  }
-
-
-  
-
-  useEffect(() =>{
-    if(selectedGrade){
-      const subjects = gradeOptions.find(grade => grade.grade === selectedGrade)?.courses;
-      const subjectNames = subjects ? subjects.map(subject => subject.name) : [];
-      const sectionsSize = gradeOptions.find(grade => grade.grade === selectedGrade)?.sections.length;
-      const gradeSections = sectionsSize ? sections.slice(0, sectionsSize) : [];
-      setSectionOptions(gradeSections);
-      setSubjectOptions(subjectNames);
-    }
-  
-  },[selectedGrade]);
-
-  useEffect(() =>{
-    if(homeroomFor.grade){
-     
-      const sectionsSize = gradeOptions.find(grade => grade.grade === homeroomFor.grade)?.sections.length;
-      const gradeSections = sectionsSize ? sections.slice(0, sectionsSize) : [];
-      setSectionOptions(gradeSections);
-     
-    }
-  
-  },[homeroomFor.grade]);
-
-  
-    const router= useRouter()
-   
 
       const { register, handleSubmit,reset, formState: { errors,isLoading,isValid } } = useForm({
         resolver: yupResolver(schema),
@@ -182,7 +89,6 @@ export default function AddTeacher({open,toggleModal,gradeOptions,getTeahcers}) 
       });
 
 
-      const [profilePic, setProfilePic] = useState(null)
 
      
      
@@ -204,7 +110,7 @@ export default function AddTeacher({open,toggleModal,gradeOptions,getTeahcers}) 
           
           
             });
-            const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/users/add-user`, teacherData,{
+            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/users/add-user`, teacherData,{
               withCredentials: true,
             });
 
@@ -237,12 +143,7 @@ export default function AddTeacher({open,toggleModal,gradeOptions,getTeahcers}) 
         </div>
         <h1 className=' border-b font-Space'>Add New Teacher</h1>
  
-        {/* <div className=" mt-4 w-full py-3 border border-dashed mb-4 flex flex-col justify-center items-center ">
-        <div className='border  p-2'>
-      
-        </div>
-        <h1 className=' text-sm' >Profile picture</h1>
-        </div> */}
+        
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className='flex flex-col sm:flex-row justify-between gap-5 pb-4'>
         <div className="flex-1  w-full" >

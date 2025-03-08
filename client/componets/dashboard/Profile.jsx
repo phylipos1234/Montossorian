@@ -19,8 +19,10 @@ const Profile = ({profiledata}) => {
            
               
                 <p><span className=' font-semibold'>Full Name</span>: {profiledata.firstName+ " " +profiledata.lastName}</p>
-                <p><span className=' font-semibold'>Phone</span>: {profiledata.phone}</p>
-                <p><span className=' font-semibold'>Email</span>:{profiledata.email}</p>
+               {profiledata.role !=="student" && <p><span className=' font-semibold'>Phone</span>: {profiledata.phone}</p>}
+                {profiledata.role !=="student" && <p><span className=' font-semibold'>Email</span>:{profiledata.email}</p>}
+                {profiledata.role ==="student" && <p><span className=' font-semibold'>Grade</span>: {profiledata.grade}</p>}
+                {profiledata.role ==="student" && <p><span className=' font-semibold'>Section</span>:{profiledata.section}</p>}
                 <p><span className=' font-semibold'>Role</span>: {profiledata.role}</p>
              
                 

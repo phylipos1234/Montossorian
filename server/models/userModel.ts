@@ -20,6 +20,10 @@ const userSchema: Schema = new Schema({
     type: String,
     required: [true, 'please provide user name'],
   },
+  status:{
+    type:String,
+    default:'active'
+  },
 
   email: {
     type: String,
@@ -49,9 +53,12 @@ const userSchema: Schema = new Schema({
   },
   classes: [
     {
-      grade:Number,
+      grade:String,
       section:String,
-      subject:Object,
+      subject:{
+        type:Schema.Types.ObjectId,
+        ref:'Course'
+      },
     }
 
   ],
@@ -78,15 +85,9 @@ const userSchema: Schema = new Schema({
   role: {
     type: String,
     default: 'student',
-    enum: ['student',  'teacher', 'admin','surperAdmin'],
+    enum: ['student',  'teacher', 'admin','superAdmin'],
   },
-  adminGrades:{
-    type:Object,
-    default:{
-      startGrade:null,
-      endGrade:null
-    }
-  },
+  adminGrades:[],
   
   
   passwordChangedAt: Date,

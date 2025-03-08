@@ -48,7 +48,7 @@ function SemesterReport({user,settings}) {
    const getStudentResult = async ()=>{
     try {
         setLoading(true);
-     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/${user._id}/semsesterAssessment`,{
+     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/${user.enrollmentId}/semsesterAssessment`,{
         withCredentials:true
     })
        const data = response.data.data
@@ -65,7 +65,7 @@ function SemesterReport({user,settings}) {
    const getGradeCourses = async ()=>{
     try {
         setLoading(true);
-        const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grade/${gradeSelected}`,{
+        const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grade/${user.grade}`,{
             withCredentials:true
         })
         const data = response.data.data || []
@@ -85,7 +85,7 @@ function SemesterReport({user,settings}) {
     const getAssessmentStructure = async ()=>{
         try {
             setLoading(true);
-         const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/structure/${gradeSelected}`,{
+         const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/structure/${user.grade}`,{
                 withCredentials:true
             })
            const data = response.data
@@ -237,8 +237,8 @@ return (
                 </thead>
                 <tbody>
                 { gradeCourses.map(course=>(
-                        <tr key={course._id} className='border'>
-                            <td className='border px-2'>{course.name}</td>
+                        <tr key={course._id} className='border py-2'>
+                            <td className='border p-2'>{course.name}</td>
                             {assessmentCategories.map(category=>(
                                
                                 <td className='border px-2'>{findScore(course._id,category.name)} </td>

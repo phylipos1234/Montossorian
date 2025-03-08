@@ -11,37 +11,25 @@ interface Section {
 
 // Define the Grade interface
 interface Grade extends Document {
-  grade: number;
-  sections: Section[];
+  grade: String;
+  year: Number;
   courses: Schema.Types.ObjectId[];
   assignTeacherToSection(sectionId: string, teacherId: string): Promise<void>;
   addStudent(studentId: string): Promise<void>;
 }
 
-// Grade Schema
+
 const gradeSchema = new Schema<Grade>({
     grade: {
-      type: Number,
+      type: String,
       required: true,
       unique: true,
     },
-    sections: [
-      {
-        name: {
-          type: String,
-          required: true,
-        },
-        homeroom: {
-          type: Schema.Types.ObjectId,
-          ref: 'User',
-        },
-        totalStudents: {
-          type: Number,
-          required: true,
-          default: 0,
-        },
-      },
-    ],
+    year: {
+      type: Number,
+      required: true,
+    },
+    
     courses: [
       {
         type: Schema.Types.ObjectId,
@@ -52,43 +40,9 @@ const gradeSchema = new Schema<Grade>({
     timestamps: true,
   });
   
-  // Pre-save middleware to initialize the first section
-  gradeSchema.pre('save', function (next) {
-    if (this.isNew) {
-      this.sections.push({
-        name: 'A',
-        
-        totalStudents: 0,
-      });
-    }
-    next();
-  });
+
   
-  // Method to add a student and handle section creation
-  gradeSchema.methods.addStudent = async function (studentId: string) {
-    const lastSection = this.sections[this.sections.length - 1];
-    // let sectionToUpdate;
-  
-    if (lastSection.totalStudents < 40) {
-      lastSection.totalStudents += 1;
-      // sectionToUpdate = lastSection;
-    } else {
-      const newSectionName = String.fromCharCode(lastSection.name.charCodeAt(0) + 1);
-      const newSection = {
-        name: newSectionName,
-        homeroom: null, 
-        totalStudents: 1,
-      };
-      this.sections.push(newSection);
-      // sectionToUpdate = newSection;
-    }
-  
-    await this.save();
-  
-    // Update the student's section field
-  //  await Student.findByIdAndUpdate(studentId, { section: sectionToUpdate.name });
-    
-  };
+ 
   
 
   
@@ -138,13 +92,17 @@ const enrollment = new Schema({
     required: true
   },
   grade: {
-    type: Number,
+    type: String,
     required: true
   },
   section: {
     type: String,
     required: true
   },
+  assessments: [{
+    type: Schema.Types.ObjectId,
+    ref: 'Assessment',
+  }],
   firstSemester: {
     totalScore: {
       type: Number,
@@ -236,11 +194,16 @@ const courseSchema = new Schema({
        
         
     },
+    isDeleted:{
+      type: Boolean,
+      default:false
+    },
     grade: {
-        type: Number,
+        type: String,
         
         required: true
     },
+    
     
 }, {
     timestamps: true

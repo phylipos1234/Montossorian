@@ -93,7 +93,7 @@ const schema = yup.object().shape({
 
 
   const onSubmit = async(data) => {
-    const {conduct, remark} = data
+    const {conduct, remark,absentDays} = data
     try {
         toggleModal()
        
@@ -110,7 +110,7 @@ const schema = yup.object().shape({
           
             });
 
-            postStudentRemark(selectedStudent._id,conduct,remark)
+            postStudentRemark(selectedStudent._id,conduct,remark,absentDays)
            
 
             reset()
@@ -157,6 +157,7 @@ const schema = yup.object().shape({
               <FormControl sx={{ m: 1, width: "100%" }}>
                 <InputLabel id="conduct">Conduct</InputLabel>
                 <Select
+                  disabled={user.role !== "teacher"}
                   labelId="conduct"
                   value={watchConduct}
                   {...register("conduct")}
@@ -180,6 +181,7 @@ const schema = yup.object().shape({
           <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Absent days</h1>
           <input
             type="text"
+            disabled={user.role !== "teacher"}
             placeholder="10"
             {...register("absentDays")}
             
@@ -200,7 +202,7 @@ const schema = yup.object().shape({
               </h1>
              
 
-              <textarea value={watchRemark} {...register("remark")}
+              <textarea disabled={user.role !== "teacher"} value={watchRemark} {...register("remark")}
                 className=" p-2 w-full  h-56 placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f4f5f0]"
 
                >

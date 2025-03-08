@@ -28,17 +28,18 @@ const studentRoute = express.Router()
 // }
 // ]),uploadFile, registerStudent)
 
-studentRoute.post('/', registerStudent)
 
+
+studentRoute.post('/register',registerStudent)
 studentRoute.get('/',protect,getAllStudents)
 studentRoute.get('/analysis',protect,getStudentAnalysis)
 studentRoute.get('/:studentId/rank',protect,getStudentRank)
-studentRoute.get('/:studentId/semsesterAssessment',protect,getStudentsSemesterAssessment)
-studentRoute.get('/grade/:grade',protect,getGradeStudents)
+studentRoute.get('/:enrollmentId/semsesterAssessment',protect,getStudentsSemesterAssessment)
+studentRoute.get('/grade/section',protect,getGradeStudents)
 studentRoute.get('/result/:id',protect,getStudentReport)
 studentRoute.post('/roster',protect,getStudentResults)
-studentRoute.post('/sections',protect,fetchStudentsAssessment)
-studentRoute.post('/sections/result',protect,getSectionStudents)
+studentRoute.get('/sections/assessment',protect,fetchStudentsAssessment)
+studentRoute.get('/sections/result',protect,getSectionStudents)
 studentRoute.put('/:id',protect,restrictTo('admin'),approveStudent)
 
 export default studentRoute

@@ -12,7 +12,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import WindowIcon from '@mui/icons-material/Window';
 import Students from '@/componets/dashboard/Students'
-
+import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import { useRouter } from 'next/navigation'
 import LoadingScreen from '@/componets/LoadingScreen'
 import Sidebar, { SidebarItem } from '@/componets/dashboard/SideBar'
@@ -32,6 +32,7 @@ import MarkSheet from '@/componets/dashboard/MarkSheet'
 import SemesterReport from '@/componets/dashboard/SemeterReport'
 import Analysis from '@/componets/dashboard/Analysis'
 import { IoAnalytics } from "react-icons/io5";
+import Registration from '@/componets/Registeration/Registration'
 
 const page = () => {
          
@@ -65,7 +66,10 @@ const page = () => {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users/me`,{
         withCredentials:true
       });
-     
+      if(res.data.data.user.status=='inactive'){
+        router.push('/portal/pending');
+        return
+      }
       setUser(res.data.data.user)
       localStorage.setItem('user',JSON.stringify(res.data.data.user))
       setIsLoading(false)
@@ -138,16 +142,16 @@ const page = () => {
       
        {user && (user.role=='admin' || user.role=='superAdmin') && <>
           
-          {selectedTab == 'students' && <Students user={user} />}
-          {user.role=='superAdmin' && selectedTab == 'admins' && <Admins />}
-          {user.role=='superAdmin' && selectedTab == 'students' && <SuperAdminStudents />}
-          { selectedTab == 'teachers' && <Teachers />}
-          { selectedTab == 'courses' && <Courses />}
+          {selectedTab == 'students' && <Students user={user} setting={settings} />}
+          {user.role=='superAdmin' && selectedTab == 'admins' && <Admins setting={settings} />}
+          {/* {user.role=='superAdmin' && selectedTab == 'students' && <SuperAdminStudents />} */}
+          { selectedTab == 'teachers' && <Teachers user={user} setting={settings} />}
+          { selectedTab == 'courses' && <Courses user={user} setting={settings}  />}
           { selectedTab == 'assessments' && <Assessments user={user} />}
-          { selectedTab == 'roster' && <Roster user={user} />}
+          { selectedTab == 'roster' && <Roster user={user} setting={settings} />}
           { selectedTab == 'settings' && <GeneralSettings setting={settings} />}
         
-          { selectedTab == 'sections' && <Sections />}
+          {/* { selectedTab == 'sections' && <Sections />} */}
          
           
        </>
@@ -156,8 +160,9 @@ const page = () => {
 
        {user && user.role=='teacher' && <>
           
-          {selectedTab == 'students' && user.isHomeRoom && <SectionStudents user ={user} />}
+          {(selectedTab == 'students' && user.isHomeRoom )&& <SectionStudents user ={user} />}
           {selectedTab == 'marks' && <MarkSheet classes ={user.classes} settings={settings} />}
+          {selectedTab == 'Register' && <Registration teacher ={user}  />}
           
        </>
         
@@ -176,7 +181,7 @@ const page = () => {
 
 {user && user.role !=='student' && <>
           
-  { selectedTab == 'Analysis' && <Analysis user={user} />}
+  { selectedTab == 'Analysis' && <Analysis user={user} settings={settings} />}
          
           
             
@@ -240,16 +245,14 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
         <SidebarItem icon={<CastForEducationIcon width={20} height={20} />} text='Roster' active={selectedTab == 'roster'} />
       </div>
       
-      <div onClick={() => setSelectedTab('sections')}>
-        <SidebarItem icon={<WindowIcon width={20} height={20} />} text='Sections' active={selectedTab == 'sections'} />
-      </div>
+      
 
 
       </>
   }
 
 
-  {user.role !=='student' &&
+  {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
   <div onClick={() => setSelectedTab('students')}>
       <SidebarItem icon={<PeopleIcon width={20} height={20} />} text='Students' active={selectedTab == 'students'} />
     </div>}
@@ -272,10 +275,14 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
         <SidebarItem icon={<SettingsOutlinedIcon width={20} height={20} />} text='Marks' active={selectedTab == 'marks'} />
 
       </div>
+
+      {user.role=='teacher' && <div onClick={() => setSelectedTab('Register')}>
+        <SidebarItem icon={<PersonAddAltIcon width={20} height={20} />} text='Register' active={selectedTab == 'Register'} />
+      </div>}
         </>
   }
 
-{user.role !=='student' &&
+{((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
   <div onClick={() => setSelectedTab('Analysis')}>
       <SidebarItem icon={<IoAnalytics width={20} height={20} />} text='Analysis' active={selectedTab == 'Analysis'} />
     </div>}

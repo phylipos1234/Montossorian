@@ -8,14 +8,14 @@ const page = () => {
     <Navbar/>
      <div className=" mx-auto bg-[#E5F1F7] w-full sm:w-1/2 p-8 rounded-lg shadow-lg font-Poppins mt-24">
       
-      <h1 className="text-2xl  font-bold text-[#FFA500] mb-4">Account in Pending State</h1>
+      <h1 className="text-2xl  font-bold text-[#eb4f28] mb-4">Account Deactivated</h1>
       
       
       <h2 className="text-lg font-medium text-gray-700 mb-2">
-        Thank you for registering with us. Your account is pending, please wait for confirmation.
+       Your account has been deactivated!.
       </h2>
       <p className="text-gray-600 mb-4">
-        Please check your/parent email for the account status.
+        Please check your email for the account status update.
       </p>
      
   

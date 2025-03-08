@@ -32,17 +32,17 @@ function getBackgroundColor(status){
 
 }
 
-function createRange(start, end) {
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-}
+const grades=[
+  'kg-1','kg-2','1','2','3','4','5','6','7','8','9','10','11','12'
+]
 
 function Assessments({user}) {
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
    
     const [open, setOpen] = React.useState(false);
-  const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?1:user.adminGrades.startGrade)
-  const [gradeOptions, setGradeOptions] = React.useState([]);
+  const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?1:user.adminGrades[0])
+  const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
   const [assessmentCategories, setAssessmentCategories] = React.useState([])
   const [selectedCategory,setselectedCategory]=useState(null);
   const [totalPercentage,setTotalPercentage]=useState(0);
@@ -68,21 +68,7 @@ function Assessments({user}) {
 
 
 
-  useEffect(() => {
-    if(user.role=='superAdmin'){
-      const grades = createRange(1, 12).map((grade) => ({
-        value: grade,
-        label: grade,
-      }))
-      setGradeOptions(grades)
-    }else{
-      const grades = createRange(user.adminGrades.startGrade, user.adminGrades.endGrade).map((grade) => ({
-        value: grade,
-        label: grade,
-      }))
-      setGradeOptions(grades)
-    }
-  }, [])
+ 
 
   const doDelete = async (id) => {
     try {
@@ -264,11 +250,11 @@ if(showerror){
           onChange={handleChange}
           sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
         >
-                
+                subject
                 
           {
             gradeOptions.map((grade)=>(
-              <MenuItem value={grade.value}>{grade.label}</MenuItem>
+              <MenuItem value={grade}>{grade}</MenuItem>
             ))
           }
          

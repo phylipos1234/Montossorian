@@ -87,16 +87,16 @@ const StudentDashboard = ({user,settings}) => {
   const getCourses = async () => {
     try {
         setLoading(true);
-      const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/`,{
+      const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grade/${user.grade}`,{
         
        
         withCredentials:true
     });
-      const grades = response.data.data;
-      const filteredGrade = grades.filter(grade=>grade.grade===user.grade)
+
+   const responseData = response.data.data
      
-      setCourses(filteredGrade)
-      console.log("filteredGrade: ",filteredGrade)
+      setCourses(responseData)
+    
 
      
       setLoading(false);
@@ -273,7 +273,7 @@ return (
         <div className='flex flex-col md:flex-row gap-5 bg-[#f5f5f7] p-2 '>
         { student && <ResultTable courses={courses} remarks={student.remarks} student={student} rank={rank}/>}
         <div className="page-break"></div>
-        {student && <HomeRoomRemarks remarks={student.remarks}/>}
+        {student && <HomeRoomRemarks remarks={{firstSemester:student.firstSemester.remark,secondSemester:student.secondSemester.remark}}/>}
         </div>
 
       
@@ -294,7 +294,7 @@ export default StudentDashboard
 
 
 
-const ResultTable = ({courses,remarks,student,rank})=>{
+const ResultTable = ({courses,student,rank})=>{
 
   return   <div className="overflow-x-auto shadow-md font-Poppins">
   <table className=" bg-white border border-gray-200  rounded-lg overflow-hidden">
@@ -328,42 +328,43 @@ const ResultTable = ({courses,remarks,student,rank})=>{
 
 {student  && <tr >
             <td className="py-3 border px-6 text-left whitespace-nowrap">Conduct</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',remarks,'conduct')?rank.firstSemesterRank:'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',remarks,'conduct')?rank.secondSemesterRank:'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.conduct||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.conduct||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{'-'}</td>}
            
           </tr>}
 
-          {student  && <tr >
+           {student  && <tr >
             <td className="py-3 border px-6 text-left whitespace-nowrap">Absent</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',remarks,'absentDays')?rank.firstSemesterRank:'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',remarks,'absentDays')?rank.secondSemesterRank:'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.absentDays||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.absentDays||'-'}</td>}
            
-          </tr>}
+          </tr>} 
 
 
               
            
               <tr >
             <td className="py-3 border px-6 text-left whitespace-nowrap">Total</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',student.remarks,'totalScore')}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('Second',student.remarks,'totalScore')}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('Average',student.remarks,'totalScore')}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.totalScore||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.totalScore||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.average?.totalScore||'-'}</td>}
            
           </tr>
 
           <tr >
             <td className="py-3 border px-6 text-left whitespace-nowrap">Average</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',student.remarks,'averageScore')}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('Second',student.remarks,'averageScore')}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('Average',student.remarks,'averageScore')}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.totalScore||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.totalScore||'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.average?.totalScore||'-'}</td>}
            
           </tr>
 
           {student && rank && <tr >
             <td className="py-3 border px-6 text-left whitespace-nowrap">Rank</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('First',student.remarks,'averageScore')?rank.firstSemesterRank:'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('Second',student.remarks,'averageScore')?rank.secondSemesterRank:'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findSemesterResult('Average',student.remarks,'averageScore')?rank.averageRank:'-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{rank.firstSemesterRank || '-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{rank.secondSemesterRank || '-'}</td>}
+           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{rank.averageRank ||'-'}</td>}
            
           </tr>}
 
@@ -377,15 +378,16 @@ const ResultTable = ({courses,remarks,student,rank})=>{
 
 
 const HomeRoomRemarks = ({remarks})=>{
+  console.log("the remarks are ",remarks)
   return <div className='flex-1 font-Space'>
     <div>
       <h1 className='text-2xl text-center font-bold'>Remarks from the home room teacher</h1>
       <h1 className='text-xl'>First Semester</h1>
-      <textarea className='w-full h-24 border p-2' value={findSemesterResult('First',remarks,'remark')} readOnly></textarea>
+      <textarea className='w-full h-24 border p-2' value={remarks?.firstSemester} readOnly></textarea>
     </div>
     <div>
       <h1 className='text-xl'>Second Semester</h1>
-      <textarea className='w-full h-24 border p-2' value={findSemesterResult('Second',remarks,'remark')} readOnly></textarea>
+      <textarea className='w-full h-24 border p-2' value={remarks?.secondSemester} readOnly></textarea>
     </div>
 
     <div>

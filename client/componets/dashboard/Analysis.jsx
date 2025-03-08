@@ -41,12 +41,12 @@ function formatDate (date){
 
 
 
+const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
-
-const filterGradeOptions = (grades,start,end)=>{
-    const result  = grades.slice(start,end)
-    return result
-  }
+const filterGradeOptions = (grades,adminGrades)=>{
+  const result  = grades.filter(item=>adminGrades.includes(item.grade))
+  return result
+}
 
 
 
@@ -75,7 +75,9 @@ const filterGradeOptions = (grades,start,end)=>{
   ];
   
  
-  const calculateStatistics = (enrollments, selectedCourses = []) => {
+  const calculateStatistics = (enrollments, selectedCourses ) => {
+
+    console.log("calculating ", selectedCourses)
     const statistics = [
       { category: 'male', lessThan49: 0, between50And74: 0, between75And100: 0, total: 0 },
       { category: 'female', lessThan49: 0, between50And74: 0, between75And100: 0, total: 0 },
@@ -83,20 +85,25 @@ const filterGradeOptions = (grades,start,end)=>{
     ];
   
     enrollments.forEach(enrollment => {
-      const { student } = enrollment;
-      const { gender, assessments } = student;
+      const { student ,assessments} = enrollment;
+      const { gender } = student;
   
-      let totalScore = enrollment.average.totalScore;
-  
-      // If specific courses are selected, filter assessments
-      if (selectedCourses.length > 0) {
-        const filteredAssessments = assessments.filter(assessment =>
-          selectedCourses.includes(assessment.course)
-        );
-        totalScore = filteredAssessments.reduce((sum, assessment) => sum + assessment.totalScore, 0);
+      let totalScore = 0
+      if(enrollment.average && enrollment.average.totalScore){
+
+        totalScore = enrollment.average.totalScore
       }
   
-      // Determine the score range
+      if (selectedCourses && assessments) {
+        const foundAssessments = assessments.filter(assessment =>
+          selectedCourses._id ==assessment.course
+        );
+        const totalScoresSum = foundAssessments.reduce((acc, curr) => acc + curr.totalScore, 0);
+        const totalScoresCount = foundAssessments.length;
+        totalScore = totalScoresCount > 0 ? totalScoresSum / totalScoresCount : 0;
+       
+      }
+  
       let scoreRange;
       if (totalScore < 49) {
         scoreRange = 'lessThan49';
@@ -106,7 +113,6 @@ const filterGradeOptions = (grades,start,end)=>{
         scoreRange = 'between75And100';
       }
   
-      // Update the statistics based on gender and score range
       const genderCategory = statistics.find(stat => stat.category === gender.toLowerCase());
       if (genderCategory) {
         genderCategory[scoreRange]++;
@@ -116,6 +122,8 @@ const filterGradeOptions = (grades,start,end)=>{
       totalCategory[scoreRange]++;
       totalCategory.total++;
     });
+
+    console.log("benefit ",statistics)
   
     return statistics;
   };
@@ -138,18 +146,19 @@ function Analysis({user}) {
     
     const [gradeSelected,setGradeSelected]=useState(null);
     const [sectionSelected,setSectionSelected]=useState('A');
-    const [yearSelected,setYearSelected]=useState('2016');
+    const [yearSelected,setYearSelected]=useState('2017');
     const [gradeOptions,setGradeOptions]=useState([])
-    const [sectionOptions,setSectionOptions]=useState([])
     const [enrollments,setEnrollments]=useState([])
     const [stats,setStats]=useState([])
    
+    const [gradeCourses,setGradeCourses]=useState([])
 
+    const [courseSelected,setCourseSelected]=useState('')
  
 
   const getAnalysis = async ()=>{
     try {
-        setLoading(true);
+       
         const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/analysis?grade=${gradeSelected.grade}&section=${sectionSelected}&year=${yearSelected}`,{
             withCredentials:true
         })
@@ -167,77 +176,71 @@ function Analysis({user}) {
 
 
     const getGradeOptions = async () => {
+      // console.log("getting grades ",setting )
         try {
-            setLoading(true);
-          const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
+          
+          const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
             withCredentials:true
           });
           const grades = response.data.data;
-          const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades.startGrade-1,user.adminGrades.endGrade):grades
+          const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
           setGradeOptions(filteredGrades);
           setGradeSelected(filteredGrades[0]);
           setLoading(false);
         } catch (error) {
+
+          console.log("error getting grades: ",error)
             setLoading(false);
             setShowerror(true);
         }
       };
   
 
-    const getStudentRemarks = async () => {
+   
+
+
+    const getGradeCourses = async ()=>{
       try {
-        
-          setLoading(true);
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/remarks`,{
-          withCredentials:true
-        });
-       setLoading(false);
+         
+          const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grade/${gradeSelected.grade}`,{
+              withCredentials:true
+          })
+          const data = response.data.data || []
+          console.log("grade courses: ",data)
+          setGradeCourses(data)
+          setCourseSelected(data[0])
+          setLoading(false);
       } catch (error) {
           setLoading(false);
           setShowerror(true);
       }
-    };
-
+      }
    
 
     
     useEffect(() => {
+       
         
-        if(enrollments.length>0){
-            const statsD = calculateStatistics(enrollments);
+            const statsD = calculateStatistics(enrollments,courseSelected);
             setStats(statsD)
           
-        }
-    },[enrollments])
-
-
-
-    useEffect(() =>{
-        if(gradeOptions){
-      
-       
-        const grade=gradeOptions.find(item=>item.grade===gradeSelected.grade)
-        if(grade){
-          const secs = grade.sections.map((section) => section.name);
-          setSectionOptions(secs)
-        setSectionSelected(secs[0])
-        }
-      
         
-        
-      }
-      
-      },[gradeSelected])
+    },[enrollments,courseSelected])
+
+
+
+    
 
     useEffect(() => {
       getGradeOptions()
-      getStudentRemarks()
+      // getStudentRemarks()
     }, []);
 
     
     useEffect(() => {
        if(gradeSelected && sectionSelected){
         getAnalysis()
+        getGradeCourses()
     }
      }, [gradeSelected,sectionSelected]);
 
@@ -267,6 +270,11 @@ const handleSectionChange =(e)=>{
 
 }
 
+const handleCourseChange =(e)=>{
+  setCourseSelected(e.target.value)
+
+}
+
 
    
     
@@ -282,7 +290,7 @@ if(loading){
   return <LoadingScreen/>
 } 
 if(showerror){
-  return null
+  return <div>Error</div>
 }
   return (
    
@@ -333,7 +341,7 @@ if(showerror){
                   
             
            {
-                sectionOptions.map((item,index)=>(
+                sections.map((item,index)=>(
                   <MenuItem value={item} key={index}>{item}</MenuItem>
                 ))
            }
@@ -341,15 +349,39 @@ if(showerror){
           </FormControl>
   
          
+          <FormControl sx={{ m: 1, minWidth: 120 }}>
+          <InputLabel id="section-label">Subject</InputLabel>
+          <Select
+            labelId="section-label"
+            id="section"
+            value={courseSelected}
+           
+            onChange={handleCourseChange}
+            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+          >
+                  
+                  
+            
+           {
+                gradeCourses.map((item,index)=>(
+                  <MenuItem value={item} key={index}>{item.name}</MenuItem>
+                ))
+           }
+          </Select>
+          </FormControl>
   
                  
               </div>
       
          
+              <div className='flex gap-4'>
+           <h2  className=' font-Poppins text-xl text-[#66a1c9]'> Analysis based on averae of all Subjects for the selected Grade and Section</h2>
+            </div>
           <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
+         
   
   
-       <StatisticsChart statistics={stats} />
+       {/* <StatisticsChart statistics={stats} /> */}
        <StatisticsTable stats={stats} />
 
 

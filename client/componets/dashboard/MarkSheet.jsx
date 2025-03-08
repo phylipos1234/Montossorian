@@ -38,7 +38,6 @@ function MarkSheet({classes,settings}) {
   const [selectedStudent,setSelectedStudent]=useState(null);
   const [selectedResult,setSelectedResult]=useState(null);
 
-
     const [students, setStudents] = React.useState([])
 
 
@@ -134,7 +133,7 @@ function MarkSheet({classes,settings}) {
          
 
           const updatedStudents =  await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/assessments/score`,{
-            studentId,
+            enrollId:studentId,
             name,
             score,
             grade:gradeSelected,
@@ -160,18 +159,34 @@ function MarkSheet({classes,settings}) {
 
 
     const getStudents = async ()=>{
+        let sub=subject?subject:null
+        if(sub && sub._id){
+            sub=sub._id
+        }
         
-        axios.post(`${process.env.NEXT_PUBLIC_API_URL}/students/sections`,{
-            grade:gradeSelected,
-            section:sectionSelected},{
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/sections/assessment`,{
             
-           
+           params:{
+            grade:gradeSelected,
+            section:sectionSelected,
+            course:sub
+            
+
+           },
             withCredentials:true
         })
              
         .then((response) => {
             const students = response.data.data;
            
+          // const filteredStudents=students.map(student=>{
+          //   return {
+          //     ...student,
+          //     _id:student.studentId
+          //   }
+
+          //   })
+
 
              setStudents(students);
              setLoading(false);
@@ -223,18 +238,14 @@ function MarkSheet({classes,settings}) {
       const secs=classes.filter(item=>item.grade===gradeSelected).map(item=>item.section)
       const uniqueSecs=[...new Set(secs)]
       setSectionOptions(uniqueSecs)
+
       setSubjects(subs)
       setSubject(subs[0])
 
     },[gradeSelected,sectionSelected])
 
 
-//     <input
-//     type="number"
-//     value={categoryData ? categoryData.score : ''}
-//     onChange={(e) => handleInputChange(row.original.id, category._id, e.target.value)}
-//     className="w-16 border border-gray-300 rounded p-[2px] text-center no-arrows"
-//   />
+
 
     const getAssessmentStructure = async ()=>{
         try {
@@ -278,15 +289,7 @@ const handleSubjectChange =(e)=>{
 
 
 
-    useEffect(() =>{
-      const subs=classes.filter(item=>item.grade===gradeSelected && item.section===sectionSelected).map(item=>item.subject)
-      const secs=classes.filter(item=>item.grade===gradeSelected).map(item=>item.section)
-      const uniqueSecs=[...new Set(secs)]
-      setSectionOptions(uniqueSecs)
-      setSubjects(subs)
-      setSubject(subs[0])
-
-    },[gradeSelected,sectionSelected])
+   
 
     useEffect(() => {
         if(classes.length>0){
@@ -302,7 +305,7 @@ const handleSubjectChange =(e)=>{
      const savedStudents = JSON.parse(sessionStorage.getItem('students'));
      if (savedStudents) {
         setStudents(savedStudents);
-      }else{
+      }else if(subject){
         getStudents()
       }
          getAssessmentStructure()
@@ -344,10 +347,12 @@ const handleSubjectChange =(e)=>{
           const categoryData= row.original.semesterAssessment ? row.original.semesterAssessment.categoryScores.find(cat=>cat.name==category.name):null
           const notEditable=category.name==='Total' || category.name==='Other'
           return (
-           (!isEditing || notEditable )? <span>{row.original.semesterAssessment && categoryData ? categoryData.score : ''}</span> :<input
+           ( !isEditing || notEditable)? <span>{row.original.semesterAssessment && categoryData ? categoryData.score : ''}</span> :<input
               type="number"
               value={row.original.semesterAssessment && categoryData ? categoryData.score : ''}
-              onChange={(e) => handleInputChange(row.original._id, category.name, e.target.value)}
+              onChange={(e) => {
+                console.log("change ",row.original)
+                handleInputChange(row.original._id, category.name, e.target.value)}}
               onBlur={(e) => console.log("blur ",e.target.value)}
               className=" w-16 border border-gray-300 rounded p-[2px] text-center"
             />
@@ -480,12 +485,12 @@ return (
         </FormControl>
 
         <FormControl sx={{ m: 1, minWidth: 120 }}>
-        <InputLabel id="demo-simple-select-helper-label">Subject</InputLabel>
+        <InputLabel id="subject-label">Subject</InputLabel>
         <Select
-          labelId="demo-simple-select-helper-label"
-          id="demo-simple-select-helper"
-          value={subject}
-          label="Section"
+          labelId="subject"
+          id="subject"
+          defaultValue={subject?subject._id:null}
+          label="Subject"
           onChange={handleSubjectChange}
           sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
         >
@@ -494,7 +499,7 @@ return (
           
          {
               subjects.map((item,index)=>(
-                <MenuItem value={item} key={index}>{item.name}</MenuItem>
+                <MenuItem value={item._id} key={index}>{item.name}</MenuItem>
               ))
          }
         </Select>

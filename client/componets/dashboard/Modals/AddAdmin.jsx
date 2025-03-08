@@ -11,7 +11,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
+import Select from "react-select";
 import * as yup from 'yup';
 import axios from 'axios';
 
@@ -60,7 +60,7 @@ const schema = yup.object().shape({
     
   phone: yup
     .string()
-    .matches(/^[0-9]{10,15}$/, 'Phone number must be between 10 to 15 digits')
+    // .matches(/^[0-9]{10,15}$/, 'Phone number must be between 10 to 15 digits')
     .required('Phone number is required'),
 
   gender: yup
@@ -68,19 +68,7 @@ const schema = yup.object().shape({
     .oneOf(['Male', 'Female'], 'Invalid gender')
     .required('Gender is required'),
     
-  //   from: yup
-  //   .number()
-  //   .min(1, 'Start Grade must be at least 1')
-  //   .max(12, 'Start Grade must be at most 12')
-  //   .required('Start Grade is required')
-   
-  //  ,
     
-  //     to: yup
-  //   .number()
-  //   .min(1, 'Grade must be at least 1')
-  //   .max(12, 'Grade must be at most 12')
-  //   .required('Grade is required')
     
 });
 
@@ -92,8 +80,13 @@ const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M
 // const allSections = grades.map(grade => sections.map(section => `${grade}-${section}`)).flat();
 
 // const allSections = grades.map(grade => sections.slice(0, grade.sections).map(section => `${grade.grade}-${section}`)).flat();
-
-
+const grades=[
+  'kg-1','kg-2','1','2','3','4','5','6','7','8','9','10','11','12'
+]
+const getSelectedGrades =(options) =>{
+  const opts= grades.filter(grade => options.includes(grade));
+  return opts
+}
 export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,selectedAdmin}) {
 
   
@@ -104,16 +97,16 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
   const [subjectOptions, setSubjectOptions] = React.useState([]);
   const [sectionOptions, setSectionOptions] = React.useState([]);
   const [homeroomFor, setHomeroomFor] = React.useState({grade: null, section: null});
-  const [adminGrades, setAdminGrades] = React.useState({
-    startGrade: 1,
-    endGrade: 2,
-  });
+ 
+  const [selectedOptions, setSelectedOptions] = React.useState([]);
 
-  const { register, handleSubmit,reset,getValues,setValue,trigger,watch, formState: { errors,isLoading,isValid, } } = useForm({
+  const { register, handleSubmit,reset,setValue,trigger,watch, formState: { errors,isLoading,isValid, } } = useForm({
     resolver: yupResolver(schema),
    mode: 'onChange',
     
   });
+
+
 
   useEffect(()=>{
     if(selectedAdmin){
@@ -123,7 +116,7 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
       setValue("email", selectedAdmin.email)
       setValue("phone",selectedAdmin.phone)
       setValue("age",selectedAdmin.age)
-      setAdminGrades(selectedAdmin.adminGrades)
+      setSelectedOptions(selectedAdmin.adminGrades.map(grade => ({label:grade, value:grade})))
     }
 
   },[selectedAdmin])
@@ -176,22 +169,22 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
     const router= useRouter()
    
 
-      
+    const handleSelectChange = (selected) => {
+     
+        setSelectedOptions(selected);
+     
+      //
+    };
 
 
-     const handleChangeGrade = (e) => {
-      
-      const {name,value} = e.target;
-      console.log(name,value)
-      setAdminGrades({...adminGrades, [name]: value});
-    }
+    
 
 
      
      
       const onSubmit = async(data) => {
 
-       const adminData = {...data,role:'admin',adminGrades:adminGrades}
+       const adminData = {...data,role:'admin',adminGrades:getSelectedGrades(selectedOptions.map(option => option.value))};
        try {
         toggleModal()
         reset()
@@ -207,10 +200,18 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
           
           
             });
-            const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/users/add-user`, adminData,{
+            console.log(" adminData ",adminData)
+            if(selectedAdmin){
+              await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/users/update-user/${selectedAdmin._id}`, adminData,{
+                withCredentials: true,
+              });
+            }else{
+            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/users/add-user`, adminData,{
               withCredentials: true,
             });
-
+          }
+          reset()
+          setSelectedOptions([])
             getAdmins()
             swal.close()
             swal.fire("Success", "Admin added successfuly.", "success");
@@ -238,17 +239,13 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
         <div className='flex justify-end items-center '>
             <CloseIcon className="w-10 h-10 hover:cursor-pointer" onClick={()=>{
               reset()
+              setSelectedOptions([])
               toggleModal()
               }} />
         </div>
         <h1 className=' border-b font-Space'>{selectedAdmin?'Edit':'Add New'} Admin</h1>
  
-        {/* <div className=" mt-4 w-full py-3 border border-dashed mb-4 flex flex-col justify-center items-center ">
-        <div className='border  p-2'>
-      
-        </div>
-        <h1 className=' text-sm' >Profile picture</h1>
-        </div> */}
+        
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className='flex flex-col sm:flex-row justify-between items-start gap-5 pb-4'>
         <div className="flex-1  w-full" >
@@ -339,7 +336,8 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
         </div>
 
          {/* Fourth row */}
-         <div className='flex  flex-col sm:flex-row justify-between  gap-4 mt-3 '>
+         <h1 className=' border-b font-Space text-lg'>Adminstering Grades </h1>
+         {/* <div className='flex  flex-col sm:flex-row justify-between  gap-4 mt-3 '>
         <div className="flex-1  w-full" >
           <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">From</h1>
           <select name='startGrade' value={adminGrades.startGrade} onChange={handleChangeGrade}
@@ -349,6 +347,7 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
            }
             
             </select>
+         
           {errors.from && <p className="text-red-500 text-sm">{errors.from.message}</p>}
           </div>
           <div className="flex-1  w-full" >
@@ -367,17 +366,24 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
 
           
           
-        </div>
+        </div> */}
 
       
        
 
-
+        <Select
+								closeMenuOnSelect={false}
+							
+								value={selectedOptions}
+								isMulti
+								options={gradeOptions}
+								onChange={handleSelectChange}
+							/>
        
         <div className="flex flex-row items-center justify-center gap-2 mt-5">
          
-         <button disabled={!isValid}  type='submit' className={' bg-blue-700 text-white px-3 min-w-40 rounded-lg py-2 flex items-center  justify-center text-lg  disabled:opacity-30 disabled:cursor-not-allowed'} >
-               Create{" "}
+         <button disabled={!isValid || selectedOptions.length===0}  type='submit' className={' bg-blue-700 text-white px-3 min-w-40 rounded-lg py-2 flex items-center  justify-center text-lg  disabled:opacity-30 disabled:cursor-not-allowed'} >
+               {selectedAdmin?'Update':'Create'}
               
              </button>
           

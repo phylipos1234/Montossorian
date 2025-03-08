@@ -55,10 +55,10 @@ const schema = yup.object().shape({
 
 
 
-export default function AddCourse({ open, toggleModal,gradeOptions,getCourses }) {
+export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCourses }) {
   const [selectedGrade, setSelectedGrade] = React.useState(null);
   
-
+ 
   const handleGradeChange = (event) => {
     const {
       target: { value },
@@ -81,7 +81,7 @@ export default function AddCourse({ open, toggleModal,gradeOptions,getCourses })
   const [profilePic, setProfilePic] = useState(null);
 
   const onSubmit = async(data) => {
-
+    
     try {
         toggleModal()
         reset()
@@ -151,7 +151,7 @@ export default function AddCourse({ open, toggleModal,gradeOptions,getCourses })
           {/* second */}
           <div className=" ">
             <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">
-              Classes
+              Grade
             </h1>
             <div className="flex-1  flex  flex-col sm:flex-row justify-between items-center gap-4 mt-3 w-full">
               <FormControl sx={{ m: 1, width: "100%" }}>
@@ -163,8 +163,8 @@ export default function AddCourse({ open, toggleModal,gradeOptions,getCourses })
                   input={<OutlinedInput label="Grade" />}
                 >
                   {gradeOptions.map((grade) => (
-                    <MenuItem key={grade.grade} value={grade.grade}>
-                      {grade.grade}
+                    <MenuItem key={grade} value={grade}>
+                      {grade}
                     </MenuItem>
                   ))}
                 </Select>

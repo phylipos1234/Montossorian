@@ -39,6 +39,12 @@ function formatDate (date){
 }
 
 
+
+
+
+
+
+
 const findCourseResult = (course,assessments)=>{
   const result = assessments.find(assessment=>assessment.course===course)
     if(result){
@@ -48,54 +54,23 @@ const findCourseResult = (course,assessments)=>{
   
 }
 
-const findSemesterResult = (semester,remarks,type)=>{
-  if(remarks.length===0){
-    return null
-  }
-  const remark=remarks[0]
-  if(semester==='First'){
-    const firstResult =remark.firstSemester
-    if(firstResult){
-      return firstResult[type]
-    }else{
-      return null
-    }
-  }else if(semester ==='Second'){
-    const secondResult= remark.secondSemester
-    if(secondResult){
-      return secondResult[type]
-    }else{
-      return null
-    }
 
-  }else{
-    const averageReslt= remark.average
-    if(averageReslt){
-      return averageReslt[type]
-    }else{
-      return null
-    } 
-  }
-  
- 
-  
+
+
+const filterGradeOptions = (grades,adminGrades)=>{
+  const result  = grades.filter(item=>adminGrades.includes(item.grade))
+  return result
 }
 
 
-
-
-
-function SectionStudents({user}) {
+function SectionStudents({user,setting}) {
     
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
-   
-    
     const [gradeSelected,setGradeSelected]=useState(null);
-    const [sectionSelected,setSectionSelected]=useState('A');
-    // const [gradeOptions,setGradeOptions]=useState([...new Set(classes.map(item => item.grade))])
+    const [sectionSelected,setSectionSelected]=useState(user.homeroomFor.section);
     const [gradeOptions,setGradeOptions]=useState([])
-    const [sectionOptions,setSectionOptions]=useState([])
+    const [sectionOptions,setSectionOptions]=useState([user.homeroomFor.section])
     const [open, setOpen] = React.useState(false);
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [remark,setRemark]=useState(null)
@@ -110,10 +85,14 @@ function SectionStudents({user}) {
   const toggleModal = (student,semester) => {
     if(student){
       setSelectedStudent(student)
-      const conduct=findSemesterResult('First',student.remarks,'conduct')
-      const remark=findSemesterResult('First',student.remarks,'remark')
+      console.log("the student in toggle is ",student)
+      const conduct=student[semester].conduct
+      const remark=student[semester].remark
+      const absentDays=student[semester].absentDays
+
       setRemark({
         conduct,
+        absentDays,
         remark
       })
       
@@ -128,16 +107,18 @@ function SectionStudents({user}) {
     const [students, setStudents] = React.useState([])
 
 
+  
     const getGradeOptions = async () => {
       try {
           setLoading(true);
-        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
+        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
           withCredentials:true
         });
         const grades = response.data.data;
-        const foundGrade=grades.find(item=>item.sections.map(section=>section._id).includes(user.homeroomFor)) || []
+        const foundGrade = grades.find(item=>item.grade===user.homeroomFor.grade)
+     
         setGradeOptions([foundGrade]);
-        setGradeSelected(foundGrade)
+        setGradeSelected(foundGrade);
         setLoading(false);
       } catch (error) {
           setLoading(false);
@@ -145,35 +126,47 @@ function SectionStudents({user}) {
       }
     };
 
-    const getStudentRemarks = async () => {
-      try {
+    const getStudents = async ()=>{
         
-          setLoading(true);
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/remarks`,{
+      axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/sections/result`,
+          {
+          params:{
+            grade:gradeSelected.grade,
+            section:sectionSelected
+          },
+         
           withCredentials:true
-        });
-       setLoading(false);
-      } catch (error) {
-          setLoading(false);
-          setShowerror(true);
-      }
-    };
+      })
+           
+      .then((response) => {
+          const students = response.data.data;
+         
 
-    const postStudentRemark = async (studentId,conduct,remark) => {
+           setStudents(students);
+           setLoading(false);
+       })
+      .catch((error) => {
+           console.error('Error:', error);
+           setShowerror(true);
+           setLoading(false);
+       });
+
+  }
+
+    const postStudentRemark = async (studentId,conduct,remark,absentDays) => {
       try {
           setLoading(true);
         const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/assessments/remark`,{
           studentId:studentId,
           conduct:conduct,
           remark:remark,
-          section:sectionSelected,
-          grade:gradeSelected
+          absentDays:absentDays
           
 
         },{
           withCredentials:true
         });
-       
+      //  getStudents()
        setLoading(false);
       } catch (error) {
           setLoading(false);
@@ -184,56 +177,17 @@ function SectionStudents({user}) {
     
 
 
-    const getStudents = async ()=>{
-        
-        axios.post(`${process.env.NEXT_PUBLIC_API_URL}/students/sections/result`,{
-            grade:gradeSelected.grade,
-            section:sectionSelected},{
-            
-           
-            withCredentials:true
-        })
-             
-        .then((response) => {
-            const students = response.data.data;
-           
-
-             setStudents(students);
-             setLoading(false);
-         })
-        .catch((error) => {
-             console.error('Error:', error); 
-             setShowerror(true);
-             setLoading(false);
-         });
-
-    }
+  
 
 
-    useEffect(() =>{
-      if(gradeOptions){
-    
-     
-      const grade=gradeOptions.find(item=>item.grade===gradeSelected.grade)
-      if(grade){
-        const secs = grade.sections.map((section) => section.name);
-        setSectionOptions(secs)
-      setSectionSelected(secs[0])
-      }
-    
-      
-      
-    }
-    
-    },[gradeSelected])
-
+   
     useEffect(() => {
       getGradeOptions()
-      getStudentRemarks()
+   
     }, []);
+    
     useEffect(() => {
        if(gradeSelected && sectionSelected){
-
       getStudents()
     }
      }, [gradeSelected,sectionSelected]);
@@ -245,10 +199,7 @@ function SectionStudents({user}) {
 
 
   
-      
-
-      
-
+ 
      
 
 
@@ -366,98 +317,98 @@ if(showerror){
       </thead>
       <tbody className="divide-y border divide-gray-200 ">
        
-           {
-            students.map((student,indexF)=>(
-              <React.Fragment key={student._id}>
-  
-              <tr className='border '>
-                <td rowSpan='4' className=" px-2 border">
-                  {`${student.firstName} ${student.middleName} ${student.lastName}`}
-                </td>
-                <td rowSpan='4' className=" px-2 border">
-                  {student.age}
-                </td>
-                <td rowSpan='4' className=" px-2 border">
-                  {student.gender}
-                </td>
-  
-              </tr>
-  
-              <tr>
-  
-                  <td className="py-1.5 px-2 border">First</td>
-  
-                 
-  {gradeSelected && gradeSelected.courses.map((course) => (
-            <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.firstAssessments)} </td>
-          ))}
-                 
-  
-  
-                  <td className="py-1.5 px-2 border">{findSemesterResult('First',student.remarks,'totalScore')}</td>
-                  <td className="py-1.5 px-2 border">{findSemesterResult('First',student.remarks,'averageScore')}</td>
-                  <td className="py-1.5 px-2 border">{findSemesterResult('First',student.remarks,'conduct')}</td>
-                 
-                  
-                  <td rowSpan='4'  className="py-1.5 px-2 border">{indexF+1}</td>
-                  <td   className="py-1.5 px-2 border">
-                    <button onClick={()=>toggleModal(student,'First')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
-                  </td>
-                 
-                </tr>
-  
-  
-                <tr>
-                  <td className="py-1.5 px-2 border">Second</td>
-                  {gradeSelected && gradeSelected.courses.map((course) => (
-            <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.secondAssessments)} </td>
-          ))}
+       {
+        students.map((student,indexF)=>(
+          <React.Fragment key={student._id}>
 
-  
-                  
-                  <td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'totalScore')}</td>
-                  <td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'averageScore')}</td>
-                  <td className="py-1.5 px-2 border">{findSemesterResult('Second',student.remarks,'conduct')}</td>
-                    <td   className="py-1.5 px-2 border">
-                    <button onClick={()=>toggleModal(student,'Second')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
-                  </td>
-                </tr>
-  
-                
-  
-                <tr className='border' >
-                  <td className="py-1.5 px-2 border">Average</td>
-                  {gradeSelected && gradeSelected.courses.map((course) => (
-            <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.averageAssessments)} </td>
-          ))}
+          <tr className='border '>
+            <td rowSpan='4' className=" px-2 border">
+              {`${student.student.firstName} ${student.student.middleName} ${student.student.lastName}`}
+            </td>
+            <td rowSpan='4' className=" px-2 border">
+              {student.student.age}
+            </td>
+            <td rowSpan='4' className=" px-2 border">
+              {student.student.gender}
+            </td>
+
+          </tr>
+
+          <tr>
+
+              <td className="py-1.5 px-2 border">First</td>
+
+             
+{gradeSelected && gradeSelected.courses.map((course) => (
+        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.firstAssessments)} </td>
+      ))}
+             
 
 
-                  
-<td className="py-1.5 px-2 border">{findSemesterResult('Average',student.remarks,'totalScore')}</td>
-<td className="py-1.5 px-2 border">{findSemesterResult('Average',student.remarks,'averageScore')}</td>
-                </tr>
-               
-               
-               
-               
-                
+              <td className="py-1.5 px-2 border">{student.firstSemester.totalScore}</td>
+              <td className="py-1.5 px-2 border">{student.firstSemester.averageScore}</td>
+              <td className="py-1.5 px-2 border">{student.firstSemester.conduct}</td>
+             
               
-                 
-                  
+              <td rowSpan='4'  className="py-1.5 px-2 border">{indexF+1}</td>
+              <td   className="py-1.5 px-2 border">
+                <button onClick={()=>toggleModal(student,'firstSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
+              </td>
              
-                
-  
-             
-               
-                </React.Fragment>
-            ))
-           }
-               
-             
+            </tr>
+
+
+            <tr>
+              <td className="py-1.5 px-2 border">Second</td>
+              {gradeSelected && gradeSelected.courses.map((course) => (
+        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.secondAssessments)} </td>
+      ))}
+
+
+              
+<td className="py-1.5 px-2 border">{student.secondSemester.totalScore}</td>
+              <td className="py-1.5 px-2 border">{student.secondSemester.averageScore}</td>
+              <td className="py-1.5 px-2 border">{student.secondSemester.conduct}</td>
+                <td   className="py-1.5 px-2 border">
+                <button onClick={()=>toggleModal(student,'secondSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
+              </td>
+            </tr>
+
+            
+
+            <tr className='border' >
+              <td className="py-1.5 px-2 border">Average</td>
+              {gradeSelected && gradeSelected.courses.map((course) => (
+        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.averageAssessments)} </td>
+      ))}
+
+
+              
+<td className="py-1.5 px-2 border">{student?.average?.totalScore}</td>
+              <td className="py-1.5 px-2 border">{student?.average?.averageScore}</td>
+            </tr>
            
            
+           
+           
+            
           
-      </tbody>
+             
+              
+         
+            
+
+         
+           
+            </React.Fragment>
+        ))
+       }
+           
+         
+       
+       
+      
+  </tbody>
     </table>
   </div>
   <PostRemark open={open} toggleModal={toggleModal} user={user} selectedStudent={selectedStudent} remark={remark} postStudentRemark={postStudentRemark} />
@@ -467,3 +418,4 @@ if(showerror){
 }
 
 export default SectionStudents
+

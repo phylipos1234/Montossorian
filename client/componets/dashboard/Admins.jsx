@@ -8,15 +8,10 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import MyModal from './Modals/MyModal';
-import { get } from 'react-hook-form';
-import AddStudent from './Modals/AddStudent';
-import AddGrade from './Modals/AddGrade';
+
 import CustomPagination from './CustomPagination';
 import SearchItems from './SearchItem';
-import AddTeacher from './Modals/AddTeacher';
-import AssignTeacher2 from './Modals/AssignTeacher2';
+import swal from 'sweetalert2';
 import AddAdmin from './Modals/AddAdmin';
 
 
@@ -38,30 +33,20 @@ function getBackgroundColor(status){
 
 }
 
-function findSection(sections,id){
-  const foundSection=sections.find(section=>section._id==id)
-  if(foundSection){
-    return foundSection.gradeName+foundSection.name
-  }
-  return 'Not Assigned'
-
-}
 
 
 
 
-function Admins() {
+
+function Admins({setting}) {
     const [grade,setGrade]=useState(10);
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
     const [sections, setSections] = useState(null);
-    const [subject, setSubject] = useState("");
-    const [gradeSelected,setGradeSelected]=useState(10);
+   
     const [selectedAdmin,setSelectedAdmin]=useState(null);
     const [open, setOpen] = React.useState(false);
-  // const toggleModal = () => setOpen(!open);
 
-  // const [open1, setOpen1] = React.useState(false);
  
 
     const [teachers, setTeachers] = React.useState([])
@@ -80,43 +65,128 @@ function Admins() {
     }
 
 
+    const doDelete = async(id) => {
+      try {
+       
+        swal.fire({
+            title: 'Loading...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton:false,
+            
+            iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+            
+             
+          
+          
+            });
+            await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/users/${id}`,{
+              withCredentials: true,
+            });
 
+            getAdmins()
+            swal.close()
+            swal.fire("Success", "Admin deleted successfuly.", "success");
+        
+    } catch (error) {
+
+        swal.fire("Cancelled","something went wrong", "error");
+        
+    }
+        
+    }
+
+    
+
+    const handleDeleteAdmin = async (id) => {
+      try {
+        swal.fire({
+          title: "Are you sure?",
+         
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonText: `Yes, Delete it!`,
+          cancelButtonText: "No, keep it",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+          
+            doDelete(id)
+        
+            
+          } else if (result.dismiss === swal.DismissReason.cancel) {
+  
+            // swal.fire("Cancelled", "Your group is safe :)", "error");
+          }
+        });
+        
+      } catch (error) {
+        
+      }
+    }
+
+    const handleStatusChange = async (id,status) => {
+      try {
+       
+        swal.fire({
+            title: 'Loading...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton:false,
+            
+            iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+            
+             
+          
+          
+            });
+            await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/users/${id}/status`,{
+              status
+            },{
+              withCredentials: true,
+            });
+
+            getAdmins()
+            swal.close()
+            swal.fire("Success", "Admin deleted successfuly.", "success");
+        
+    } catch (error) {
+
+        swal.fire("Cancelled","something went wrong", "error");
+        
+    }
+    }
+
+ 
     const getGradeOptions = async () => {
       try {
-          setLoading(true);
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
+      
+        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
           withCredentials:true
         });
-        const grades = response.data.data;
 
-        const allSections = grades.flatMap(grade => 
-          grade.sections.map(section => ({
-            ...section,
-            gradeName: grade.grade,
-            gradeId: grade._id
-          }))
-        );
-        setSections(allSections);
+        const grades = response.data.data;
+        // const gradeOps=grades.map(grade=>grade.grade)
+      
         setGradeOptions(grades);
-        setLoading(false);
+       
+        
       } catch (error) {
-          setLoading(false);
+        
           setShowerror(true);
       }
     };
 
 
-
     const getAdmins = async ()=>{
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users`,{
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users?role=admin`,{
             withCredentials:true
         })
              
         .then((response) => {
             const users = response.data.data.users;
-            const teachersD= users.filter(user=>user.role=='admin')
+            
 
-             setTeachers(teachersD);
+             setTeachers(users);
              setLoading(false);
          })
         .catch((error) => {
@@ -129,21 +199,17 @@ function Admins() {
 
     useEffect(() => {
        getAdmins()
-       getGradeOptions();
+        getGradeOptions()
       }, []);
 
    
       
 
-      const formatedDate =(date)=>{
-        const d = new Date(date);
      
-        return d.toLocaleDateString();
-      }
 
 
 
-const teachersColumn = useMemo(()=>[
+const adminsColumn = useMemo(()=>[
   columnHelper.accessor(row=>`${row.firstName} ${row.middleName} ${row.lastName}`, {
     id: 'fullName',
     header: () => 'Full Name',
@@ -177,31 +243,34 @@ const teachersColumn = useMemo(()=>[
     cell: info => info.getValue(),
     
   }),
-  columnHelper.accessor('adminGrades', {
-    header: () => 'Adminstrated Grades',
-    cell: info => <div className='flex items-center gap-2' >{info.getValue().startGrade}-{info.getValue().endGrade}</div>,
+  columnHelper.accessor('status', {
+    header: () => 'Status',
+    cell: info => <span className={`${info.getValue()==='active'?' text-green-600 ':' text-red-500'}`}>{info.getValue()}</span>,
     
   }),
+
   
   
   
 columnHelper.display({
-    id: 'action',
-    header: () => 'Actions',
-     cell: (props) =><button  onClick={()=>toggleModal(props.row.original)}  className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Edit</button>,
+    id: 'edit',
+    header: () => <div className='flex justify-center ' >Actions</div>,
+     cell: (props) =><div className='flex items-center gap-3 justify-center' >
+      <button  onClick={()=>toggleModal(props.row.original)}  className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Edit</button>
+      <button onClick={()=>handleStatusChange(props.row.original._id,props.row.original.status=== 'active'?'inactive':'active')}  className={`${props.row.original.status==='inactive'?'bg-[#14863a]':'bg-[#da6d25]'}  text-white flex justify-center items-center py-1 px-2 rounded-md`}>{props.row.original.status==='active'?'Deactivate':'Activate'}</button>
+      <button onClick={()=>handleDeleteAdmin(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>
+     </div>,
 }),
+
 
 ],[sections])
 
-const handleChange =(e)=>{
-  setGrade(e.target.value)
 
-}
 
 
     const table = useReactTable({
       data:teachers,
-      columns:teachersColumn,
+      columns:adminsColumn,
       getCoreRowModel: getCoreRowModel(),
     })
     
@@ -239,26 +308,7 @@ if(showerror){
         </div>
         
        <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
-       <FormControl sx={{ m: 1, minWidth: 120 }}>
-        <InputLabel id="demo-simple-select-helper-label">Grade</InputLabel>
-        <Select
-          labelId="demo-simple-select-helper-label"
-          id="demo-simple-select-helper"
-          value={grade}
-          label="Grade"
-          onChange={handleChange}
-          sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-        >
-                
-                
-          <MenuItem value={1}>
-           All
-          </MenuItem>
-          <MenuItem value={10}>10</MenuItem>
-          <MenuItem value={20}>11</MenuItem>
-          <MenuItem value={30}>12</MenuItem>
-        </Select>
-        </FormControl>
+       
                <SearchItems />
             </div>
     
@@ -312,7 +362,7 @@ if(showerror){
        
         <CustomPagination />
        
-      <AddAdmin open={open} toggleModal={toggleModal} gradeOptions={gradeOptions} getAdmins={getAdmins} selectedAdmin={selectedAdmin} />
+     {gradeOptions && <AddAdmin open={open} toggleModal={toggleModal} gradeOptions={gradeOptions.map(item=>({value:item.grade,label:item.grade}))} getAdmins={getAdmins} selectedAdmin={selectedAdmin} />}
      
      
 

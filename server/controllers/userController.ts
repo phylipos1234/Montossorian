@@ -6,6 +6,9 @@ import { User } from '../models/userModel'
 import { Request, Response, NextFunction } from 'express'
 import AppError from '../utils/appError'
 import Student from '../models/studentModel'
+import { Enrollment } from '../models/courseModel'
+import Setting from '../models/settingModel'
+import { sendActivateEmail, sendDeActivateEmail, sendEmail } from '../utils/emial'
 
 const multerStorage = multer.memoryStorage()
 
@@ -57,7 +60,13 @@ export const resizeUserPhoto = asyncError(
 )
 export const getAllUsers = asyncError(
   async (req: Request, res: Response): Promise<void> => {
-    const users = await User.find()
+
+    const { role } = req.query
+
+    const users = await User.find({ role: role }).populate({
+      path: 'classes.subject',
+      model: 'Course',
+    }).exec();
 
     res.status(200).json({
       status: 'success',
@@ -77,16 +86,29 @@ export const getAllUsers = asyncError(
 
 
 
+
+
+
 export const findUserById = async (id: string) => {
-  const [user, student] = await Promise.all([
-    User.findById(id).select('+password'),
+  const settings = await Setting.findOne();
+  const currentYear = settings.calendarYear;
+  const currentSemester = settings.semester;
+  const [ student,user] = await Promise.all([
+    
     Student.findById(id).select('+password'),
+     User.findById(id).populate({
+      path: 'classes.subject',
+      model: 'Course',
+    })
   ]);
 
   if (user) {
     return user;
   } else if (student) {
-    return student;
+    const enrollment = await Enrollment.findOne({ student: student._id,year:currentYear }).select('grade section').exec();
+  
+
+    return {...student.toObject(),grade:enrollment.grade,section:enrollment.section,enrollmentId:enrollment._id};
   } else {
     return null;
   }
@@ -96,7 +118,7 @@ export const findUserById = async (id: string) => {
 export const getUser = asyncError(
   async (req: Request, res: Response, ): Promise<void> => {
     const user = await findUserById(req.params.id)
-
+    // console.log("then get user  user is",user)
     res.status(200).json({
       status: 'success',
       data: {
@@ -140,5 +162,67 @@ export const deleteUser = asyncError(
       status: 'success',
       data: null,
     })
+  },
+)
+
+
+export const updateUserStatus = asyncError(
+  async (req: Request, res: Response, ): Promise<void> => {
+    const {status}=req.body
+ const user=   await User.findByIdAndUpdate(req.params.id,{
+      status
+
+    })
+
+
+    if(status==='active'){
+      sendActivateEmail({
+        email:user.email,
+        receiverName:`${user.firstName} ${user.middleName}`,
+        subject:'Account  activated',
+      })
+    }else{
+      sendDeActivateEmail({
+        email:user.email,
+        receiverName:`${user.firstName} ${user.middleName}`,
+        subject:'Account deactivated',
+      })
+    }
+
+    res.status(204).json({
+      status: 'success',
+      data: null,
+    })
+  },
+)
+
+
+export const changePassword = asyncError(
+  async (req: Request, res: Response): Promise<void> => {
+    const {oldPassword,newPassword}=req.body
+    const {id}=req.params
+  const existingUser = await User.findById(id).select('+tempPassword')
+  if(!existingUser){
+    throw new AppError('No user found with that id', 404)
+  }else if(existingUser.tempPassword!==oldPassword){
+    throw new AppError('Your old password is incorrect', 404)
+  }
+
+ 
+
+    existingUser.password=newPassword
+    existingUser.hasChangedPassword=true
+    await existingUser.save()
+
+    res.json({
+      status: 'success',
+      data: "user password changed",
+    })
+
+  
+
+
+    
+    
   },
 )

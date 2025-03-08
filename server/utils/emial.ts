@@ -120,6 +120,132 @@ export const sendEmail = async (options: EmailOptionsT): Promise<void> => {
   }
 }
 
+interface UserEmailOptionsT {
+  email: string
+  subject: string
+  message?: any,
+  receiverName?:string
+}
+
+
+export const sendActivateEmail = async (options: UserEmailOptionsT): Promise<void> => { 
+ 
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USERNAME,
+      pass: process.env.EMAIL_PASSWORD,
+    },
+  })
+
+
+  const mailOptions = {
+    from: process.env.EMAIL_USERNAME,  
+    to: options.email,  
+    replyTo: options.email,  
+    subject: options.subject,
+  
+    html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+            
+            <p>Hello, ${options.receiverName}</p>
+            <h3> Grate News, </h3>
+          
+            <h2>Your account has been Activated</h2>
+            <p> Now You can log in to your account , thank you. </p>
+            <hr />
+           
+           
+            
+            
+           
+            <hr />
+            <p>Best regards,<br>Montossorian School</p>
+        </div>
+    `
+};
+
+  try {
+    // 3) Actually send the email
+    await transporter.sendMail(mailOptions)
+    console.log("email sent succefully")
+  } catch (error) {
+    if (
+      (error as any).code === 'ENOTFOUND' ||
+      (error as any).code === 'EENVELOPE'
+    ) {
+      throw new AppError('Email address not found', 404)
+    }
+
+    throw error
+  }
+}
+
+
+export const sendDeActivateEmail = async (options: UserEmailOptionsT): Promise<void> => { 
+ 
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USERNAME,
+      pass: process.env.EMAIL_PASSWORD,
+    },
+  })
+
+
+  const mailOptions = {
+    from: process.env.EMAIL_USERNAME,  
+    to: options.email,  
+    replyTo: options.email,  
+    subject: options.subject,
+  
+    html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+            
+            <p>Hello, ${options.receiverName}</p>
+            <h3> Bad News, </h3>
+          
+            <h2>We regret to inform you that your account has been deactivated.</h2>
+            <p>Until your account is activated again, you nolonger can login to your account  , thank you. </p>
+            <hr />
+           
+           
+            
+            
+           
+            <hr />
+            <p>Best regards,<br>Montossorian School</p>
+        </div>
+    `
+};
+
+  try {
+    // 3) Actually send the email
+    await transporter.sendMail(mailOptions)
+    console.log("email sent succefully")
+  } catch (error) {
+    if (
+      (error as any).code === 'ENOTFOUND' ||
+      (error as any).code === 'EENVELOPE'
+    ) {
+      throw new AppError('Email address not found', 404)
+    }
+
+    throw error
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
 export const sendPasswordEmail = async (options: EmailOptionsT): Promise<void> => { 
  
   const transporter = nodemailer.createTransport({

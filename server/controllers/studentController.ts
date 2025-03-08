@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 
-import { Request, Response } from 'express'
+import e, { Request, Response } from 'express'
 import asyncError from '../utils/asyncError'
 
 import crypto from 'crypto'
@@ -28,15 +28,31 @@ function createUserName(firstName: string, lastName: string, lengthOfUsers: numb
   }
 
 
+  async function createEnrollment(grade: number, section: string, year: number, studentId: string) {
+    // const newRemark = new Enrollment({ student: studentId, year,grade,section });
+    const newRemark= await Enrollment.create({
+      student: studentId,
+      year,
+      grade,
+      section,
+    })
+
+    return newRemark;
+  }
+
 
 
 export const registerStudent = asyncError(
     async (req: Request, res: Response) => {
+      const settings = await Setting.findOne();
+      const year = settings.calendarYear;
+
       const lengthOfUsers = await Student.countDocuments()
-      const { firstName, middleName, lastName, email, phone, birthDate,gender,grade,motherFirstName,motherLastName,motherMiddleName,nationality,country, city,subCity,woreda,currentCity,currentSubCity,currentWoreda, parentFirstName,parentMiddleName,parentLastName,parentBirthDate,parentGender,maritalStatus,parentEmail,perentPhone,parentNationality,parentCity,parentSubCity,parentWoreda} = req.body
+      const { firstName, middleName, lastName, birthDate,gender,section,stream,grade,motherFirstName,motherLastName,motherMiddleName,nationality,country, city,subCity,woreda, parentFirstName,parentMiddleName,parentLastName,parentBirthDate,parentGender,maritalStatus,profession,parentEmail,perentPhone,parentNationality,parentCity,parentSubCity,parentWoreda} = req.body
       
       
       const tempPassword = crypto.randomBytes(4).toString('hex')
+      const userName = createUserName(firstName, lastName, lengthOfUsers)
       const newStudent = await Student.create({
         firstName: firstName,
         middleName: middleName,
@@ -44,25 +60,16 @@ export const registerStudent = asyncError(
         motherFirstName: motherFirstName,
         motherMiddleName: motherMiddleName,
         motherLastName: motherLastName,
-        email: email,
-        phone: phone,
         birthDate: birthDate,
         nationality,
-        birthPlace:{
-            country,
-            city,
-            subCity,
-            woreda
-        },
-        currentAddress:{
-            city:currentCity,
-            subCity:currentSubCity,
-            woreda:currentWoreda
+        address:{
+            country:country,
+            city:city,
+            subCity:subCity,
+            woreda:woreda
 
         },
         gender: gender,
-        grade: grade,
-      
         parentInfo: {
             parentFirstName: parentFirstName,
             parentMiddleName: parentMiddleName,
@@ -81,14 +88,16 @@ export const registerStudent = asyncError(
         hasChangedPassword: false,
         tempPassword: tempPassword,
         password: tempPassword,
-        userName:createUserName(firstName,lastName,lengthOfUsers),
+        userName:userName,
         
         
       })
-  
+
+      
+      const newEnrollment = await createEnrollment(grade, section, year, newStudent._id);
       res.status(201).json({
         status: 'success',
-        data: newStudent
+        data: {userName, password:tempPassword}
       })
   
       // const resetToken = newUser.createPasswordResetToken()
@@ -143,14 +152,18 @@ export const getStudentAnalysis = asyncError(
     const {grade,section,year}=req.query
     console.log("Yilal")
     console.log(grade,section,year)
-    const enrollments= await Enrollment.find({grade,section,year}).populate({
+    const enrollments= await Enrollment.find({grade,section,year}) .populate({
       path: 'student',
-      select: 'birthDate gender assessments',
-      populate: {
-        path: 'assessments',
-        select: 'totalScore course year semester grade',
-      },
-    }).exec()
+      select: 'firstName middleName lastName birthDate age gender'
+      
+    }).populate({
+      path: 'assessments',
+     
+     
+      select: 'totalScore course year semester grade',
+      options: { limit: 1 },
+    })
+    
    
     
 
@@ -214,63 +227,50 @@ const rankedStudents = students.map((student, index) => ({
 )
 
 
-const getStudentsWithFilteredAssessments = async (grade: number, section: string) => {
+const getStudentsWithFilteredAssessments = async (grade: number, section: string,course:string) => {
   const settings = await Setting.findOne();
   const currentYear = settings.calendarYear;
   const currentSemester = settings.semester;
+  const students = await Enrollment.find({ grade, section, year:currentYear })
+  .populate({
+    path: 'student',
+    select: 'firstName middleName lastName birthDate age gender'
+    
+  }).populate({
+    path: 'assessments',
+   
+    match: { course: course, semester: currentSemester },
+    select: 'categoryScores  course year semester grade',
+    options: { limit: 1 },
+  })
 
-  const students = await Student.aggregate([
-    {
-      $match: {
-        grade: grade,
-        section: section,
-      },
-    },
-    {
-      $lookup: {
-        from: 'assessments',
-        let: { studentId: '$_id' },
-        pipeline: [
-          {
-            $match: {
-              $expr: {
-                $and: [
-                  { $eq: ['$student', '$$studentId'] },
-                  { $eq: ['$year', currentYear] },
-                  { $eq: ['$semester', currentSemester] },
-                ],
-              },
-            },
-          },
-          {
-            $project: {
-              _id: 0,
-              categoryScores: 1,
-            },
-          },
-        ],
-        as: 'semesterAssessment',
-      },
-    },
-    {
-      $project: {
-        firstName: 1,
-        lastName: 1,
-        gender: 1,
-        birthDate: 1,
-        semesterAssessment: { $arrayElemAt: ['$semesterAssessment', 0] },
-      },
-    },
-  ]);
+  // console.log("Enrollments with student data populated ",students)
 
-  return students;
+
+ const filteredStudents= students.map(enrollment => {
+
+  return {
+    _id:enrollment._id,
+    studentId: enrollment.student._id,
+    firstName: enrollment.student.firstName,
+    middleName: enrollment.student.middleName,
+    lastName: enrollment.student.lastName,
+    age: enrollment.student.age,
+    gender: enrollment.student.gender,
+    semesterAssessment:enrollment.assessments[0]
+  }
+ })
+
+ return filteredStudents
+
+  
 };
-
+// match: { course: course, semester: currentSemester },
 
 export const fetchStudentsAssessment =asyncError( async (req: Request, res: Response) => {
 
-    const { grade, section } = req.body;
-    const students = await getStudentsWithFilteredAssessments(grade, section);
+    const { grade, section,course } = req.query;
+    const students = await getStudentsWithFilteredAssessments(grade, section,course);
     res.status(200).json({ data: students });
 
   
@@ -339,29 +339,27 @@ export const getStudentReport = asyncError(
         const year = settings.calendarYear;
 
   try {
-    const student = await Student.findById(id).select({
-      'firstName':1,
-      'middleName':1,
-      'lastName':1,
-      'birthDate':1,
-      'gender':1,
-      'results':1,
-      'grade':1,
-      'section':1,
-      
-     }).populate({
-      path: 'assessments',
-      match: { year: year },
+
+    const enrollment = await Enrollment.findOne({
+      student: id,
+      year: year
+
+     
+    }).populate({
+      path: 'student',
+      select: 'firstName middleName lastName birthDate age gender'
       
     }).populate({
-      path: 'remarks',
+      path: 'assessments',
       match: { year: year },
-     
+      select: 'totalScore course year semester grade',
+      
     })
     .exec();
-
    
-    const assessments = student.assessments.filter(assessment => assessment.year === year);
+    
+   
+    const {assessments} = enrollment
 
     const firstAssessments = assessments.filter(assessment => assessment.semester === 'First');
     const secondAssessments = assessments.filter(assessment => assessment.semester === 'Second');
@@ -409,7 +407,7 @@ export const getStudentReport = asyncError(
    
 
     const studentResponse= {
-      ...student.toObject(),
+      ...enrollment.toObject(),
       assessments: {
         firstAssessments,
         secondAssessments,
@@ -448,34 +446,26 @@ export const getStudentReport = asyncError(
 
 export const getSectionStudents = asyncError(
   async (req: Request, res: Response) => {
-    const { section, grade } = req.body;
+    const { section, grade } = req.query;
 
     const settings = await Setting.findOne();
         const semester = settings.semester;
         const year = settings.calendarYear;
 
   try {
-    const students = await Student.find({
+    const students = await Enrollment.find({
       grade: grade,
-      section: section
-    }).select({
-      'firstName':1,
-      'middleName':1,
-      'lastName':1,
-      'birthDate':1,
-      'gender':1,
-      'results':1,
-      'grade':1,
-      'section':1,
-      
-     }).populate({
-      path: 'assessments',
-      match: { year: year },
+      section: section,
+      year: year
+    }).populate({
+      path: 'student',
+      select: 'firstName middleName lastName birthDate age gender'
       
     }).populate({
-      path: 'remarks',
+      path: 'assessments',
       match: { year: year },
-     
+      select: 'totalScore course year semester grade',
+      
     })
     .exec();
 
@@ -572,36 +562,24 @@ export const getSectionStudents = asyncError(
 export const getStudentsSemesterAssessment = asyncError(
   async (req: Request, res: Response) => {
     const { section, grade } = req.body;
-    const { studentId } = req.params;
+    const { enrollmentId } = req.params;
     const settings = await Setting.findOne();
         const semester = settings.semester;
         const year = settings.calendarYear;
 
   try {
-    const student = await Student.findById(studentId).select({
-      'firstName':1,
-      'middleName':1,
-      'lastName':1,
-      'birthDate':1,
-      'gender':1,
-      'results':1,
-      'grade':1,
-      'section':1,
-      
-     }).populate({
+    const enrollment = await Enrollment.findById(enrollmentId)
+    .populate({
       path: 'assessments',
       match: { year: year },
       
-    }).populate({
-      path: 'remarks',
-      match: { year: year },
-     
     })
     .exec();
 
  
  
-    const assessments = student.assessments.filter(assessment => assessment.year === year);
+    // const assessments = student.assessments.filter(assessment => assessment.year === year);
+    const assessments = enrollment.assessments
 
     const firstAssessments = assessments.filter(assessment => assessment.semester === 'First');
     const secondAssessments = assessments.filter(assessment => assessment.semester === 'Second');
@@ -620,7 +598,7 @@ if(semester==='First'){
 
   
 const studentResponse= {
-  ...student.toObject(),
+  ...enrollment.toObject(),
   assessments: assessment
 };
    
@@ -653,6 +631,11 @@ const studentResponse= {
 
 export const getStudentRank = asyncError(
   async (req: Request, res: Response) => {
+    const settings = await Setting.findOne();
+    const currentSemester = settings.semester;
+  
+
+
     const {year } = req.query;
     const { studentId } = req.params;
 
@@ -691,7 +674,7 @@ export const getStudentRank = asyncError(
    
     
     const firstSemesterRank = findRank(firstSemesterRanked, studentId);
-    const secondSemesterRank = findRank(secondSemesterRanked, studentId);
+    const secondSemesterRank = currentSemester ==='Second'? findRank(secondSemesterRanked, studentId):0;
     const averageRank = findRank(averageRanked, studentId);
     
     
@@ -726,22 +709,25 @@ export const getStudentRank = asyncError(
 
 export const getGradeStudents = asyncError(
   async (req: Request, res: Response) => {
-    const {grade}=req.params
-   
-
+    const {grade,section}=req.query
+    const settings = await Setting.findOne();
+    const year = settings.calendarYear;
     try {
       // const students = await Student.find({
       //   grade: { $in: grades },
       //   section: { $in: sections }
       // });
-      const students = await Student.find({
+      const students = await Enrollment.find({
         grade: grade,
+        section: section,
+        year: year
         
-      }).exec();
+      }).populate('student').exec();
       res.status(201).json({
         status: 'success',
         data: students
       })
+
     } catch (error) {
       console.error('Error finding students:', error);
       throw error;

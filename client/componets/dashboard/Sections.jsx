@@ -9,14 +9,10 @@ import {
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import AddStudent from './Modals/AddStudent';
-import AddGrade from './Modals/AddGrade';
+
 import CustomPagination from './CustomPagination';
 import SearchItems from './SearchItem';
-import AddTeacher from './Modals/AddTeacher';
-import AddCourse from './Modals/AddCourse';
-import AssignHomeroom from './Modals/AssignHomeroom';
-import { set } from 'react-hook-form';
+
 
 
 const columnHelper = createColumnHelper()

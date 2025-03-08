@@ -1,58 +1,148 @@
 'use client'
-import React from 'react'
-import Image from 'next/image';
-import { useState } from 'react';
+import React, { use, useEffect } from 'react'
 import { useRouter } from 'next/navigation';
-import { useForm, useFormContext } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import ProfilePic from '../dashboard/ProfilePic';
-import ProfilePicParent from '../dashboard/ProfilePicParent';
 
 
+import SelectCustom from './SelectCustom';
+import Button from '@mui/material/Button';
+import TextFieldCustom from './TextFieldCustom';
 
 
+const parentSchema = yup.object().shape({
+  parentFirstName: yup
+    .string()
+    .trim()
+    .min(2, 'First name must be at least 2 characters')
+    .max(50, 'First name must be at most 50 characters')
+    .required('First name is required'),
+  parentMiddleName: yup
+    .string()
+    .trim()
+    .min(2, 'Middle name must be at least 2 characters')
+    .max(50, 'Middle name must be at most 50 characters')
+    .required('Middle name is required'),
+  parentLastName: yup
+    .string()
+    .trim()
+    .min(2, 'Last name must be at least 2 characters')
+    .max(50, 'Last name must be at most 50 characters')
+    .required('Last name is required'),
 
-function GuardianInfo() {
+    parentGender: yup
+    .string()
+    .oneOf(['Male', 'Female'], 'Invalid gender')
+    .required('Gender is required'),
+    
+  parentEmail: yup
+    .string()
+    .email('Invalid email format')
+    .required('Email is required'),
+  
+  maritalStatus: yup
+    .string()
+    .oneOf(['Single', 'Married', 'Divorced', 'Widowed'], 'Invalid marital status')
+    .required('Marital status is required'),
+
+    profession: yup
+    .string()
+    .trim()
+    .min(2, 'Proffesion must be at least 2 characters')
+    .max(20, 'Proffesion must be at most 50 characters')
+    .required('Proffesion is required'),
+    
+    parentBirthDate: yup
+    .date('Invalid date format')
+    .transform(value => (value ? value : null)) 
+    .nonNullable('Date of birth is required')
+    .test(
+      'is-valid-date',
+      'Invalid date format',
+      value => !isNaN(Date.parse(value))
+    )
+    .min(new Date(1900, 0, 1), 'Date of birth cannot be before 1900')
+    .max(new Date(), 'Date of birth cannot be in the future')
+    
+    .required('Date of birth is required'),
+ 
+  perentPhone: yup
+    .string()
+    .required('Phone number is required'),
+
+    
+    
+  
+ 
+  parentNationality: yup
+    .string()
+    .required('Nationality is required')
+    .default('Ethiopian'),
+   
+  parentCity: yup.string().required('Current City is required'),
+  parentSubCity: yup.string().required('Current SubCity is required'),
+  parentWoreda: yup.string().required('Current Woreda is required'),
+    
+  parentProfilePicture: yup
+                  .mixed()
+                  
+                  
+                  
+                 
+
+    
+                        
+});
+
+const genderOptions = [
+  "Male",
+  "Female",
+]
+
+
+function GuardianInfo({setActiveStep,parentInfo,setParentInfo}) {
 
   
+  const form= useForm({
+    resolver: yupResolver(parentSchema),
+    mode: "all",
+    delayError: 0,
+  });
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid  },
+    trigger,
+    setValue,
+    reset,
+    getValues,
+    
+
+  } = form
     const router= useRouter()
    
+  useEffect(() => {
+    if(parentInfo){
+      reset(parentInfo)
+    }
+  }, []);
 
-     
-
-      const { parentRegister:register, parentSetValue:setValue, parentErros:errors, parentTrigger:trigger,parentHandleSubmit:handleSubmit,parentGetValues:getValues } = useFormContext();
-
-
-      const [profilePic, setProfilePic] = useState(null)
+      const onBack = () => {
+        const data = getValues()
+        setParentInfo(data)
+        setActiveStep(0)
+      }
 
      
       const onSubmit = (data) => {
-       console.log("the data in the form is: ",data)
-        
+      
+        setParentInfo(data)
+        setActiveStep(2)
         // Handle form submission
         
-            fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/signup`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json', 
-              
-            },
-            body: JSON.stringify(data), 
-          })
-            .then((response) => {
-              if (!response.ok) {
-                throw new Error('Network response was not ok');
-              }
            
-              console.log("succsefully registerd")
-              router.push("/login")
-               
-            })
-            .catch((error) => {
-              console.error('Error:', error); 
-            });
         };
        if(errors){
         console.log("the error is: ",errors)
@@ -66,136 +156,42 @@ function GuardianInfo() {
  
        
         <form onSubmit={handleSubmit(onSubmit)} className=" space-y-4 ">
-
-        {/* First row */}
-
-        <div className='flex flex-col sm:flex-row justify-between items-start gap-5 '>
-        {/* <div className='border  p-2 shadow-md w-full sm:w-[20%] flex flex-col justify-center items-center py-4'>
-            <h4>Parent photo</h4>
-        <ProfilePicParent setProfilePic={setProfilePic} />
-        </div> */}
-        <div className='flex-1 w-full space-y-3' >
-            {/* sub row one */}
-        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">First Name</h1>
-          <input
-            type="text"
-            placeholder="Matiwos"
-            {...register('parentFirstName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.parentFirstName && <p className="text-red-500 text-sm">{errors.parentFirstName.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Middle Name</h1>
-          <input
-            type="text"
-            placeholder="Kassahun"
-            {...register('parentMiddleName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.parentMiddleName && <p className="text-red-500 text-sm">{errors.parentMiddleName.message}</p>}
-          </div>
-
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 "> Last Name</h1>
-          <input
-            type="text"
-            placeholder="Yohannes"
-            {...register('parentLastName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.parentLastName && <p className="text-red-500 text-sm">{errors.parentLastName.message}</p>}
-          </div>
-        </div>
-
-        {/* sub row two */}
-        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Birth Date</h1>
-          <input
-            type="Date"
-            placeholder="01/01/2000"
-            {...register('parentBirthDate')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.parentBirthDate && <p className="text-red-500 text-sm">{errors.parentBirthDate.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Gender</h1>
-          <select {...register('parentGender')}
-            className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]">
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            
-            </select>
-            {errors.parentGender && <p className="text-red-500 text-sm">{errors.parentGender.message}</p>}
-          </div>
-
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Marital Status</h1>
-          <select {...register('maritalStatus')} 
-            className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]">
-            <option value="Single">Single</option>
-            <option value="Married">Married</option>
-            <option value="Divorced">Divorced</option>
-            </select>
-            {errors.maritalStatus && <p className="text-red-500 text-sm">{errors.maritalStatus.message}</p>}
-          </div>
+        <FormProvider {...form}>
+       
 
         
-        </div>
-        </div>
-       
+        
+        
+           
+        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
+          <TextFieldCustom name='parentFirstName' label='First Name' type='text' />
+          <TextFieldCustom name='parentMiddleName' label='Middle Name' type='text' />
+          <TextFieldCustom name='parentLastName' label='Last Name' type='text' />
           
         </div>
 
 
 
-{/*  */}
         
+        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
+          <TextFieldCustom name='parentBirthDate' label='Birth Date' type='date' />
+          <SelectCustom name='parentGender' label="Gender" options={genderOptions} />
+          <SelectCustom name='maritalStatus' label="Marital Status" options={["Single", "Married", "Divorced", "Widowed"]} />
+          <TextFieldCustom name='profession' label='Profession' type='text' />
 
-        {/* Third row */}
+        </div>
 
-        <div className='flex flex-col sm:flex-row justify-between gap-4 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Email</h1>
-          <input
-            type="email"
-            placeholder="matios@gmail.com"
-            {...register('parentEmail')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.parentEmail && <p className="text-red-500 text-sm">{errors.parentEmail.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Phone</h1>
-          <input
-            type="phone"
-            placeholder="093400045"
-           {...register('perentPhone')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.perentPhone && <p className="text-red-500 text-sm">{errors.perentPhone.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Nationality</h1>
-          <input
-            type="text"
-            placeholder="Ethiopian"
-           {...register('parentNationality')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.parentNationality && <p className="text-red-500 text-sm">{errors.parentNationality.message}</p>}
-          </div>
+        
+ 
+
+        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
+        <TextFieldCustom name='parentEmail' label='Email' type='email' />
+        <TextFieldCustom name='perentPhone' label='Phone' type='phone' />
+        <TextFieldCustom name='parentNationality' label='National' type='text' />
+        
+      
         </div>
        
-
-       
-
-  
-
 
       {/* ###################################################################### */}
     
@@ -203,75 +199,46 @@ function GuardianInfo() {
      <h1 className=' border-b font-Poppins text-lg text-[#56a9dd] ' >Adress</h1>
 
 <div className='flex flex-col sm:flex-row justify-between  gap-4 p-2  '>
-    
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">City/region</h1>
-      <input
-        type="text"
-        placeholder="Addis Ababa"
-       {...register('parentCity')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.parentCity && <p className="text-red-500 text-sm">{errors.parentCity.message}</p>}
-      </div>
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Sub City/Zone</h1>
-      <input
-        type="text"
-        placeholder="Arada"
-       {...register('parentSubCity')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.parentSubCity && <p className="text-red-500 text-sm">{errors.parentSubCity.message}</p>}
-      </div>
+          <TextFieldCustom name='parentCity' label='City/Region' type='text' />
+          <TextFieldCustom name='parentSubCity' label='Sub City/Zone' type='text' />
+          <TextFieldCustom name='parentWoreda' label='Woreda' type='text' />
+      
 
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Woreda</h1>
-      <input
-        type="text"
-        placeholder="Woreda 10"
-       {...register('parentWoreda')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.parentWoreda && <p className="text-red-500 text-sm">{errors.parentWoreda.message}</p>}
-      </div>
+
     </div>
      </div>
 
 
-    {/* ####################################################################### */}
+   
 
-     {/* fourth */}
-     {/* <div class="w-full f   mt-4 mx-auto">
-     
-     <h1 className=' border-b font-Poppins text-lg text-[#56a9dd] ' >Documents</h1>
-     <div className='flex items-center gap-6 w-full'>
+         </FormProvider>
 
-     <div class=" flex-1 font-[sans-serif]  mx-auto">
-      <label class="text-base text-gray-500 font-semibold mb-2 block">Latest report card</label>
-      <input type="file"
-        class="w-full text-gray-400 font-semibold text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-3 file:px-4 file:mr-4 file:bg-gray-100 file:hover:bg-gray-200 file:text-gray-500 rounded" />
-      <p class="text-xs text-gray-400 mt-2">PNG, JPG SVG, WEBP, and GIF are Allowed.</p>
-    </div>
-    <div class="flex-1 font-[sans-serif]  mx-auto">
-      <label class="text-base text-gray-500 font-semibold mb-2 block">Transfer Certificate <span className=' text-red-300'>(if you are transfered from another school)</span></label>
-      <input type="file"
-        class="w-full text-gray-400 font-semibold text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-3 file:px-4 file:mr-4 file:bg-gray-100 file:hover:bg-gray-200 file:text-gray-500 rounded" />
-      <p class="text-xs text-gray-400 mt-2">PNG, JPG SVG, WEBP, and GIF are Allowed.</p>
-    </div>
-     </div>
-          
-         </div> */}
+         <div className='flex justify-between w-full px-5'>
+          <Button
+            color="primary"
+            variant="contained"
+            onClick={onBack}
+            sx={{ mt: 3, ml: 1 }}
+          >
+            Back
+          </Button>
 
-       
-        {/* <div className="flex flex-row items-center justify-center gap-2 mt-5">
-         <div className="btn-grad flex items-center justify-center my-4 text-center w-[200px]   px-6 py-2   rounded-lg border border-[#146ee3] bg-dark-blue">
-         <button  type='submit' className={'flex items-center justify-center text-lg  disabled:opacity-30 disabled:cursor-not-allowed'} >
-               Create{" "}
-              
-             </button>
-           </div>
-         </div> */}
+          <Button
+            
+            color="primary"
+            variant="contained"
+            disabled={!isValid}
+            type='submit'
+           
+            sx={{ mt: 3, ml: 1 }}
+          >
+            Next
+          </Button>
+
+         
+
+
+          </div>
          </form>
        </div>
 

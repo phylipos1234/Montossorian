@@ -1,57 +1,203 @@
 'use client'
-import React from 'react'
+import React, { useEffect } from 'react'
 import Image from 'next/image';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm, useFormContext } from 'react-hook-form';
+import { FormProvider, get, useForm, useFormContext } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import ProfilePic from '../dashboard/ProfilePic';
 import FileUploader from '../dashboard/FileUploader';
+import TextFieldCustom from './TextFieldCustom';
+import SelectCustom from './SelectCustom';
+import Button from '@mui/material/Button';
 
 
 
+const schema = yup.object().shape({
+  firstName: yup
+    .string()
+    .trim()
+    .min(2, 'First name must be at least 2 characters')
+    .max(50, 'First name must be at most 50 characters')
+    .required('First name is required'),
+  middleName: yup
+    .string()
+    .trim()
+    .min(2, 'Middle name must be at least 2 characters')
+    .max(50, 'Middle name must be at most 50 characters')
+    .required('Middle name is required'),
+  lastName: yup
+    .string()
+    .trim()
+    .min(2, 'Last name must be at least 2 characters')
+    .max(50, 'Last name must be at most 50 characters')
+    .required('Last name is required'),
+    motherFirstName: yup
+    .string()
+    .trim()
+    .min(2, 'Mother first name must be at least 2 characters')
+    .max(50, 'Mother first name must be at most 50 characters')
+    .required('Mother first name is required'),
+  motherMiddleName: yup
+    .string()
+    .trim()
+    .min(2, 'Mother middle name must be at least 2 characters')
+    .max(50, 'Mother middle name must be at most 50 characters')
+    .required('Mother middle name is required'),
+  motherLastName: yup
+    .string()
+    .trim()
+    .min(2, 'Mother last name must be at least 2 characters')
+    .max(50, 'Mother last name must be at most 50 characters')
+    .required('Mother last name is required'),
+ 
+  
+    birthDate: yup
+    .date('Invalid date format')
+    .transform(value => (value ? value : null)) 
+    .nonNullable('Date of birth is required')
+    .test(
+      'is-valid-date',
+      'Invalid date format',
+      value => !isNaN(Date.parse(value))
+    )
+    .min(new Date(1900, 0, 1), 'Date of birth cannot be before 1900')
+    .max(new Date(), 'Date of birth cannot be in the future')
+    
+    .required('Date of birth is required'),
+ 
+ 
+    
+ 
+  gender: yup
+    .string()
+    .oneOf(['Male', 'Female'], 'Invalid gender')
+    .required('Gender is required'),
+  nationality: yup
+    .string()
+    .required('Nationality is required')
+    .default('Ethiopian'),
+    
+    
+  country: yup.string().required('Birth Country is required').default('Ethiopia'),
+  city: yup.string().required('Birth City is required').default('Addis Ababa'),
+  subCity: yup.string().required('Birth SubCity is required'),
+  woreda: yup.string().required('Birth Woreda is required'),
+   
 
+  hasDisability: yup.boolean().default(false),
+  disability: yup.string()
+  
+  // disability: yup.string().when('hasDisability', {
+  //   is: true,
+  //   then: yup.string().required('Disability is required'),
+  //   otherwise: yup.string(),
+  // }),
+    
+    
+ 
+                        
+                        
+});
 
-function PersonalInfo() {
+const disabilityOptions =[
+    'Visual impairment',
+    'Hearing impairment',
+    'Mobility needs',
+    'Learning differences',
+    'Other'
+]
+function PersonalInfo({setActiveStep,personalInfo,setPersonalInfo}) {
+  
+  const form= useForm({
+    resolver: yupResolver(schema),
+    mode: "onChnage",
+    delayError: 0,
+  });
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid,  },
+    trigger,
+    setValue,
+    reset,
+    getValues,
+    
+
+  } = form
+
+  const [hasDisability, setHasDisability] = useState(getValues('hasDisability') || false);
+  const [disability,setDisability]=useState('')
   
 
     const router= useRouter()
    
 
+     const genderOptions =[
+      "Male",
+      "Female",
+     ]
+
+   
+     useEffect(()=>{
+      if(personalInfo){
+        reset(personalInfo)
+      }
+     },[])
+      
+   
+
+
+        
+
      
 
-      const { register, errors, setValue, trigger,handleSubmit } = useFormContext();
+      const handleChangeHasDisability = (e) => {
+        const val = e.target.value === 'true'? true : false;
+        
+        setHasDisability(val);
+        // setValue('hasDisability', val);
+      };
 
+      const handleChangeDisability = (e) => {
+        const val = e.target.value;
+        if(val === 'Other'){
+          setValue('disability', '');
+        }else{
+          setValue('disability', val);
+        }
+        setDisability(val);
+      }
 
-      const [profilePic, setProfilePic] = useState(null)
+  
 
      
       const onSubmit = (data) => {
         
-        // Handle form submission
-        
-            fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/signup`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json', 
+        setPersonalInfo(data)
+        setActiveStep(1)
+          //   fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/signup`, {
+          //   method: 'POST',
+          //   headers: {
+          //     'Content-Type': 'application/json', 
               
-            },
-            body: JSON.stringify(data), 
-          })
-            .then((response) => {
-              if (!response.ok) {
-                throw new Error('Network response was not ok');
-              }
+          //   },
+          //   body: JSON.stringify(data), 
+          // })
+          //   .then((response) => {
+          //     if (!response.ok) {
+          //       throw new Error('Network response was not ok');
+          //     }
            
-              console.log("succsefully registerd")
-              router.push("/login")
+          //     console.log("succsefully registerd")
+          //     router.push("/login")
                
-            })
-            .catch((error) => {
-              console.error('Error:', error); 
-            });
+          //   })
+          //   .catch((error) => {
+          //     console.error('Error:', error); 
+          //   });
         };
        if(errors){
         console.log("the error is: ",errors)
@@ -65,169 +211,43 @@ function PersonalInfo() {
  
        
         <form onSubmit={handleSubmit(onSubmit)} className=" space-y-4 ">
-
-        {/* First row */}
-
-        <div className='flex flex-col sm:flex-row justify-between items-start gap-5 '>
-        {/* <div className='border  p-2 shadow-md w-full sm:w-[20%] flex flex-col justify-center items-center py-4'>
-            <h4>Student photo</h4>
-        <ProfilePic setProfilePic={setProfilePic} />
-        </div> */}
-        <div className='flex-1 w-full space-y-3' >
-            {/* sub row one */}
-        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">First Name</h1>
-          <input
-            type="text"
-            placeholder="Matiwos"
-            {...register('firstName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Middle Name</h1>
-          <input
-            type="text"
-            placeholder="Kassahun"
-            {...register('middleName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.middleName && <p className="text-red-500 text-sm">{errors.middleName.message}</p>}
-          </div>
-
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 "> Last Name</h1>
-          <input
-            type="text"
-            placeholder="Yohannes"
-            {...register('lastName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName.message}</p>}
-          </div>
-        </div>
-
-        {/* sub row two */}
-        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Birth Date</h1>
-          <input
-            type="Date"
-            placeholder="01/01/2000"
-            {...register('birthDate')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.birthDate && <p className="text-red-500 text-sm">{errors.birthDate.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Gender</h1>
-          <select {...register('gender')}
-            className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]">
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            
-            </select>
-            {errors.gender && <p className="text-red-500 text-sm">{errors.gender.message}</p>}
-          </div>
-
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Grade</h1>
-          <select {...register('grade')} 
-            className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]">
-            {
-              [1,2,3,4,5,6,7,8,9,10,11,12].map((grade,index)=>{
-                return <option value={grade} key={index}>{grade}</option>
-              }
-              )
-            }
-        
-            </select>
-            {errors.grade && <p className="text-red-500 text-sm">{errors.grade.message}</p>}
-          </div>
+        <FormProvider {...form}>
 
         
-        </div>
-        </div>
-       
+
+
+
+        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
+       <TextFieldCustom name ='firstName' label='First Name' type='text' />
+       <TextFieldCustom name ='middleName' label='Middle Name' type='text' />
+       <TextFieldCustom name ='lastName' label='Last Name' type='text' />
          
         </div>
 
+       
+        <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
+        <TextFieldCustom name ='birthDate' label='Date of Birth' type='date' />
+        <SelectCustom name='gender' label='Gender' options={genderOptions} />
+        <TextFieldCustom name='nationality' label='Nationality' type='text' />
 
-{/* Second row */}
+        </div>
+
+
+        
+
+
 <div className='flex  flex-col sm:flex-row justify-between items-start gap-4 mt-3 '>
-        
-<div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Mother's First Name</h1>
-          <input
-            type="text"
-            placeholder="Matiwos"
-            {...register('motherFirstName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.motherFirstName && <p className="text-red-500 text-sm">{errors.motherFirstName.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 "> Mother's Middle Name</h1>
-          <input
-            type="text"
-            placeholder="Kassahun"
-            {...register('motherMiddleName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.motherMiddleName && <p className="text-red-500 text-sm">{errors.motherMiddleName.message}</p>}
-          </div>
-
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Mother's  Last Name</h1>
-          <input
-            type="text"
-            placeholder="Yohannes"
-            {...register('motherLastName')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.motherLastName && <p className="text-red-500 text-sm">{errors.motherLastName.message}</p>}
-          </div>
+  <TextFieldCustom name='motherFirstName' label='Mother First Name' type='text' />
+  <TextFieldCustom name='motherMiddleName' label='Mother Middle Name' type='text' />
+  <TextFieldCustom name='motherLastName' label='Mother Last Name' type='text' />
+          
         </div>
 
-{/*  */}
+
         
 
-        {/* Third row */}
 
-        <div className='flex flex-col sm:flex-row justify-between gap-4 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Email(optional)</h1>
-          <input
-            type="email"
-            placeholder="matios@gmail.com"
-            {...register('email')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Phone(optional)</h1>
-          <input
-            type="text"
-            placeholder="093400045"
-           {...register('phone')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Nationality</h1>
-          <input
-            type="text"
-            placeholder="Ethiopian"
-           {...register('nationality')}
-            className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-          />
-          {errors.nationality && <p className="text-red-500 text-sm">{errors.nationality.message}</p>}
-          </div>
-        </div>
+        
        
 
        
@@ -235,97 +255,80 @@ function PersonalInfo() {
     {/* ###################################################################### */}
     
     <div className='border bg-[#f3f6f5] p-2 ' >
-     <h1 className=' border-b font-Poppins text-lg text-[#56a9dd] ' >Place of  Birth</h1>
+     <h1 className=' border-b font-Poppins text-lg text-[#56a9dd] ' >Address</h1>
 
 <div className='flex flex-col sm:flex-row justify-between  gap-4 p-2  '>
-    <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Country</h1>
-      <input
-        type="text"
-        placeholder="Ethiopia"
-        {...register('country')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.country && <p className="text-red-500 text-sm">{errors.country.message}</p>}
-      </div>
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">City/region</h1>
-      <input
-        type="text"
-        placeholder="Addis Ababa"
-       {...register('city')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.city && <p className="text-red-500 text-sm">{errors.city.message}</p>}
-      </div>
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Sub City/Zone</h1>
-      <input
-        type="text"
-        placeholder="Nifas Silk"
-       {...register('subCity')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.subCity && <p className="text-red-500 text-sm">{errors.subCity.message}</p>}
-      </div>
-
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Woreda</h1>
-      <input
-        type="text"
-        placeholder="Woreda 1"
-       {...register('woreda')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.woreda && <p className="text-red-500 text-sm">{errors.woreda.message}</p>}
-      </div>
+    <TextFieldCustom name= 'country' label='Country' type='text' />
+    <TextFieldCustom name= 'city' label='City/region' type='text' />
+    <TextFieldCustom name= 'subCity' label='Sub City/Zone' type='text' />
+    <TextFieldCustom name= 'woreda' label='Woreda' type='text' />
     </div>
+
+
      </div>
 
-    {/* ####################################################################### */}
+    
 
 
       {/* ###################################################################### */}
     
-      <div className='border bg-[#f3f6f5] p-2 ' >
-     <h1 className=' border-b font-Poppins text-lg text-[#56a9dd] ' >Current Adress</h1>
+      
 
-<div className='flex flex-col sm:flex-row justify-between  gap-4 p-2  '>
-    
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">City/region</h1>
+     <div className='flex  flex-col sm:flex-row  items-start gap-4 mt-3 '>
+     <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 text-[#e56e32] border-b ">Any Health condition?</h1>
+      <div className='flex items-center gap-4'>
       <input
-        type="text"
-        placeholder="Addis Ababa"
-       {...register('currentCity')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
+        type='radio'
+        value={false}
+        name='hasDisability'
+        checked={!hasDisability}
+        onChange={handleChangeHasDisability}
       />
-      {errors.currentCity && <p className="text-red-500 text-sm">{errors.currentCity.message}</p>}
-      </div>
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Sub City/Zone</h1>
+      <label htmlFor='no'>No</label>
       <input
-        type="text"
-        placeholder="Nifas Silk"
-       {...register('currentSubCity')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
+        type='radio'
+        value={true}
+        name='hasDisability'
+        checked={hasDisability}
+        onChange={handleChangeHasDisability}
       />
-      {errors.currentSubCity && <p className="text-red-500 text-sm">{errors.currentSubCity.message}</p>}
-      </div>
+      <label htmlFor='yes'>Yes</label>
 
-      <div className="flex-1  w-full" >
-      <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Woreda</h1>
-      <input
-        type="text"
-        placeholder="woreda 1"
-       {...register('currentWoreda')}
-        className=" p-2 w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]"
-      />
-      {errors.currentWoreda && <p className="text-red-500 text-sm">{errors.currentWoreda.message}</p>}
-      </div>
+      
+
     </div>
-     </div>
 
+          
+        </div>
+      
+        <div className='flex  flex-col sm:flex-row  items-start gap-4 mt-3 '>
+          {(hasDisability )  && (
+              <div className="flex-1  w-full" >
+              <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">Disability</h1>
+              <select {...register('disability')} 
+                    onChange={handleChangeDisability}
+                className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f8f8f6]">
+                {
+                  disabilityOptions.map((item,index)=>{
+                    return <option value={item} key={index}>{item}</option>
+                  }
+                  )
+                }
+            
+                </select>
+                {errors.disability && <p className="text-red-500 text-sm">{errors.disability.message}</p>}
+              </div>
+          )
+          }
+          
+          </div>
+          <div>
+          {(hasDisability && disability === 'Other') &&
+             (
+              <textarea  className=' h-44 border w-full p-3 font-Poppins' placeholder='Enter disability here...' {...register('disability')} />
+            )
+          }
+          </div>
 
     {/* ####################################################################### */}
 
@@ -358,6 +361,27 @@ function PersonalInfo() {
              </button>
            </div>
          </div> */}
+         </FormProvider>
+
+          <div className='flex justify-end w-full px-5'>
+        
+
+          <Button
+            
+            color="primary"
+            variant="contained"
+            type='submit'
+           
+           disabled={!isValid}
+            sx={{ mt: 3, ml: 1 }}
+          >
+            Next
+          </Button>
+
+         
+
+
+          </div>
          </form>
        </div>
 

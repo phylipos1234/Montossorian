@@ -6,13 +6,14 @@ import {
 
 } from '../middleware/authMiddleware'
 
-import { addCourse, addCourseResult, addGrade, assignHomeroom, getAllCourseResultsForUser, getAllCourses, getAllGrades, getCoursesByGrade } from '../controllers/courseController'
+import { addCourse, addCourseResult, addGrade, assignHomeroom, deleteCourse, getAllCourseResultsForUser, getAllCourses, getAllGrades, getCoursesByGrade } from '../controllers/courseController'
 
 const courseRoute = express.Router()
 
 // courseRoute.post('/my-courses', signup)
 
 courseRoute.get('/', protect, getAllCourses)
+courseRoute.delete('/:courseId', protect, deleteCourse)
 courseRoute.get('/grade/:grade', protect, getCoursesByGrade)
 courseRoute.get('/my-courses', protect, getAllCourseResultsForUser)
 courseRoute.post('/add-grade', addGrade)

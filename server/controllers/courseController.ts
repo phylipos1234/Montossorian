@@ -36,8 +36,7 @@ export const getCoursesByGrade = asyncError(
     const {grade} = req.params
 
 
-    const courses = await Course.find({grade:grade}).exec()
-
+    const courses = await Course.find({grade:grade,isDeleted:false}).exec()
     res.status(200).json({
       status: 'success',
       
@@ -136,19 +135,43 @@ export const addCourseResult= asyncError(
 
 export const addCourse= asyncError(
   async (req: Request, res: Response): Promise<void> => {
-    
+    const settings = await Setting.findOne();
+    const year = settings.calendarYear;
+
     
     const {grade,name }=req.body
     try {
         const result = await Course.create({name,grade})
 // update the grade
-       await Grade.findOneAndUpdate({grade}, { $push: { courses: result._id } });
+       await Grade.findOneAndUpdate({grade,year}, { $push: { courses: result._id } });
       
 
             res.status(201).json({
               status: 'success',
               data:{
                 result
+              }
+            })
+         
+    } catch (error) {
+        console.error('Error adding new course:', error);
+        throw error;
+    }
+}
+)
+
+export const deleteCourse= asyncError(
+  async (req: Request, res: Response): Promise<void> => {
+    
+    const {courseId}=req.params
+    try {
+       const course = await Course.findByIdAndUpdate(courseId, {isDeleted:true})
+
+
+            res.status(201).json({
+              status: 'success',
+              data:{
+                course
               }
             })
          
@@ -241,10 +264,10 @@ export const addGrade= asyncError(
 export const getAllGrades= asyncError(
   async (req: Request, res: Response): Promise<void> => {
    
-     
+     const {year}=req.query
 
     try {
-        const results = await Grade.find().populate('courses').exec()
+        const results = await Grade.find({year}).populate('courses').exec()
 
 
             res.status(201).json({

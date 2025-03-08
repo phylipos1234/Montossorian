@@ -9,15 +9,9 @@ import {
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import MyModal from './Modals/MyModal';
-import { get, set } from 'react-hook-form';
-import AddStudent from './Modals/AddStudent';
-import AddGrade from './Modals/AddGrade';
-import CustomPagination from './CustomPagination';
-import SearchItems from './SearchItem';
-import AddTeacher from './Modals/AddTeacher';
 import AddCourse from './Modals/AddCourse';
-import AssignTeacher from './Modals/AssignTeacher';
+import swal from 'sweetalert2';
+import SearchItems from './SearchItem';
 
 
 const columnHelper = createColumnHelper()
@@ -37,47 +31,43 @@ function getBackgroundColor(status){
 
 
 }
+const grades=[
+  'kg-1','kg-2','1','2','3','4','5','6','7','8','9','10','11','12'
+]
 
-function Courses() {
+
+function Courses({user,setting}) {
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
    
     const [open, setOpen] = React.useState(false);
     const [open1, setOpen1] = React.useState(false);
-  const [selectedGrade,setSelectedGrade]=useState(1)
+  const [gradeSelected,setGradeSelected]=useState(1)
   const [selectedCourse,setSelectedCourse]=useState(null)
-  const [gradeOptions, setGradeOptions] = React.useState([]);
-  const [courses, setCourses] = React.useState([])
+  const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
+  const [courses, setCourses] = React.useState([]);
 
-  const toggleModal = (id) => {
-    if(id){
-      setSelectedCourse(id)
+  const toggleModal = (course) => {
+    if(course){
+      setSelectedCourse(course)
     }else{
       setSelectedCourse(null)
     }
     setOpen(!open);
   }
 
-  const toggleModal1 = (id) => {
-    if(id){
-      setSelectedCourse(id)
-    }else{
-      setSelectedCourse(null)
-    }
-    setOpen1(!open1);
-  } 
+
 
 
 
   const getCourses = async ()=>{
     try {
         setLoading(true);
-     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses`,{
+     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grade/${gradeSelected}`,{
             withCredentials:true
         })
         const courses = response.data.data;
-        const filteredCourses = courses.filter(course=>course.grade===selectedGrade)
-        setCourses(filteredCourses);
+        setCourses(courses);
         setLoading(false);
 
     } catch (error) {
@@ -86,35 +76,68 @@ function Courses() {
     }
   }
 
-
-
-
-  const getGradeOptions = async () => {
+  const doDelete = async(id) => {
     try {
-        setLoading(true);
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
-          withCredentials:true
-      });
-      const data = response.data.data;
-      setGradeOptions(data);
-      setLoading(false);
-    } catch (error) {
-        setLoading(false);
-        setShowerror(true);
-    }
-  };
+     
+      swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          showConfirmButton:false,
+          
+          iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+          
+           
+        
+        
+          });
+          await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/courses/${id}`,{
+            withCredentials: true,
+          });
 
-  useEffect(() => {
-    // alert("the grades are: ")
-   
-    getGradeOptions();
-   
-  }, []);
+         getCourses();
+          swal.close()
+          swal.fire("Success", "Course deleted successfuly.", "success");
+      
+  } catch (error) {
+
+      swal.fire("Cancelled","something went wrong", "error");
+      
+  }
+      
+  }
+
+
+  const handleDeleteCourse = async (id) => {
+    try {
+      swal.fire({
+        title: "Are you sure?",
+       
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: `Yes, Delete it!`,
+        cancelButtonText: "No, keep it",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+        
+          doDelete(id)
+      
+          
+        } else if (result.dismiss === swal.DismissReason.cancel) {
+
+          // swal.fire("Cancelled", "Your group is safe :)", "error");
+        }
+      });
+      
+    } catch (error) {
+      
+    }
+  }
 
     
 useEffect(() => {
     getCourses();
-}, [selectedGrade])
+}, [gradeSelected])
     
 
       const formatedDate =(date)=>{
@@ -144,15 +167,19 @@ const courseColumn = useMemo(()=>[
   
   
 columnHelper.display({
-    id: 'action',
+    id: 'actions',
     header: () => 'Actions',
-     cell: (props) =><button  onClick={()=>toggleModal1(props.row.original._id)}   className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Edit</button>,
+     cell: (props) =><div className='flex gap-3'>
+      <button onClick={()=>handleDeleteCourse(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>
+      </div>,
 }),
+
+
 
 ],[])
 
-const handleChange =(e)=>{
-  setSelectedGrade(e.target.value)
+const handleGradeChange =(e)=>{
+  setGradeSelected(e.target.value)
 
 }
 
@@ -198,23 +225,26 @@ if(showerror){
         
        <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
        <FormControl sx={{ m: 1, minWidth: 120 }}>
-        <InputLabel id="demo-simple-select-helper-label">Grade</InputLabel>
-        <Select
-          labelId="demo-simple-select-helper-label"
-          id="demo-simple-select-helper"
-          value={selectedGrade}
-          label="Grade"
-          onChange={handleChange}
-          sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-        >
-                
-                
+          <InputLabel id="grade-label">Grade</InputLabel>
+          <Select
+            labelId="grade-label"
+            id="grade"
+            value={gradeSelected}
           
-          <MenuItem value={1}>1</MenuItem>
-          <MenuItem value={2}>2</MenuItem>
-          <MenuItem value={3}>3</MenuItem>
-        </Select>
-        </FormControl>
+            onChange={handleGradeChange}
+            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+          >
+                  
+                  
+            
+           {
+                gradeOptions.map((item,index)=>(
+                  <MenuItem value={item} key={index}>{item}</MenuItem>
+                ))
+           }
+          </Select>
+          </FormControl>
+
                <SearchItems />
             </div>
     
@@ -268,7 +298,7 @@ if(showerror){
        
         {/* <CustomPagination /> */}
        
-      <AddCourse open={open} toggleModal={toggleModal}  gradeOptions={gradeOptions} getCourses={getCourses} />
+      <AddCourse setting={setting} open={open} toggleModal={toggleModal} selectedCourse={selectedCourse}  gradeOptions={gradeOptions} getCourses={getCourses} />
 
       
         </div>

@@ -1,14 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Modal } from "reactstrap";
-import { Theme, useTheme } from "@mui/material/styles";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select, { SelectChangeEvent } from "@mui/material/Select";
 import swal from 'sweetalert2';
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -26,7 +18,8 @@ const schema = yup.object().shape({
       .trim()
       .min(2, "Name must be at least 2 characters")
       .max(50, "Name must be at most 50 characters")
-      .required("Name is required"),
+      .required("Name is required")
+      .notOneOf(['Other', 'Final Exam', 'Total'], "Name cannot be one of the following: Other, Final Exam, Total"),
     percentage: yup.number().required("Percentage is required")
     .transform((value) => (isNaN(value) ? undefined : value))
     .nullable()

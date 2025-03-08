@@ -122,7 +122,7 @@ export const signup = asyncError(
 
 export const signupUser = asyncError(
   async (req: Request, res: Response, next: NextFunction) => {
-    console.log("signup teacher ",req.body)
+   
     const lengthOfUsers = await User.countDocuments()
     
     
@@ -170,6 +170,26 @@ export const signupUser = asyncError(
   })
 
 
+  // update user 
+
+  export const updateUser = asyncError(
+    async (req: Request, res: Response, next: NextFunction) => {
+     
+      const {id} = req.params
+      const userData=req.body
+      
+      
+      const updatedUser = await User.findByIdAndUpdate(id, userData)
+  
+     
+      
+  
+      res.status(201).json({
+        status: 'success',
+        data: updatedUser
+      })
+    
+    })
 
 // assign courses to teacher
 
@@ -196,6 +216,63 @@ export const assignTeacher = asyncError(
    }
   
   })
+
+
+  // remove a class from teacher
+export const removeClassFromTeacher = asyncError(
+  async (req: Request, res: Response) => {
+    console.log("remove teacher class", req.body);
+    const { classId, teacherId } = req.body;
+
+    try {
+      // remove the class from the teacher's classes array
+      const result = await User.findOneAndUpdate(
+        { _id: teacherId },
+        { $pull: { classes: { _id: classId } } },
+        { new: true }
+      );
+
+      res.status(200).json({
+        status: 'success',
+        data: result,
+      });
+    } catch (error) {
+      console.log(error);
+      throw new AppError('error occurred', 400);
+    }
+  }
+);
+
+
+  // assign homerroom section to teacher
+
+export const assignHomeroomTeacher = asyncError(
+  async (req: Request, res: Response) => {
+    
+   const {isHomeRoom, sectionData,teacherId} =req.body
+    
+   
+    
+   try {
+   const result= await User.findOneAndUpdate({_id:teacherId}, {
+    isHomeRoom: isHomeRoom,
+    homeroomFor: sectionData
+
+    } )
+
+   res.status(201).json({
+     status: 'success',
+     data: result
+   })
+    
+   } catch (error) {
+      console.log(error)
+      throw new AppError('error occured', 400)
+    
+   }
+  
+  })
+
 
 
 
@@ -270,19 +347,7 @@ export const signin = asyncError(
     if (!user || !(await user.correctPassword(password, user.password))) {
       return next(new AppError('Incorrect userName or password', 401))
     }
-    if(user && user.role === 'student' && user.status=='pending'){
-      res.status(200).json({
-        status: 'pending',
-        data:{
-          user:{
-            status:'pending',
-            role: 'student'
-          }
-        }
-          
-      })
-      return
-    }
+    
     createSendToken(user, 200, res)
   },
 )
