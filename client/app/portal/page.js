@@ -33,6 +33,9 @@ import SemesterReport from '@/componets/dashboard/SemeterReport'
 import Analysis from '@/componets/dashboard/Analysis'
 import { IoAnalytics } from "react-icons/io5";
 import Registration from '@/componets/Registeration/Registration'
+import { PiCashRegisterLight } from "react-icons/pi"
+import { MdOutlineAdminPanelSettings } from "react-icons/md"
+import Registrar from '@/componets/dashboard/Registrar'
 
 const page = () => {
          
@@ -146,6 +149,7 @@ const page = () => {
           {user.role=='superAdmin' && selectedTab == 'admins' && <Admins setting={settings} />}
           {/* {user.role=='superAdmin' && selectedTab == 'students' && <SuperAdminStudents />} */}
           { selectedTab == 'teachers' && <Teachers user={user} setting={settings} />}
+          { selectedTab == 'registrars' && <Registrar user={user} setting={settings} />}
           { selectedTab == 'courses' && <Courses user={user} setting={settings}  />}
           { selectedTab == 'assessments' && <Assessments user={user} />}
           { selectedTab == 'roster' && <Roster user={user} setting={settings} />}
@@ -162,10 +166,15 @@ const page = () => {
           
           {(selectedTab == 'students' && user.isHomeRoom )&& <SectionStudents user ={user} />}
           {selectedTab == 'marks' && <MarkSheet classes ={user.classes} settings={settings} />}
-          {selectedTab == 'Register' && <Registration teacher ={user}  />}
           
        </>
         
+       }
+       {
+          user && user.role=='registrar' && <>
+           {selectedTab == 'students' && <Students user={user} setting={settings} />}
+            {selectedTab == 'Register' && <Registration teacher={user} />}
+          </>
        }
        {user && user.role=='student' && <>
           
@@ -222,7 +231,7 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
         <SidebarItem icon={<SettingsOutlinedIcon width={20} height={20} />} text='Settings' active={selectedTab == 'settings'} />
 
       </div><div onClick={() => setSelectedTab('admins')}>
-          <SidebarItem icon={<WcIcon width={20} height={20} />} text='Admins' active={selectedTab == 'admins'} />
+          <SidebarItem icon={<MdOutlineAdminPanelSettings width={20} height={20} />} text='Admins' active={selectedTab == 'admins'} />
         </div></>
   }
 
@@ -233,6 +242,9 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
 
   <div onClick={() => setSelectedTab('teachers')}>
       <SidebarItem icon={<WcIcon width={20} height={20} />} text='Teachers' active={selectedTab == 'teachers'} />
+    </div>
+    <div onClick={() => setSelectedTab('registrars')}>
+        <SidebarItem icon={<PiCashRegisterLight width={20} height={20} />} text='Registrars' active={selectedTab == 'registrars'} />
     </div>
 
     <div onClick={() => setSelectedTab('courses')}>
@@ -252,7 +264,7 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
   }
 
 
-  {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
+  {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom) || (user.role=='registrar'))  &&
   <div onClick={() => setSelectedTab('students')}>
       <SidebarItem icon={<PeopleIcon width={20} height={20} />} text='Students' active={selectedTab == 'students'} />
     </div>}
@@ -276,11 +288,13 @@ const SideBarMenu =({selectedTab,setSelectedTab,user})=>{
 
       </div>
 
-      {user.role=='teacher' && <div onClick={() => setSelectedTab('Register')}>
-        <SidebarItem icon={<PersonAddAltIcon width={20} height={20} />} text='Register' active={selectedTab == 'Register'} />
-      </div>}
+      
         </>
   }
+
+{user.role=='registrar' && <div onClick={() => setSelectedTab('Register')}>
+        <SidebarItem icon={<PersonAddAltIcon width={20} height={20} />} text='Register' active={selectedTab == 'Register'} />
+      </div>}
 
 {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
   <div onClick={() => setSelectedTab('Analysis')}>

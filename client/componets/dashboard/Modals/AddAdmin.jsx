@@ -383,7 +383,7 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
         <div className="flex flex-row items-center justify-center gap-2 mt-5">
          
          <button disabled={!isValid || selectedOptions.length===0}  type='submit' className={' bg-blue-700 text-white px-3 min-w-40 rounded-lg py-2 flex items-center  justify-center text-lg  disabled:opacity-30 disabled:cursor-not-allowed'} >
-               {selectedAdmin?'Update':'Create'}
+               {selectedAdmin?'Update':'Save'}
               
              </button>
           

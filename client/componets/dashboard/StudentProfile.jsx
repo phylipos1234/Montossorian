@@ -1,14 +1,16 @@
-import React from 'react'
+'use client'
+import React, { useState } from 'react'
 import {  Modal} from 'reactstrap';
 import CloseIcon from '@mui/icons-material/Close';
-
+// import profilePic from '/Images/profile-2.jpg'
+import pp from '../../public/Images/profile-2.jpg'
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 
 
 const StudentProfile = ({open,toggleModal,student}) => {
     console.log("student in detail modal: ",student)
-
+ const [image, setImage] = useState('/Images/profile-2.jpg');
   return (
     <Modal centered size='xl' isOpen={open} toggleModal={toggleModal} className=" "  >
 
@@ -33,9 +35,9 @@ const StudentProfile = ({open,toggleModal,student}) => {
     {/* profile pic */}
     <div class="px-4 py-5 sm:px-6">
         <div class="flex items-center">
-            <img class="h-24 w-24 rounded-full" src={student.profilePicture} alt="" />
+            <img class="h-24 w-24 rounded-full" src={image} alt="" />
             <div class="ml-4">
-                <h3 class="text-lg leading-6 font-medium text-gray-900">Mickael Poulaz</h3>
+                <h3 class="text-lg leading-6 font-medium text-gray-900">{student.firstName} {student.middleName} {student.lastName}</h3>
                 </div>
 
 
@@ -46,30 +48,30 @@ const StudentProfile = ({open,toggleModal,student}) => {
 
     <div class="border-t border-gray-200">
         <dl>
-            <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">
-                    Full name
-                </dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    Mickael Poulaz
-                </dd>
-            </div>
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">
-                    Best techno
-                </dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    React JS
-                </dd>
-            </div>
-            <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">
-                    Email address
-                </dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    m.poul@example.com
-                </dd>
-            </div>
+            
+            <InfoCard title="Full Name" info={`${student.firstName} ${student.middleName} ${student.lastName}`} />
+            <InfoCard title="Age" info={`${student.age}`} />
+            <InfoCard title="Gender" info={`${student.gender}`} />
+            <InfoCard title="Email" info={`${student.email}`} />
+            <InfoCard title="Phone" info={`${student.phone}`} />
+            <InfoCard title="Section" info={`${student.section}`} />
+            <InfoCard title="Mother's Name" info={`${student.firstName} ${student.middleName} ${student.lastName}`} />
+            <h1 className=' border-b font-Space font-semibold text-lg' >Address</h1>
+            <InfoCard title="Country" info={`${student.address.country}`} />
+            <InfoCard title="City" info={`${student.address.city}`} />
+            <InfoCard title="Subcity" info={`${student.address.subCity}`} />
+            <InfoCard title="Woreda" info={`${student.address.woreda}`} />
+            <h1 className=' border-b font-Space font-semibold text-lg' >Guardian Info</h1>
+            <InfoCard title="Full Name" info={`${student.parentInfo.parentFirstName} ${student.parentInfo.parentMiddleName} ${student.parentInfo.parentLastName}`} />
+            <InfoCard title="Email" info={`${student.parentInfo.parentEmail}`} />
+            <InfoCard title="Phone" info={`${student.parentInfo.parentEmail}`} />
+            <InfoCard title="Email" info={`${student.parentInfo.parentPhone}`} />
+            <InfoCard title="City" info={`${student.parentInfo.parentCity}`} />
+            <InfoCard title="Subcity" info={`${student.parentInfo.parentSubCity}`} />
+            <InfoCard title="Woreda" info={`${student.parentInfo.parentWoreda}`} />
+            <InfoCard title="Marital Status" info={`${student.parentInfo.maritalStatus}`} />
+
+
             
            
         </dl>
@@ -82,3 +84,15 @@ const StudentProfile = ({open,toggleModal,student}) => {
 }
 
 export default StudentProfile
+
+
+const InfoCard = ({title,info}) => {
+    return (<div class="bg-gray-50 px-4 py-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">
+           {title}
+        </dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+            {info}
+        </dd>
+    </div>)
+}

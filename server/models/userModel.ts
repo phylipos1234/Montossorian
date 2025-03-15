@@ -85,7 +85,7 @@ const userSchema: Schema = new Schema({
   role: {
     type: String,
     default: 'student',
-    enum: ['student',  'teacher', 'admin','superAdmin'],
+    enum: ['student',  'teacher', 'admin','superAdmin','registrar'],
   },
   adminGrades:[],
   

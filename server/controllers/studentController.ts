@@ -795,3 +795,17 @@ export const approveStudent = asyncError(
    
   },
 )
+
+export const modifyStudent = asyncError(
+  async (req: Request, res: Response) => {
+    const studentId=req.params.id
+    const data=req.body
+    const updatedStudent=await Student.findByIdAndUpdate(studentId,data)
+    
+    res.status(201).json({
+      status:' success',
+      data:updatedStudent
+    })
+  }
+)
+    

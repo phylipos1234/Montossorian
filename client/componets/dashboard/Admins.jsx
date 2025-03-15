@@ -298,7 +298,7 @@ if(showerror){
        
       <div className=" w-full md:px-6 font-Montserrat " >
             <h1 className="text-3xl font-semibold font-Roboto" > Admins Management</h1>
-            <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Teachers Management</span></h1>
+            <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Admins Management</span></h1>
         </div>
         <div className='w-full font-Space  flex  items-center justify-end px-4'>
             <button  onClick={()=>toggleModal()} className=' text-white bg-[#1976d2] px-2 py-2 rounded-md' >

@@ -200,7 +200,6 @@ const courseSchema = new Schema({
     },
     grade: {
         type: String,
-        
         required: true
     },
     

@@ -189,7 +189,12 @@ if(showerror){
 
 
 return (
-  <div className='p-4' >
+  <div>
+   {user.payment==='not paid' && <div className='p-5' >
+      <h1 className="text-3xl font-semibold font-Roboto text-red-600" >Access Not Allowed!</h1>
+      <h1 className="text-xl font-semibold font-Roboto text-red-600" >You are not allowed to see the report. please contact adminstrators.</h1>
+    </div>}
+   {user.payment==='paid' && <div className='p-4' >
   
   <div className='p-4 print-container'  ref={contentRef} >
   <div className=" w-full md:px-6 font-Montserrat "  >
@@ -286,7 +291,8 @@ return (
      
       
   
-</div>
+</div>}
+  </div>
 );
 }
 

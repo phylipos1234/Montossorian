@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
 import { IsEmail, IsNotEmpty } from 'class-validator';
 import { hash, compare } from 'bcrypt'
+import e from 'express';
 
 
 const studentSchema = new Schema({
@@ -41,6 +42,11 @@ const studentSchema = new Schema({
     ref: 'Enrollment',
     
   }],
+  payment:{
+    type: String,
+    default: 'not paid',    
+    enum: ['paid', 'not paid'],
+  },
   
   status:{
     type: String,

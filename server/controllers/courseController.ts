@@ -36,7 +36,10 @@ export const getCoursesByGrade = asyncError(
     const {grade} = req.params
 
 
-    const courses = await Course.find({grade:grade,isDeleted:false}).exec()
+    const courses = await Course.find({
+      grade: grade,
+      isDeleted:false
+    }).exec()
     res.status(200).json({
       status: 'success',
       

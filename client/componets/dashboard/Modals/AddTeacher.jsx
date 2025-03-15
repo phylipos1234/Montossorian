@@ -241,7 +241,7 @@ export default function AddTeacher({open,toggleModal,gradeOptions,getTeahcers}) 
         <div className="flex flex-row items-center justify-center gap-2 mt-5">
          
          <button disabled={!isValid}  type='submit' className={' bg-blue-700 text-white px-3 min-w-40 rounded-lg py-2 flex items-center  justify-center text-lg  disabled:opacity-30 disabled:cursor-not-allowed'} >
-               Create{" "}
+               Save{" "}
               
              </button>
           

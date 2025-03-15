@@ -1,5 +1,5 @@
 'use client'
-import React, { useState,useEffect, useMemo } from 'react'
+import React, { useState,useEffect, useMemo, useRef } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
@@ -9,8 +9,11 @@ import LoadingScreen from '../LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-
+import { IoPrintOutline } from "react-icons/io5";
 import PostRemark from './Modals/PostRemark';
+import RadioButtons from '../RadioButtons';
+import { useReactToPrint } from 'react-to-print';
+import './print.css'
 
 
 
@@ -154,7 +157,14 @@ function Analysis({user}) {
     const [gradeCourses,setGradeCourses]=useState([])
 
     const [courseSelected,setCourseSelected]=useState('')
- 
+    const [selected, setSelected] = React.useState('table');
+    const handleChange = (event) => {
+        setSelected(event.target
+        .value);
+    }
+
+  const contentRef = useRef();
+   const reactToPrintFn = useReactToPrint({ contentRef })
 
   const getAnalysis = async ()=>{
     try {
@@ -374,17 +384,29 @@ if(showerror){
               </div>
       
          
-              <div className='flex gap-4'>
+              <div  className='flex  gap-4'>
            <h2  className=' font-Poppins text-xl text-[#66a1c9]'> Analysis based on averae of all Subjects for the selected Grade and Section</h2>
             </div>
+       
+              <RadioButtons selected={selected} handleChange={handleChange} />
+      
           <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
          
   
   
-       {/* <StatisticsChart statistics={stats} /> */}
-       <StatisticsTable stats={stats} />
+       <div ref={contentRef} className='p-5' >
+       <div className='flex flex-col items-center justify-center'>
+       <h2  className=' printonly font-Poppins text-4xl  p-3'>Montossorian School</h2>
+       <h2  className=' printonly font-Poppins text-2xl  p-3'>Analysis Report (grade {gradeSelected.grade})</h2>
+       </div>
+       {selected==='table'? <StatisticsTable stats={stats} />:<StatisticsChart statistics={stats} />}
+       </div>
 
-
+ <div   className='flex items-center justify-end w-full' >
+           <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
+              <IoPrintOutline/> Print
+            </button>
+           </div>
   </div>
     
   )

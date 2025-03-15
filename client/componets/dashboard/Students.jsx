@@ -14,18 +14,29 @@ import CustomPagination from './CustomPagination';
 import SearchItems from './SearchItem';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import StudentProfile from './StudentProfile';
+import swal from 'sweetalert2';
 
 
 const columnHelper = createColumnHelper()
 
+function getColor(status){
+  switch(status){
+    case 'paid':
+          return 'text-[#088DA5]'
+      case 'not paid':
+          return 'text-[#ff4c4c]'
+      default:
+       return  ''
+  }
+}
+
 
 function getBackgroundColor(status){
   switch(status){
-      case 'pending':
-          return 'bg-[#FFB169]'
-      case 'approved':
+    
+      case 'paid':
           return 'bg-[#088DA5]'
-      case 'reejected':
+      case 'not paid':
           return 'bg-[#ff4c4c]'
       default:
        return  'bg-[#088DA5]'
@@ -33,6 +44,7 @@ function getBackgroundColor(status){
 
 
 }
+
 
 
 
@@ -54,7 +66,8 @@ function Students({user,setting}) {
     const [open, setOpen] = React.useState(false);
     const [selectedStudent,setSelectedStudent]=useState(null)
     const [gradeOptions, setGradeOptions] = React.useState([]);
-  const toggleModal = () => setOpen(!open);
+    const [paymentStatusLoading,setPaymentStatusLoading]=useState(false)
+    const toggleModal = () => setOpen(!open);
 
   const [open1, setOpen1] = React.useState(false);
 
@@ -91,6 +104,36 @@ function Students({user,setting}) {
           setShowerror(true);
       }
     };
+
+
+    const handleChangeAccess = async (id,status)=>{
+      try {
+               swal.fire({
+                   title: 'Loading...',
+                   allowOutsideClick: false,
+                   allowEscapeKey: false,
+                   showConfirmButton:false,
+                   
+                   iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+                   
+                    
+                 
+                 
+                   });
+        const response = await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/students/${id}`,{
+          payment:status
+        },{
+          withCredentials:true
+        });
+        swal.close()
+        swal.fire("Success", "Payment status changed successfuly.", "success");
+       
+        getStudents()
+      } catch (error) {
+       
+        swal.fire("Error","something went wrong", "error");
+      }
+    }
 
     useEffect(() => {
       getGradeOptions()
@@ -158,6 +201,8 @@ function Students({user,setting}) {
 
 
 
+
+
 const studentColumns = useMemo(()=>[
   columnHelper.accessor(row=>`${row.firstName} ${row.middleName} ${row.lastName}`, {
     id: 'fullName',
@@ -198,6 +243,14 @@ const studentColumns = useMemo(()=>[
     cell: info => info.getValue(),
     
 }),
+columnHelper.accessor('payment', {
+  id: 'payment',
+  header: () => 'Report Card',
+  cell: info => <span className={` text-center ${getColor(info.getValue())} `}>
+    {info.getValue()==='paid'?'Allowed':'Not Allowed'}
+  </span>,
+  
+}),
 columnHelper.display({
     id: 'action',
     header: () => 'Actions',
@@ -206,6 +259,15 @@ columnHelper.display({
 
       <VisibilityOutlinedIcon className='' />
       </button>
+   {user.role==='superAdmin' &&
+     <>
+     {props.row.original.payment==='not paid'? <button className='flex items-center justify-center bg-[#088DA5] text-white px-3 py-1 rounded-lg ' onClick={()=>{handleChangeAccess(props.row.original._id,'paid')}}>
+ Allow Access
+ </button>:<button  className='flex items-center justify-center bg-[#ff4c4c] text-white px-3 py-1 rounded-lg' onClick={()=>{handleChangeAccess(props.row.original._id,'not paid')}}>
+ Denay Access
+ </button>}
+     </>
+   }
      
       </div>
      
