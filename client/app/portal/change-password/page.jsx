@@ -1,7 +1,7 @@
 'use client'
 
-import Navbar from '@/componets/Navbar'
-import TextFieldCustom from '@/componets/Registeration/TextFieldCustom'
+import Navbar from '@/components/Navbar'
+import TextFieldCustom from '@/components/Registeration/TextFieldCustom'
 import Link from 'next/link'
 import React from 'react'
 import { FormProvider, useForm } from 'react-hook-form';

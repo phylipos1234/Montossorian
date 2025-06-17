@@ -3,9 +3,12 @@
 # dependencies
 node_modules
 **/node_modules
+**/.next/
 
 # next.js
 /.next/
+/client/.next
+/client/.next/
 /out/
 
 # production

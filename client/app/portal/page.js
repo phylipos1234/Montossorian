@@ -1,6 +1,6 @@
 'use client'
-import Profile from '@/componets/dashboard/Profile'
-import StudentDashboard from '@/componets/dashboard/StudentDashboard'
+import Profile from '@/components/dashboard/Profile'
+import StudentDashboard from '@/components/dashboard/StudentDashboard'
 import Image from 'next/image'
 import React,{useState,useEffect} from 'react'
 import axios from 'axios'
@@ -11,31 +11,31 @@ import PeopleIcon from '@mui/icons-material/People';
 import LogoutIcon from '@mui/icons-material/Logout';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import WindowIcon from '@mui/icons-material/Window';
-import Students from '@/componets/dashboard/Students'
+import Students from '@/components/dashboard/Students'
 import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import { useRouter } from 'next/navigation'
-import LoadingScreen from '@/componets/LoadingScreen'
-import Sidebar, { SidebarItem } from '@/componets/dashboard/SideBar'
+import LoadingScreen from '@/components/LoadingScreen'
+import Sidebar, { SidebarItem } from '@/components/dashboard/SideBar'
 import WcIcon from '@mui/icons-material/Wc';
 import ImportContactsIcon from '@mui/icons-material/ImportContacts';
-import Teachers from '@/componets/dashboard/Teachers'
-import Courses from '@/componets/dashboard/Courses'
-import Sections from '@/componets/dashboard/Sections'
-import SectionStudents from '@/componets/dashboard/SectionStudents'
-import GeneralSettings from '@/componets/dashboard/Settings'
-import Roster from '@/componets/dashboard/Roster'
-import Admins from '@/componets/dashboard/Admins'
-import SuperAdminStudents from '@/componets/dashboard/SuperAdminStudents'
+import Teachers from '@/components/dashboard/Teachers'
+import Courses from '@/components/dashboard/Courses'
+import Sections from '@/components/dashboard/Sections'
+import SectionStudents from '@/components/dashboard/SectionStudents'
+import GeneralSettings from '@/components/dashboard/Settings'
+import Roster from '@/components/dashboard/Roster'
+import Admins from '@/components/dashboard/Admins'
+import SuperAdminStudents from '@/components/dashboard/SuperAdminStudents'
 import AssessmentIcon from '@mui/icons-material/Assessment';
-import Assessments from '@/componets/dashboard/Assessments'
-import MarkSheet from '@/componets/dashboard/MarkSheet'
-import SemesterReport from '@/componets/dashboard/SemeterReport'
-import Analysis from '@/componets/dashboard/Analysis'
+import Assessments from '@/components/dashboard/Assessments'
+import MarkSheet from '@/components/dashboard/MarkSheet'
+import SemesterReport from '@/components/dashboard/SemeterReport'
+import Analysis from '@/components/dashboard/Analysis'
 import { IoAnalytics } from "react-icons/io5";
-import Registration from '@/componets/Registeration/Registration'
+import Registration from '@/components/Registeration/Registration'
 import { PiCashRegisterLight } from "react-icons/pi"
 import { MdOutlineAdminPanelSettings } from "react-icons/md"
-import Registrar from '@/componets/dashboard/Registrar'
+import Registrar from '@/components/dashboard/Registrar'
 
 const page = () => {
          
