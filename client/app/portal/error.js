@@ -13,7 +13,7 @@ const Error = () => {
                 <p className='text-2xl font-Poppins '>We are working on it </p>
               {/* <img src='/images/error.svg' alt='error' className='w-96 h-96'/> */}
               <Link href='/'>
-              <button className='bg-red-500 text-white px-2 py-[2px] rounded-md mt-4'>Go Home</button>
+              <button className='bg-red-500 text-white px-2 py-[2px] rounded-[10px] mt-4'>Go Home</button>
               </Link>
             </div>
         

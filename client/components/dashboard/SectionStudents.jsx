@@ -352,7 +352,7 @@ if(showerror){
               
               <td rowSpan='4'  className="py-1.5 px-2 border">{indexF+1}</td>
               <td   className="py-1.5 px-2 border">
-                <button onClick={()=>toggleModal(student,'firstSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
+                <button onClick={()=>toggleModal(student,'firstSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-[10px] shadow-sm' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
               </td>
              
             </tr>
@@ -370,7 +370,7 @@ if(showerror){
               <td className="py-1.5 px-2 border">{student.secondSemester.averageScore}</td>
               <td className="py-1.5 px-2 border">{student.secondSemester.conduct}</td>
                 <td   className="py-1.5 px-2 border">
-                <button onClick={()=>toggleModal(student,'secondSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-md shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
+                <button onClick={()=>toggleModal(student,'secondSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-[10px] shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
               </td>
             </tr>
 

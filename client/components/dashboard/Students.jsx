@@ -261,9 +261,9 @@ columnHelper.display({
       </button>
    {user.role==='superAdmin' &&
      <>
-     {props.row.original.payment==='not paid'? <button className='flex items-center justify-center bg-[#088DA5] text-white px-3 py-1 rounded-lg ' onClick={()=>{handleChangeAccess(props.row.original._id,'paid')}}>
+     {props.row.original.payment==='not paid'? <button className='flex items-center justify-center bg-[#088DA5] text-white px-3 py-1 rounded-[12px] ' onClick={()=>{handleChangeAccess(props.row.original._id,'paid')}}>
  Allow Access
- </button>:<button  className='flex items-center justify-center bg-[#ff4c4c] text-white px-3 py-1 rounded-lg' onClick={()=>{handleChangeAccess(props.row.original._id,'not paid')}}>
+ </button>:<button  className='flex items-center justify-center bg-[#ff4c4c] text-white px-3 py-1 rounded-[12px]' onClick={()=>{handleChangeAccess(props.row.original._id,'not paid')}}>
  Denay Access
  </button>}
      </>

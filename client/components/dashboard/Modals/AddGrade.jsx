@@ -153,7 +153,7 @@ export default function AddGrade({open,toggleModal,subject,selectedStudent,selec
 
        
         <div className="flex flex-row items-center justify-center gap-2 mt-5">
-         <button disabled={!isValid}  type='submit' className={'flex items-center justify-center text-lg bg-blue-500 text-white p-1 px-3 rounded-md shadow-sm  disabled:opacity-30 disabled:cursor-not-allowed'} >
+         <button disabled={!isValid}  type='submit' className={'flex items-center justify-center text-lg bg-blue-500 text-white p-1 px-3 rounded-[10px] shadow-sm  disabled:opacity-30 disabled:cursor-not-allowed'} >
                Add result{" "}
               
              </button>

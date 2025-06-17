@@ -66,7 +66,7 @@ const Navbar = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-md text-gray-700 hover:text-warm-green transition-colors duration-300"
+              className="p-2 rounded-[10px] text-gray-700 hover:text-warm-green transition-colors duration-300"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -82,7 +82,7 @@ const Navbar = () => {
                   key={item.name}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className={`block px-3 py-2 rounded-md text-base font-medium transition-colors duration-300 ${
+                  className={`block px-3 py-2 rounded-[10px] text-base font-medium transition-colors duration-300 ${
                     pathname === item.href
                       ? "text-warm-green bg-primary-beige"
                       : "text-gray-700 hover:text-warm-green hover:bg-primary-beige"

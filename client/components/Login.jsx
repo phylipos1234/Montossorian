@@ -87,7 +87,7 @@ const router =useRouter()
            alt="Background"
            layout="fill"
            objectFit="cover"
-           className="opacity-50 rounded-md"
+           className="opacity-50 rounded-[10px]"
          />
        </div>
        <div className="flex flex-col justify-center sm:w-[40%] p-4 hw-[30%]  text-2xl font-bold shadow-md ">

@@ -85,7 +85,7 @@ export default function TeacherClasses({classes,selectedTeacher,getTeahcers,togg
   columnHelper.display({
       id: 'action',
       header: () => 'Actions',
-       cell: (props) =><button onClick={()=>handleDelete(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>,
+       cell: (props) =><button onClick={()=>handleDelete(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Delete</button>,
   }),
   
   ],[])

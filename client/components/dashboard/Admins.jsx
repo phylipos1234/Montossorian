@@ -256,9 +256,9 @@ columnHelper.display({
     id: 'edit',
     header: () => <div className='flex justify-center ' >Actions</div>,
      cell: (props) =><div className='flex items-center gap-3 justify-center' >
-      <button  onClick={()=>toggleModal(props.row.original)}  className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Edit</button>
-      <button onClick={()=>handleStatusChange(props.row.original._id,props.row.original.status=== 'active'?'inactive':'active')}  className={`${props.row.original.status==='inactive'?'bg-[#14863a]':'bg-[#da6d25]'}  text-white flex justify-center items-center py-1 px-2 rounded-md`}>{props.row.original.status==='active'?'Deactivate':'Activate'}</button>
-      <button onClick={()=>handleDeleteAdmin(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>
+      <button  onClick={()=>toggleModal(props.row.original)}  className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Edit</button>
+      <button onClick={()=>handleStatusChange(props.row.original._id,props.row.original.status=== 'active'?'inactive':'active')}  className={`${props.row.original.status==='inactive'?'bg-[#14863a]':'bg-[#da6d25]'}  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>{props.row.original.status==='active'?'Deactivate':'Activate'}</button>
+      <button onClick={()=>handleDeleteAdmin(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Delete</button>
      </div>,
 }),
 
@@ -301,7 +301,7 @@ if(showerror){
             <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Admins Management</span></h1>
         </div>
         <div className='w-full font-Space  flex  items-center justify-end px-4'>
-            <button  onClick={()=>toggleModal()} className=' text-white bg-[#1976d2] px-2 py-2 rounded-md' >
+            <button  onClick={()=>toggleModal()} className=' text-white bg-[#1976d2] px-2 py-2 rounded-[10px]' >
                     +Add Admin
             </button>
 

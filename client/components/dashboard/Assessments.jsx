@@ -183,8 +183,8 @@ columnHelper.display({
     id: 'action',
     header: () => 'Actions',
      cell: (props) =><div className='flex items-center gap-3' >
-      <button  onClick={()=>toggleModal(props.row.original)}   className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Edit</button>
-      {!props.row.original.isFinal && <button onClick={()=>handleDelete(props.row.original._id)}   className={`bg-[#f44336]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>}
+      <button  onClick={()=>toggleModal(props.row.original)}   className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Edit</button>
+      {!props.row.original.isFinal && <button onClick={()=>handleDelete(props.row.original._id)}   className={`bg-[#f44336]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Delete</button>}
      </div>
      
 }),
@@ -231,7 +231,7 @@ if(showerror){
             <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Assessment Management</span></h1>
         </div>
         <div className='w-full font-Space  flex  items-center justify-end px-4'>
-            {totalPercentage<100 && <button  onClick={()=>toggleModal()} className=' text-white bg-[#1976d2] px-2 py-2 rounded-md' >
+            {totalPercentage<100 && <button  onClick={()=>toggleModal()} className=' text-white bg-[#1976d2] px-2 py-2 rounded-[10px]' >
                     +Add Assessment
             </button>}
 

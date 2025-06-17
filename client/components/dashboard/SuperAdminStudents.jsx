@@ -164,7 +164,7 @@ const studentColumns = useMemo(()=>[
   columnHelper.accessor('status', {
     id: 'status',
     header: () => 'Status',
-    cell: info => <div  className={` ${getBackgroundColor(info.getValue())}  text-white flex justify-center items-center py-1 px-2 rounded-md`}>{info.getValue()}</div>,
+    cell: info => <div  className={` ${getBackgroundColor(info.getValue())}  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>{info.getValue()}</div>,
     
 }),
 columnHelper.display({

@@ -65,25 +65,25 @@ const GeneralSettings = ({setting}) => {
 
         
        
-        <div class="mx-4 max-w-screen-xl sm:mx-8 xl:mx-auto">
-  <h1 class="border-b py-6 text-4xl font-semibold">Settings</h1>
-  <div class="w-full space-y-4">
+        <div className="mx-4 max-w-screen-xl sm:mx-8 xl:mx-auto">
+  <h1 className="border-b py-6 text-4xl font-semibold">Settings</h1>
+  <div className="w-full space-y-4">
 
     {/* Calendar */}
-    <div class="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
+    <div className="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
     
      
       
    
-      <p class="py-2 text-xl font-semibold">Semister</p>
-      <div class="space-y-1">
-        <div class="rounded-md border bg-white">
+      <p className="py-2 text-xl font-semibold">Semister</p>
+      <div className="space-y-1">
+        <div className="rounded-[10px] border bg-white">
           
-          <div class="flex flex-col space-y-3 px-4 py-6 sm:px-10">
-          <label class="block" for="name">
-              <p class="text-sm">Calendar Year</p>
+          <div className="flex flex-col space-y-3 px-4 py-6 sm:px-10">
+          <label className="block" for="name">
+              <p className="text-sm">Calendar Year</p>
               <input 
-                class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
+                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
                 type="number" 
                 name="calendarYear" 
                 value={settingData.calendarYear}
@@ -91,9 +91,9 @@ const GeneralSettings = ({setting}) => {
               />
             </label>
 
-          <label class="block" for="team">
-              <p class="text-sm">Status</p>
-              <select class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='semester' value={settingData.semester} onChange={handleChange}  >
+          <label className="block" for="team">
+              <p className="text-sm">Status</p>
+              <select className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='semester' value={settingData.semester} onChange={handleChange}  >
                 <option value="First">First</option>
                 <option value="Second">Second</option>
                
@@ -103,50 +103,50 @@ const GeneralSettings = ({setting}) => {
             
             
           
-            <button onClick={handleSubimt} class="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
+            <button onClick={handleSubimt} className="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
           </div>
         </div>
        
       </div>
 
-      <hr class="mt-4 mb-8" />
+      <hr className="mt-4 mb-8" />
     </div>
    
 
   {/* Registeration */}
-    <div class="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
+    <div className="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
     
      
       
    
-      <p class="py-2 text-xl font-semibold">Registeration</p>
-      <div class="space-y-1">
-        <div class="rounded-md border bg-white">
+      <p className="py-2 text-xl font-semibold">Registeration</p>
+      <div className="space-y-1">
+        <div className="rounded-[10px] border bg-white">
           
-          <div class="flex flex-col space-y-3 px-4 py-6 sm:px-10">
-          <label class="block" for="team">
-              <p class="text-sm">Registeration Status</p>
-              <select class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='registrationStatus' value={settingData.registrationStatus} onChange={handleChange}  >
+          <div className="flex flex-col space-y-3 px-4 py-6 sm:px-10">
+          <label className="block" for="team">
+              <p className="text-sm">Registeration Status</p>
+              <select className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='registrationStatus' value={settingData.registrationStatus} onChange={handleChange}  >
                 <option value="Open">Open</option>
                 <option value="Closed">Closed</option>
                
               </select>
             </label>
 
-            <label class="block" for="name">
-              <p class="text-sm">Registeration Staring date</p>
+            <label className="block" for="name">
+              <p className="text-sm">Registeration Staring date</p>
               <input 
-                class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
+                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
                 type="date" 
                 name="registrationStartDate" 
                 value={settingData.registrationStartDate}
                 onChange={handleChange}
               />
             </label>
-            <label class="block" for="email">
-              <p class="text-sm">Registeration End date</p>
+            <label className="block" for="email">
+              <p className="text-sm">Registeration End date</p>
               <input 
-                class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
+                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
                 type="date" 
                 id="registrationEndDate" 
                 value={settingData.registrationEndDate}
@@ -160,43 +160,43 @@ const GeneralSettings = ({setting}) => {
        
       </div>
 
-      <hr class="mt-4 mb-8" />
+      <hr className="mt-4 mb-8" />
     </div>
 
 {/* Add result */}
-<div class="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
+<div className="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
     
      
       
    
-      <p class="py-2 text-xl font-semibold">Submit Result</p>
-      <div class="space-y-1">
-        <div class="rounded-md border bg-white">
+      <p className="py-2 text-xl font-semibold">Submit Result</p>
+      <div className="space-y-1">
+        <div className="rounded-[10px] border bg-white">
           
-          <div class="flex flex-col space-y-3 px-4 py-6 sm:px-10">
-          <label class="block" for="team">
-              <p class="text-sm">Adding Grade Result Status</p>
-              <select class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='resultAddStatus' value={settingData.resultAddStatus} onChange={handleChange}  >
+          <div className="flex flex-col space-y-3 px-4 py-6 sm:px-10">
+          <label className="block" for="team">
+              <p className="text-sm">Adding Grade Result Status</p>
+              <select className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='resultAddStatus' value={settingData.resultAddStatus} onChange={handleChange}  >
                 <option value="Open">Open</option>
                 <option value="Closed">Closed</option>
                
               </select>
             </label>
 
-            <label class="block" for="name">
-              <p class="text-sm">Adding Grade Result Staring date</p>
+            <label className="block" for="name">
+              <p className="text-sm">Adding Grade Result Staring date</p>
               <input 
-                class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
+                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
                 type="date" 
                 name="resultAddStartDate" 
                 value={settingData.resultAddStartDate}
                 onChange={handleChange}
               />
             </label>
-            <label class="block" for="email">
-              <p class="text-sm">Adding Grade Result End date</p>
+            <label className="block" for="email">
+              <p className="text-sm">Adding Grade Result End date</p>
               <input 
-                class="w-full rounded-md border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
+                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
                 type="date" 
                 id="resultAddEndDate" 
                 value={settingData.resultAddEndDate}
@@ -204,13 +204,13 @@ const GeneralSettings = ({setting}) => {
               />
             </label>
           
-            <button  onClick={handleSubimt} class="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
+            <button  onClick={handleSubimt} className="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
           </div>
         </div>
        
       </div>
 
-      <hr class="mt-4 mb-8" />
+      <hr className="mt-4 mb-8" />
     </div>
 
 

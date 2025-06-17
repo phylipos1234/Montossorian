@@ -111,12 +111,7 @@ const HomePage = () => {
             >
               Learn More <ChevronRight className="ml-2 h-5 w-5" />
             </Link>
-            <Link
-              href="/register"
-              className="inline-flex items-center px-8 py-4 bg-transparent border-2 border-white text-white rounded-full font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300"
-            >
-              Enroll Now
-            </Link>
+           
           </div>
         </div>
 

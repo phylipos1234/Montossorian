@@ -230,7 +230,7 @@ export default function AssignClasses({open,toggleModal,gradeOptions,selectedTea
         </Select>
       </FormControl>
 
-          <button disabled={!selectedGrade || !selectedSection || !selectedSubject} onClick={handleClassesAdd}  className='bg-[#008080] text-white p-2 rounded-md font-Poppins text-sm disabled:opacity-30 disabled:cursor-not-allowed' >+Add</button>
+          <button disabled={!selectedGrade || !selectedSection || !selectedSubject} onClick={handleClassesAdd}  className='bg-[#008080] text-white p-2 rounded-[10px] font-Poppins text-sm disabled:opacity-30 disabled:cursor-not-allowed' >+Add</button>
           </div>
 
         </div>

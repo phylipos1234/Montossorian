@@ -247,7 +247,7 @@ const teachersColumn = useMemo(()=>[
   }),
   columnHelper.accessor('classes', {
     header: () => 'Classes',
-    cell: info =>  <button onClick={()=>toggleModal2(info.row.original)} className='bg-[#232a32] font-Montserrat px-3 text-white  py-1 rounded-md'>View</button>,
+    cell: info =>  <button onClick={()=>toggleModal2(info.row.original)} className='bg-[#232a32] font-Montserrat px-3 text-white  py-1 rounded-[10px]'>View</button>,
     
   }),
   columnHelper.accessor('status', {
@@ -261,8 +261,8 @@ columnHelper.display({
     id: 'delete',
     header: () => 'Actions',
      cell: (props) =><div className='flex items-center gap-3' >
-       <button onClick={()=>handleStatusChange(props.row.original._id,props.row.original.status=== 'active'?'inactive':'active')}  className={`${props.row.original.status==='inactive'?'bg-[#14863a]':'bg-[#da6d25]'}  text-white flex justify-center items-center py-1 px-2 rounded-md`}>{props.row.original.status==='active'?'Deactivate':'Activate'}</button>
-      <button onClick={()=>handleDeleteTeacher(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-md`}>Delete</button>
+       <button onClick={()=>handleStatusChange(props.row.original._id,props.row.original.status=== 'active'?'inactive':'active')}  className={`${props.row.original.status==='inactive'?'bg-[#14863a]':'bg-[#da6d25]'}  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>{props.row.original.status==='active'?'Deactivate':'Activate'}</button>
+      <button onClick={()=>handleDeleteTeacher(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Delete</button>
      </div>,
 }),
 
@@ -304,7 +304,7 @@ if(showerror){
             <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Teachers Management</span></h1>
         </div>
         <div className='w-full font-Space  flex  items-center justify-end px-4'>
-            <button  onClick={toggleModal} className=' text-white bg-[#1976d2] px-2 py-2 rounded-md' >
+            <button  onClick={toggleModal} className=' text-white bg-[#1976d2] px-2 py-2 rounded-[10px]' >
                     +Add Teacher
             </button>
 
@@ -390,7 +390,7 @@ export default Teachers
 const HomeRoomCell = ({teacher,toggleModal})=>{
   return <div className='flex items-end gap-3' >
     {teacher.isHomeRoom && teacher.homeroomFor && <span className='text-lg' >{teacher.homeroomFor.grade} {teacher.homeroomFor.section}</span>}
-    {teacher.isHomeRoom?<button onClick={()=>toggleModal(teacher,'homeroom')} className='bg-[#eae17c] font-Montserrat px-3 text-white  py-1 rounded-md'>Edit</button>:<button onClick={()=>toggleModal(teacher,'homeroom')} className='bg-[#232a32] font-Montserrat px-3 text-white  py-1 rounded-md'>Assign</button>
+    {teacher.isHomeRoom?<button onClick={()=>toggleModal(teacher,'homeroom')} className='bg-[#eae17c] font-Montserrat px-3 text-white  py-1 rounded-[10px]'>Edit</button>:<button onClick={()=>toggleModal(teacher,'homeroom')} className='bg-[#232a32] font-Montserrat px-3 text-white  py-1 rounded-[10px]'>Assign</button>
     }
   </div>
 }
