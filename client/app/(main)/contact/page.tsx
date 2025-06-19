@@ -8,31 +8,86 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import LocationMap from "@/components/LocationMap"
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import * as yup from 'yup';
+import axios from 'axios';
+
+
+const schema = yup.object().shape({
+  name: yup.string().required('Name is required'),
+  email: yup.string().email('Invalid email format').required('Email is required'),
+  message: yup.string().min(10, 'message must be at least 6 characters').required('message is required')
+});
 
 const ContactPage = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  })
+  
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
-  }
+  
+  const {
+    register,
+    handleSubmit,
+    trigger,
+    formState: { errors,isValid,isSubmitting },
+  } = useForm({
+    resolver: yupResolver(schema),
+    mode:'onChange'
+  });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Simulate form submission
-    setIsSubmitted(true)
-    setTimeout(() => setIsSubmitted(false), 3000)
-    setFormData({ name: "", email: "", phone: "", subject: "", message: "" })
-  }
+  const  onSubmit= (data:any)=>{
+        
+    
+      const url=`${process.env.NEXT_PUBLIC_API_URL}/utils/sendmail`;
+      axios.post(url,data,{
+        withCredentials:true
+      })
+        .then((response) => {
+          console.log("response is ",response)
+          if(response.status===200){
+            setIsSubmitted(true);
+            setTimeout(() => {
+              setIsSubmitted(false);
+            }, 5000);
+          }
+          notifySuccess("Message sent successfully")
+         
+          
+})
+        .catch((error) => {
+          console.log("error is ",error)
+          notifyError(error?.response?.data?.message?? "An error occured")
+ 
+
+      })
+      
+}
+
+const notifySuccess = (message: string) =>
+  toast.success(message, {
+    position: "top-right",
+    autoClose: 5000,
+    hideProgressBar: false,
+    closeOnClick: true,
+    pauseOnHover: true,
+    draggable: true,
+    theme: "light",
+  });
+
+const notifyError = (message: string) =>
+  toast.error(message, {
+    position: "top-right",
+    autoClose: 5000,
+    hideProgressBar: false,
+    closeOnClick: true,
+    pauseOnHover: true,
+    draggable: true,
+    theme: "light",
+  });
+
+ 
 
   const contactInfo = [
     {
@@ -50,7 +105,7 @@ const ContactPage = () => {
     {
       icon: <Mail className="h-6 w-6" />,
       title: "Email",
-      details: ["Schoolmontessorian@gmail.com"],
+      details: ["montossorianschoolsystem@gmail.com","Schoolmontessorian@gmail.com"],
       color: "bg-sage",
     },
     {
@@ -63,6 +118,7 @@ const ContactPage = () => {
 
   return (
     <div className="min-h-screen pt-16">
+        <ToastContainer />
       {/* Hero Section */}
       <section className="py-20 gradient-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -85,14 +141,14 @@ const ContactPage = () => {
             {contactInfo.map((info, index) => (
               <div
                 key={index}
-                className="text-center p-6 bg-white rounded-2xl shadow-lg card-hover"
+                className="text-center px-3 py-6 bg-white rounded-2xl shadow-lg card-hover"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className={`inline-flex p-4 ${info.color} text-white rounded-full mb-4`}>{info.icon}</div>
                 <h3 className="text-xl font-semibold text-gray-800 mb-3">{info.title}</h3>
                 <div className="space-y-1">
                   {info.details.map((detail, detailIndex) => (
-                    <p key={detailIndex} className="text-gray-600">
+                    <p key={detailIndex} className="text-gray-600 text-sm">
                       {detail}
                     </p>
                   ))}
@@ -111,46 +167,37 @@ const ContactPage = () => {
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <h2 className="text-3xl font-bold text-gray-800 mb-6">Send us a Message</h2>
 
-              {isSubmitted && (
+              {/* {isSubmitted && (
                 <div className="mb-6 p-4 bg-green-100 border border-green-300 rounded-lg flex items-center space-x-3">
                   <CheckCircle className="h-5 w-5 text-green-600" />
                   <span className="text-green-700">Thank you! Your message has been sent successfully.</span>
                 </div>
-              )}
+              )} */}
 
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="relative">
                     <Input
                       type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
                       placeholder="Your Name"
-                      required
+                      {...register('name')}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-warm-green focus:border-transparent transition-all duration-300"
                     />
                   </div>
                   <div className="relative">
                     <Input
                       type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
+                      {...register('email')}
                       placeholder="Your Email"
-                      required
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-warm-green focus:border-transparent transition-all duration-300"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="relative">
                     <Input
                       type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
                       placeholder="Phone Number"
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-warm-green focus:border-transparent transition-all duration-300"
                     />
@@ -166,26 +213,24 @@ const ContactPage = () => {
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-warm-green focus:border-transparent transition-all duration-300"
                     />
                   </div>
-                </div>
+                </div> */}
 
                 <div className="relative">
                   <Textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
+                    {...register('message')}
                     placeholder="Your Message"
                     rows={6}
-                    required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-warm-green focus:border-transparent transition-all duration-300 resize-none"
                   />
                 </div>
 
                 <Button
                   type="submit"
+                  disabled={!isValid || isSubmitting}
                   className="w-full bg-warm-green hover:bg-sage text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2"
                 >
                   <Send className="h-5 w-5" />
-                  <span>Send Message</span>
+                  <span>{isSubmitting?"Submitting": "Send Message"}</span>
                 </Button>
               </form>
             </div>

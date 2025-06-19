@@ -14,7 +14,7 @@ import { toast } from 'react-toastify';
 
 
 const gradeOptions =[
-    'KG-1','KG-2',
+    'kg-1','kg-2','kg-3',
     '1','2','3','4','5','6','7','8','9','10','11','12'
    ]
 

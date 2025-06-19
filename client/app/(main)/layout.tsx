@@ -15,6 +15,9 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: "Montossorian School - Excellence in Montessorian Education",
+  icons: {
+    icon: "/mont_logo1.jpg", 
+  },
   description:
     "Premier Montessori-based education in Addis Ababa, Ethiopia. Nurturing young minds through innovative teaching methods.",
 }

@@ -58,7 +58,9 @@ const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebar
   
         </>
     }
-  
+   {user.role=='registrar' && <div onClick={() => setSelectedTab('Register')}>
+          <SidebarItem icon={<PersonAddAltIcon width={20} height={20} />} text='Register' active={selectedTab == 'Register'} />
+        </div>}
   
     {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom) || (user.role=='registrar'))  &&
     <div onClick={() => setSelectedTab('students')}>
@@ -88,9 +90,7 @@ const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebar
           </>
     }
   
-  {user.role=='registrar' && <div onClick={() => setSelectedTab('Register')}>
-          <SidebarItem icon={<PersonAddAltIcon width={20} height={20} />} text='Register' active={selectedTab == 'Register'} />
-        </div>}
+ 
   
   {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
     <div onClick={() => setSelectedTab('Analysis')}>

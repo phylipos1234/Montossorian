@@ -74,6 +74,42 @@ const AboutPage = () => {
         </div>
       </section>
 
+      {/* About Maria Montessori Section */}
+<section className="py-20 bg-white">
+  <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="text-center mb-12">
+      <h2 className="text-4xl font-bold text-gray-800 mb-4">Who Was Maria Montessori?</h2>
+      <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+        The name <strong>Montossorian</strong> honors Dr. Maria Montessori, a visionary educator whose legacy continues to inspire schools around the world.
+      </p>
+    </div>
+
+    <div className="flex flex-col md:flex-row items-center gap-12">
+      <div className="w-full md:w-1/2">
+        <img
+          src="/Images/about/maria_montessori.jpg"
+          alt="Maria Montessori"
+          width={400}
+          height={400}
+          className="rounded-2xl shadow-2xl"
+        />
+      </div>
+      <div className="w-full md:w-1/2 text-lg text-gray-700 leading-relaxed">
+        <p className="mb-4">
+          Dr. Maria Montessori was the first woman in Italy to become a physician. Her work with children led her to develop an educational method that respects the natural development of the child and promotes independence, freedom within limits, and hands-on learning.
+        </p>
+        <p className="mb-4">
+          In 1907, she opened her first classroom, the *Casa dei Bambini*, in Rome. Her methods spread rapidly across the world, forming the foundation of thousands of Montessori schools. 
+        </p>
+        <p>
+          At Montossorian School, we proudly carry forward her philosophy—creating nurturing environments where children grow into curious, confident, and compassionate individuals.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
       {/* Timeline Section */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
