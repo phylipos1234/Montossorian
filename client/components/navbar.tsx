@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X, GraduationCap } from "lucide-react"
+import Image from "next/image"
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -38,10 +39,18 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2 group">
-            <div className="p-2 bg-warm-green rounded-lg group-hover:bg-soft-blue transition-colors duration-300">
-              <GraduationCap className="h-6 w-6 text-white" />
+            <div className="p-[2px] rounded-sm bg-warm-green  group-hover:bg-soft-blue transition-colors duration-300">
+              <Image
+                        src="/logo.svg"
+                        alt="Montossorian School"
+                        width={25}
+                        height={25}
+                        className="object-cover"
+                        priority
+                      />
             </div>
-            <span className="text-xl font-bold text-gray-800">Montossorian School</span>
+             
+            <span className="text-xl font-bold text-[#20B2AA]">Montossorian School</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -51,7 +60,7 @@ const Navbar = () => {
                 key={item.name}
                 href={item.href}
                 className={`relative px-3 py-2 text-sm font-medium transition-colors duration-300 ${
-                  pathname === item.href ? "text-warm-green" : "text-gray-700 hover:text-warm-green"
+                  pathname === item.href ? "text-warm-green" : "text-[#20B2AA] hover:text-warm-green"
                 }`}
               >
                 {item.name}

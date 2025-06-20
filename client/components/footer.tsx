@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Facebook, Twitter, Instagram, Mail, Phone, MapPin, GraduationCap } from "lucide-react"
+import Image from "next/image"
 
 const Footer = () => {
   return (
@@ -9,9 +10,17 @@ const Footer = () => {
           {/* Logo and Description */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="p-2 bg-warm-green rounded-lg">
-                <GraduationCap className="h-6 w-6 text-white" />
-              </div>
+              
+              <div className="p-[2px] rounded-sm bg-warm-green  group-hover:bg-soft-blue transition-colors duration-300">
+                            <Image
+                                      src="/logo.svg"
+                                      alt="Montossorian School"
+                                      width={25}
+                                      height={25}
+                                      className="object-cover"
+                                      priority
+                                    />
+                          </div>
               <span className="text-xl font-bold">Montossorian School</span>
             </div>
             <p className="text-gray-300 mb-6 max-w-md">

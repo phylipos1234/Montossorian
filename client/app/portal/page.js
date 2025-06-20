@@ -20,7 +20,7 @@ import Registration from '@/components/Registeration/Registration'
 import Registrar from '@/components/dashboard/Registrar'
 import SideBarMenu from '@/components/SideBarMenu'
 import PortalHeader from '@/components/PortalHeader'
-import { LayoutDashboard, BookOpen, ClipboardList, School, UserCog } from 'lucide-react'
+import { useMediaQuery } from 'react-responsive';
 
 const Page = () => {
   const [profiledata, setProfiledata] = useState(null)
@@ -31,6 +31,8 @@ const Page = () => {
   const [selectedTab, setSelectedTab] = useState('home')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const router = useRouter()
+
+  const isMobile = useMediaQuery({ maxWidth: 640 });
 
   const handleLogout = async () => {
     try {
@@ -112,6 +114,7 @@ const Page = () => {
       <div className="flex-1 flex flex-col">
         <PortalHeader
             setSidebarCollapsed={setSidebarCollapsed}
+            sidebarCollapsed={sidebarCollapsed}
             user={user}
             handleLogout={handleLogout}
          />
@@ -119,7 +122,7 @@ const Page = () => {
         {/* Main content */}
         <main 
           className={`mt-20 p-6 transition-all duration-300 bg-white ${
-            sidebarCollapsed ? 'ml-20' : 'ml-64'
+            sidebarCollapsed ? 'ml-0' : ' sm:ml-64'
           }`}
         >
           {user && selectedTab == 'home' && <Profile profiledata={user} />}
@@ -150,7 +153,7 @@ const Page = () => {
               {selectedTab == 'Register' && <Registration teacher={user} />}
             </>
           )}
-          
+                    
           {user && user.role == 'student' && (
             <>
               {selectedTab == 'Grade Report' && <StudentDashboard user={user} settings={settings} />}
