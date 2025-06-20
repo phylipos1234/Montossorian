@@ -39,12 +39,12 @@ app.use(express.static(path.join(__dirname, 'public')))
 app.get('/', (req: Request, res: Response) => {
   res.send('API is running....')
 })
-app.use('/api/users', userRoute)
-app.use('/api/students', studentRoute)
-app.use('/api/courses', courseRoute)
-app.use('/api/utils',utilRoute)
-app.use('/api/settings',settingRoute)
-app.use('/api/assessments', assessmentRoute)
+app.use('/users', userRoute)
+app.use('/students', studentRoute)
+app.use('/courses', courseRoute)
+app.use('/utils',utilRoute)
+app.use('/settings',settingRoute)
+app.use('/assessments', assessmentRoute)
 
 schedule.scheduleJob('0 0 0 * *', () => {
   updateCalendarYear();
