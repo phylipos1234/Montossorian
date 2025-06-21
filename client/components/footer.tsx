@@ -5,7 +5,7 @@ import Image from "next/image"
 const Footer = () => {
   return (
     <footer className="bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo and Description */}
           <div className="col-span-1 md:col-span-2">
@@ -44,7 +44,7 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
-              {["About Us", "Gallery", "Rules", "Contact", "Parent Portal", "Register"].map((link) => (
+              {["About Us", "Gallery", "Rules", "Contact", "Portal"].map((link) => (
                 <li key={link}>
                   <Link
                     href={`/${link.toLowerCase().replace(" ", "-")}`}
@@ -67,11 +67,11 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-warm-green" />
-                <span className="text-gray-300">+251 11 123 4567</span>
+                <span className="text-gray-300">+251974020202</span>
               </div>
               <div className="flex items-center space-x-3">
                 <Mail className="h-5 w-5 text-warm-green" />
-                <span className="text-gray-300">info@montossorian.com</span>
+                <span className="text-gray-300 truncate  ">montossorianschoolsystem@gmail.com</span>
               </div>
             </div>
           </div>
