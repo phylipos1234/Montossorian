@@ -2,9 +2,17 @@ import axios from 'axios';
 import React, { useEffect, useState } from 'react'
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { ArrowLeft } from "lucide-react"
+import { useRouter } from 'next/navigation';
 
-const GeneralSettings = ({setting}) => {
-
+const GeneralSettings = ({ setting }) => {
+  const router = useRouter()
+  
   const notifySuccess = (message) =>
     toast.success(message, {
       position: "top-right",
@@ -38,218 +46,187 @@ const GeneralSettings = ({setting}) => {
     resultAddEndDate: new Date(setting.resultAddEndDate).toISOString().split('T')[0],
   })
 
-    
-    const handleChange = (event) => {
-      console.log(event.target.value)
-        const { name, value } = event.target;
-        setSettingData({
-            ...settingData,
-            [name]: value
-        })
-        
-        }
-  
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setSettingData({
+      ...settingData,
+      [name]: value
+    })
+  }
 
+  const handleSelectChange = (name, value) => {
+    setSettingData({
+      ...settingData,
+      [name]: value
+    })
+  }
 
-  const  handleSubimt = async() => {
+  const handleSubmit = async () => {
     try {
-      
-        const res= await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/settings/${setting._id}`,settingData,{
-          withCredentials:true
-        })
-        notifySuccess("Settings updated successfully");
-
+      const res = await axios.put(
+        `${process.env.NEXT_PUBLIC_API_URL}/settings/${setting._id}`,
+        settingData,
+        { withCredentials: true }
+      )
+      notifySuccess("Settings updated successfully");
     } catch (error) {
       console.log("error updating settings: ", error)
       notifyError(error?.response?.data?.message ?? "An error occurred while updating settings");
-      
     }
-   
-    
   }
 
-
-
-
-
-
   return (
-    <div className='p-4'>
-        
-       <ToastContainer />
-      <div className=" w-full md:px-6 font-Montserrat " >
-            <h1 className="text-3xl font-semibold font-Roboto" > General Settings Management</h1>
-            <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Settings</span></h1>
-        </div>
-       <div>
-     
-    
-        {/* dividing line */}
-        <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
-       
-
-        </div>  
-
-
-        
-       
-        <div className="mx-4 max-w-screen-xl sm:mx-8 xl:mx-auto">
-  <h1 className="border-b py-6 text-4xl font-semibold">Settings</h1>
-  <div className="w-full space-y-4">
-
-    {/* Calendar */}
-    <div className="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
-    
-     
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
+      <ToastContainer />
       
-   
-      <p className="py-2 text-xl font-semibold">Semister</p>
-      <div className="space-y-1">
-        <div className="rounded-[10px] border bg-white">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
           
-          <div className="flex flex-col space-y-3 px-4 py-6 sm:px-10">
-          <label className="block" for="name">
-              <p className="text-sm">Calendar Year</p>
-              <input 
-                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
-                type="number" 
-                name="calendarYear" 
-                value={settingData.calendarYear}
-                onChange={handleChange}
-              />
-            </label>
-
-          <label className="block" for="team">
-              <p className="text-sm">Status</p>
-              <select className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='semester' value={settingData.semester} onChange={handleChange}  >
-                <option value="First">First</option>
-                <option value="Second">Second</option>
-               
-              </select>
-            </label>
-
-            
-            
-          
-            <button onClick={handleSubimt} className="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">System Settings</h1>
+            <p className="text-gray-500 mt-1">Manage academic calendar and system configurations</p>
           </div>
         </div>
-       
-      </div>
 
-      <hr className="mt-4 mb-8" />
-    </div>
-   
+        <div className="grid grid-cols-1 gap-6">
+          {/* Academic Calendar Card */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader>
+              <CardTitle>Academic Calendar</CardTitle>
+              <CardDescription>Set the current academic year and semester</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label>Calendar Year</Label>
+                  <Input
+                    type="number"
+                    name="calendarYear"
+                    value={settingData.calendarYear}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Semester</Label>
+                  <Select 
+                    value={settingData.semester}
+                    onValueChange={(value) => handleSelectChange('semester', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select semester" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="First">First Semester</SelectItem>
+                      <SelectItem value="Second">Second Semester</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex justify-end text-white ">
+              <Button className='rounded-2xl' onClick={handleSubmit}>Save Changes</Button>
+            </CardFooter>
+          </Card>
 
-  {/* Registeration */}
-    <div className="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
-    
-     
-      
-   
-      <p className="py-2 text-xl font-semibold">Registeration</p>
-      <div className="space-y-1">
-        <div className="rounded-[10px] border bg-white">
-          
-          <div className="flex flex-col space-y-3 px-4 py-6 sm:px-10">
-          <label className="block" for="team">
-              <p className="text-sm">Registeration Status</p>
-              <select className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='registrationStatus' value={settingData.registrationStatus} onChange={handleChange}  >
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-               
-              </select>
-            </label>
+          {/* Registration Period Card */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader>
+              <CardTitle>Registration Period</CardTitle>
+              <CardDescription>Configure student registration settings</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="space-y-2">
+                  <Label>Registration Status</Label>
+                  <Select
+                    value={settingData.registrationStatus}
+                    onValueChange={(value) => handleSelectChange('registrationStatus', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Open">Open</SelectItem>
+                      <SelectItem value="Closed">Closed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Start Date</Label>
+                  <Input
+                    type="date"
+                    name="registrationStartDate"
+                    value={settingData.registrationStartDate}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>End Date</Label>
+                  <Input
+                    type="date"
+                    name="registrationEndDate"
+                    value={settingData.registrationEndDate}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex justify-end text-white ">
+              <Button className='rounded-2xl' onClick={handleSubmit}>Save Changes</Button>
+            </CardFooter>
+          </Card>
 
-            <label className="block" for="name">
-              <p className="text-sm">Registeration Staring date</p>
-              <input 
-                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
-                type="date" 
-                name="registrationStartDate" 
-                value={settingData.registrationStartDate}
-                onChange={handleChange}
-              />
-            </label>
-            <label className="block" for="email">
-              <p className="text-sm">Registeration End date</p>
-              <input 
-                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
-                type="date" 
-                id="registrationEndDate" 
-                value={settingData.registrationEndDate}
-                onChange={handleChange}
-              />
-            </label>
-          
-            <button onClick={handleSubimt} class="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
-          </div>
+          {/* Result Submission Card */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader>
+              <CardTitle>Result Submission</CardTitle>
+              <CardDescription>Set deadlines for grade submission</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="space-y-2">
+                  <Label>Submission Status</Label>
+                  <Select
+                    value={settingData.resultAddStatus}
+                    onValueChange={(value) => handleSelectChange('resultAddStatus', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Open">Open</SelectItem>
+                      <SelectItem value="Closed">Closed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Start Date</Label>
+                  <Input
+                    type="date"
+                    name="resultAddStartDate"
+                    value={settingData.resultAddStartDate}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>End Date</Label>
+                  <Input
+                    type="date"
+                    name="resultAddEndDate"
+                    value={settingData.resultAddEndDate}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex justify-end text-white ">
+              <Button className='rounded-2xl' onClick={handleSubmit}>Save Changes</Button>
+            </CardFooter>
+          </Card>
         </div>
-       
       </div>
-
-      <hr className="mt-4 mb-8" />
     </div>
-
-{/* Add result */}
-<div className="col-span-8 overflow-hidden rounded-xl sm:bg-gray-50 sm:px-8 sm:shadow">
-    
-     
-      
-   
-      <p className="py-2 text-xl font-semibold">Submit Result</p>
-      <div className="space-y-1">
-        <div className="rounded-[10px] border bg-white">
-          
-          <div className="flex flex-col space-y-3 px-4 py-6 sm:px-10">
-          <label className="block" for="team">
-              <p className="text-sm">Adding Grade Result Status</p>
-              <select className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1" name='resultAddStatus' value={settingData.resultAddStatus} onChange={handleChange}  >
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-               
-              </select>
-            </label>
-
-            <label className="block" for="name">
-              <p className="text-sm">Adding Grade Result Staring date</p>
-              <input 
-                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
-                type="date" 
-                name="resultAddStartDate" 
-                value={settingData.resultAddStartDate}
-                onChange={handleChange}
-              />
-            </label>
-            <label className="block" for="email">
-              <p className="text-sm">Adding Grade Result End date</p>
-              <input 
-                className="w-full rounded-[10px] border py-2 px-2 bg-gray-50 outline-none ring-blue-600 focus:ring-1"
-                type="date" 
-                id="resultAddEndDate" 
-                value={settingData.resultAddEndDate}
-                onChange={handleChange}
-              />
-            </label>
-          
-            <button  onClick={handleSubimt} className="mt-4 ml-auto rounded-lg bg-blue-600 px-10 py-2 text-white">Save</button>
-          </div>
-        </div>
-       
-      </div>
-
-      <hr className="mt-4 mb-8" />
-    </div>
-
-
-  </div>
-</div>
-
-        
-       
-
-      
-        </div>
   )
 }
 

@@ -1,33 +1,47 @@
-
 'use client'
-import  "@/app/globals.css"
+import "@/app/globals.css"
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import SideBarMenu from '@/components/SideBarMenu'
 import PortalHeader from '@/components/PortalHeader'
-import { useMediaQuery } from 'react-responsive';
-import {  ToastContainer } from 'react-toastify'
+import { useMediaQuery } from 'react-responsive'
+import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-
-
-
-
+import { PortalProvider, usePortal } from '@/context/PortalContext'
 
 export default function AuthLayout({
   children,
-}: {
-  children: React.ReactNode
 }) {
+  return (
+    <html lang="en">
+      <body>
+        <PortalProvider>
+          <AuthLayoutContent>{children}</AuthLayoutContent>
+        </PortalProvider>
+      </body>
+    </html>
+  )
+}
 
-   const [user, setUser] = useState(null)
-    const [settings, setSettings] = useState(null)
-      const [isLoading, setIsLoading] = useState(true)
-      const [isError, setIsError] = useState(false)
-      const [selectedTab, setSelectedTab] = useState('home')
-       const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-
-   const router = useRouter()
+function AuthLayoutContent({ children }) {
+  const {
+    user,
+    settings,
+    isLoading,
+    isError,
+    selectedTab,
+    sidebarCollapsed,
+    setUser,
+    setSettings,
+    setSelectedTab,
+    setSidebarCollapsed,
+    setIsLoading,
+    setIsError
+  } = usePortal()
+  
+  const router = useRouter()
+  const isMobile = useMediaQuery({ maxWidth: 640 })
 
   const getMe = async () => {
     try {
@@ -37,7 +51,7 @@ export default function AuthLayout({
       if (res.data.data.user.status == 'inactive') {
         router.push('/portal/pending')
         return
-      }else if (res.data.data.user.hasChangedPassword===false) {
+      } else if (res.data.data.user.hasChangedPassword === false) {
         router.push('/portal/change-password')
         return
       }
@@ -66,43 +80,25 @@ export default function AuthLayout({
     }
   }
 
-  const isMobile = useMediaQuery({ maxWidth: 640 });
-
-  useEffect(() =>{
-  if (isMobile) {
-      setSidebarCollapsed(true);
+  useEffect(() => {
+    if (isMobile) {
+      setSidebarCollapsed(true)
     } else {
-      setSidebarCollapsed(false);
+      setSidebarCollapsed(false)
     }
-  },[isMobile,selectedTab])
+  }, [isMobile, selectedTab])
 
   useEffect(() => {
     getMe()
     getSettings()
   }, [])
 
-
-
   return (
-    <html lang="en">
-      {/* <UnAuthHeader /> */}
-      <body>
-         <ToastContainer />
-     {user && <SideBarMenu 
-          user={user} 
-          setSidebarCollapsed={setSidebarCollapsed}
-          sidebarCollapsed={sidebarCollapsed}
-          selectedTab={selectedTab} 
-          setSelectedTab={setSelectedTab} 
-        />}
-      <PortalHeader
-            setSidebarCollapsed={setSidebarCollapsed}
-            sidebarCollapsed={sidebarCollapsed}
-            user={user}
-         />
-        
-        {children}
-        </body>
-    </html>
+    <>
+      <ToastContainer />
+      {user && <SideBarMenu />}
+      <PortalHeader />
+      {children}
+    </>
   )
 }

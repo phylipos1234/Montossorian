@@ -12,12 +12,20 @@ import WcIcon from '@mui/icons-material/Wc';
 import ImportContactsIcon from '@mui/icons-material/ImportContacts';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import { AdminPanelSettingsOutlined, AnalyticsOutlined, AppRegistrationRounded } from '@mui/icons-material';
+import { usePortal } from '@/context/PortalContext';
 // import { IoAnalytics } from "react-icons/io5";
 // import { PiCashRegisterLight } from "react-icons/pi"
 // import { MdOutlineAdminPanelSettings } from "react-icons/md"
 
-const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebarCollapsed})=>{
+const SideBarMenu =()=>{
 
+  const {
+    user,
+    sidebarCollapsed,
+    setSidebarCollapsed,
+    selectedTab,
+    setSelectedTab
+  } = usePortal()
 
     return  <Sidebar user={user} sidebarCollapsed={sidebarCollapsed} setSidebarCollapsed={setSidebarCollapsed} >
     <div onClick={()=>setSelectedTab('home')}  >

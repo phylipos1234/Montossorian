@@ -201,17 +201,7 @@ const Profile = ({ profiledata }) => {
                   </div>
                 </div>
 
-                {/* Additional Actions */}
-                <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap gap-3">
-                  <Button variant="outline" className="gap-2">
-                    <Edit className="h-4 w-4" />
-                    Edit Profile
-                  </Button>
-                  <Button variant="outline" className="gap-2">
-                    <Key className="h-4 w-4" />
-                    Change Password
-                  </Button>
-                </div>
+               
               </CardContent>
             </Card>
           </div>

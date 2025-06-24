@@ -1,10 +1,16 @@
+import { usePortal } from '@/context/PortalContext';
 import axios from 'axios';
 import { MenuIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react'
 
-const PortalHeader = ({setSidebarCollapsed,sidebarCollapsed, user}) => {
+const PortalHeader = () => {
   const router = useRouter()
+
+   const {
+      sidebarCollapsed,
+      setSidebarCollapsed,
+    } = usePortal()
 
   const handleLogout = async() => {
     try {
