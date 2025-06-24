@@ -3,14 +3,9 @@ import React, { useState,useEffect, useMemo } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
 import swal from 'sweetalert2';
-import CustomPagination from './CustomPagination';
-import SearchItems from './SearchItem';
 import AddRegistrar from './Modals/AddRegistrar';
 import AppTable from '../common/AppTable';
 
@@ -310,12 +305,6 @@ if(showerror){
        
       <AddRegistrar open={open} toggleModal={toggleModal} gradeOptions={gradeOptions} getRegistrars={getRegistrars} />
 
-      {/* <AssignHomeRoomSection open={open1} toggleModal={toggleModal1} gradeOptions={gradeOptions} selectedTeacher={selectedTeacher} getTeahcers={getTeahcers} /> */}
-
-
-   
-      
-      {/* {selectedTeacher &&  <AssignClasses open={open2} toggleModal={toggleModal2} gradeOptions={gradeOptions} selectedTeacher={selectedTeacher} getTeahcers={getTeahcers} />} */}
      
       
      

@@ -38,7 +38,7 @@ const Page = () => {
 
 
   return (
-    <div className={` pt-16 font-poppins   `}>
+    <div className={`  font-poppins   `}>
       
 
     

@@ -9,13 +9,14 @@ import { useMediaQuery } from 'react-responsive'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { PortalProvider, usePortal } from '@/context/PortalContext'
+import PulseLoading from "@/components/PulseLoading"
 
 // Define your role types
 // type Role = 'admin' | 'teacher' | 'student' | 'registrar'
 
 // Define protected routes and their required roles
 const protectedRoutes = {
-  '/portal/admin': ['admin'],
+  '/portal/admin': ['admin','superAdmin'],
   '/portal/teacher': ['teacher', 'admin'],
   '/portal/student': ['student'],
   '/portal/settings': ['admin', 'registrar'],
@@ -174,9 +175,7 @@ function AuthLayoutContent({ children }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
+      <PulseLoading />
     )
   }
 
@@ -186,7 +185,7 @@ function AuthLayoutContent({ children }) {
       {user && <SideBarMenu />}
       <PortalHeader />
       <main 
-        className={`py-6 transition-all duration-300 w-full ${
+        className={`py-6 mt-16 transition-all duration-300 w-full ${
           sidebarCollapsed ? 'md:pl-2' : 'md:pl-64'
         }`}
       >

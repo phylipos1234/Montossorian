@@ -3,14 +3,9 @@ import React, { useState,useEffect, useMemo } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
 import swal from 'sweetalert2';
-import CustomPagination from './CustomPagination';
-import SearchItems from './SearchItem';
 import AddTeacher from './Modals/AddTeacher';
 import AssignClasses from './Modals/AssignClasses';
 import AssignHomeRoomSection from './Modals/AssignHomeRoomSection';
@@ -279,15 +274,6 @@ columnHelper.display({
 ],[sections])
 
 
-
-    
-    
-   
-   
-  
-    
-
-   
 
 if(loading){
   return <LoadingScreen/>

@@ -3,16 +3,13 @@ import React, { useState,useEffect, useMemo, use } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
-  flexRender,
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import LoadingScreen from '../LoadingScreen';
 import PulseLoading from '../PulseLoading';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import AddCourse from './Modals/AddCourse';
 import swal from 'sweetalert2';
-import SearchItems from './SearchItem';
 import AppTable from '../common/AppTable';
 
 

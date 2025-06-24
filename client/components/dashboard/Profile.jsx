@@ -39,7 +39,7 @@ const Profile = ({ profiledata }) => {
   const role = roleConfig[profiledata.role] || roleConfig.student
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
+    <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 to-gray-100 p-4">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -89,8 +89,8 @@ const Profile = ({ profiledata }) => {
                 <div className="flex gap-2 w-full">
                   <Button onClick={()=>{
 
-                    // router.push("/portal/edit-profile")
-                    router.push("/portal/admin")
+                    router.push("/portal/edit-profile")
+                    // router.push("/portal/admin/students")
 
                   }} variant="outline" className="flex-1 gap-2">
                     <Edit className="h-4 w-4" />

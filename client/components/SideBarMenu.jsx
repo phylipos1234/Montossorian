@@ -1,24 +1,143 @@
 'use client'
 import Sidebar, { SidebarItem } from '@/components/dashboard/SideBar'
+import React from 'react'
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
+import LibraryBooksIcon from '@mui/icons-material/LibraryBooks'
+import CastForEducationIcon from '@mui/icons-material/CastForEducation'
+import PeopleIcon from '@mui/icons-material/People'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt'
+import WcIcon from '@mui/icons-material/Wc'
+import ImportContactsIcon from '@mui/icons-material/ImportContacts'
+import AssessmentIcon from '@mui/icons-material/Assessment'
+import { 
+  AdminPanelSettingsOutlined, 
+  AnalyticsOutlined, 
+  AppRegistrationRounded 
+} from '@mui/icons-material'
+import { usePortal } from '@/context/PortalContext'
+import { usePathname, useRouter } from 'next/navigation'
 
-import React  from 'react'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
-import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
-import CastForEducationIcon from '@mui/icons-material/CastForEducation';
-import PeopleIcon from '@mui/icons-material/People';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
-import WcIcon from '@mui/icons-material/Wc';
-import ImportContactsIcon from '@mui/icons-material/ImportContacts';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import { AdminPanelSettingsOutlined, AnalyticsOutlined, AppRegistrationRounded } from '@mui/icons-material';
-import { usePortal } from '@/context/PortalContext';
-// import { IoAnalytics } from "react-icons/io5";
-// import { PiCashRegisterLight } from "react-icons/pi"
-// import { MdOutlineAdminPanelSettings } from "react-icons/md"
+// Define menu items with their required roles
+const menuItems = [
+  // Common items for all roles
+  {
+    path: '/portal',
+    text: 'Profile',
+    icon: <HomeOutlinedIcon width={20} height={20} />,
+    roles: ['superAdmin', 'admin', 'teacher', 'registrar', 'student'],
+    tab: 'home'
+  },
+  
+  // Super Admin specific items
+  {
+    path: '/portal/admin/settings',
+    text: 'Settings',
+    icon: <SettingsOutlinedIcon width={20} height={20} />,
+    roles: ['superAdmin'],
+    tab: 'settings'
+  },
+  {
+    path: '/portal/admin/admins',
+    text: 'Admins',
+    icon: <AdminPanelSettingsOutlined width={20} height={20} />,
+    roles: ['superAdmin'],
+    tab: 'admins'
+  },
+  
+  // Admin & SuperAdmin items
+  {
+    path: '/portal/admin/teachers',
+    text: 'Teachers',
+    icon: <WcIcon width={20} height={20} />,
+    roles: ['superAdmin', 'admin'],
+    tab: 'teachers'
+  },
+  {
+    path: '/portal/admin/registrars',
+    text: 'Registrars',
+    icon: <AppRegistrationRounded width={20} height={20} />,
+    roles: ['superAdmin', 'admin'],
+    tab: 'registrars'
+  },
+  {
+    path: '/portal/admin/courses',
+    text: 'Courses',
+    icon: <ImportContactsIcon width={20} height={20} />,
+    roles: ['superAdmin', 'admin'],
+    tab: 'courses'
+  },
+  {
+    path: '/portal/admin/assessments',
+    text: 'Assessments',
+    icon: <AssessmentIcon width={20} height={20} />,
+    roles: ['superAdmin', 'admin'],
+    tab: 'assessments'
+  },
+  {
+    path: '/portal/admin/roster',
+    text: 'Roster',
+    icon: <CastForEducationIcon width={20} height={20} />,
+    roles: ['superAdmin', 'admin'],
+    tab: 'roster'
+  },
+  
+  // Registrar specific items
+  {
+    path: '/portal/register',
+    text: 'Register',
+    icon: <PersonAddAltIcon width={20} height={20} />,
+    roles: ['registrar'],
+    tab: 'Register'
+  },
+  
+  // Shared items (Admin, SuperAdmin, Teacher, Registrar)
+  {
+    path: '/portal/admin/students',
+    text: 'Students',
+    icon: <PeopleIcon width={20} height={20} />,
+    roles: ['superAdmin', 'admin', 'teacher', 'registrar'],
+    condition: (user) => !(user.role === 'teacher' && !user.isHomeRoom),
+    tab: 'students'
+  },
+  
+  // Student specific items
+  {
+    path: '/portal/grade-report',
+    text: 'Grade Report',
+    icon: <LibraryBooksIcon width={20} height={20} />,
+    roles: ['student'],
+    tab: 'Grade Report'
+  },
+  {
+    path: '/portal/semester-assessment',
+    text: 'Semester Assessment',
+    icon: <LibraryBooksIcon width={20} height={20} />,
+    roles: ['student'],
+    tab: 'Semester Assessment'
+  },
+  
+  // Teacher specific items
+  {
+    path: '/portal/marks',
+    text: 'Marks',
+    icon: <SettingsOutlinedIcon width={20} height={20} />,
+    roles: ['teacher'],
+    tab: 'marks'
+  },
+  
+  // Analysis items (Admin, SuperAdmin, HomeRoom Teachers)
+  {
+    path: '/portal/admin/analysis',
+    text: 'Analysis',
+    icon: <AnalyticsOutlined width={20} height={20} />,
+    roles: ['superAdmin', 'admin', 'teacher'],
+    condition: (user) => !(user.role === 'teacher' && !user.isHomeRoom),
+    tab: 'Analysis'
+  }
+]
 
-const SideBarMenu =()=>{
-
+const SideBarMenu = () => {
   const {
     user,
     sidebarCollapsed,
@@ -27,91 +146,46 @@ const SideBarMenu =()=>{
     setSelectedTab
   } = usePortal()
 
-    return  <Sidebar user={user} sidebarCollapsed={sidebarCollapsed} setSidebarCollapsed={setSidebarCollapsed} >
-    <div onClick={()=>setSelectedTab('home')}  >
-    <SidebarItem icon={<HomeOutlinedIcon width={20} height={20} />} text='Home' active={selectedTab=='home'} />
-    </div>
-    {user.role=='superAdmin' && 
-    <><div onClick={() => setSelectedTab('settings')}>
-          <SidebarItem icon={<SettingsOutlinedIcon width={20} height={20} />} text='Settings' active={selectedTab == 'settings'} />
-  
-        </div><div onClick={() => setSelectedTab('admins')}>
-            <SidebarItem icon={<AdminPanelSettingsOutlined width={20} height={20} />} text='Admins' active={selectedTab == 'admins'} />
-          </div>
-          </>
-    }
-  
-    
-  
-    {(user.role=='admin' || user.role=='superAdmin' )  && <>
-     
-  
-    <div onClick={() => setSelectedTab('teachers')}>
-        <SidebarItem icon={<WcIcon width={20} height={20} />} text='Teachers' active={selectedTab == 'teachers'} />
-      </div>
-      <div onClick={() => setSelectedTab('registrars')}>
-          <SidebarItem icon={<AppRegistrationRounded width={20} height={20} />} text='Registrars' active={selectedTab == 'registrars'} />
-      </div>
-  
-      <div onClick={() => setSelectedTab('courses')}>
-          <SidebarItem icon={<ImportContactsIcon width={20} height={20} />} text='Courses' active={selectedTab == 'courses'} />
-        </div>
-        <div onClick={() => setSelectedTab('assessments')}>
-          <SidebarItem icon={<AssessmentIcon width={20} height={20} />} text='Assessments' active={selectedTab == 'assessments'} />
-        </div>
-        <div onClick={() => setSelectedTab('roster')}>
-          <SidebarItem icon={<CastForEducationIcon width={20} height={20} />} text='Roster' active={selectedTab == 'roster'} />
-        </div>
-        
-        
-  
-  
-        </>
-    }
-   {user.role=='registrar' && <div onClick={() => setSelectedTab('Register')}>
-          <SidebarItem icon={<PersonAddAltIcon width={20} height={20} />} text='Register' active={selectedTab == 'Register'} />
-        </div>}
-  
-    {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom) || (user.role=='registrar'))  &&
-    <div onClick={() => setSelectedTab('students')}>
-        <SidebarItem icon={<PeopleIcon width={20} height={20} />} text='Students' active={selectedTab == 'students'} />
-      </div>}
-  
-      
-      
-      {user.role =='student' &&
-      <div onClick={() => setSelectedTab('Grade Report')}>
-          <SidebarItem icon={<LibraryBooksIcon width={20} height={20} />} text='Grade Report' active={selectedTab == 'Grade Report'} />
-        </div>
-        }
-  
-  {user.role =='student' &&
-      <div onClick={() => setSelectedTab('Semester Assessment')}>
-          <SidebarItem icon={<LibraryBooksIcon width={20} height={20} />} text='Semester Assessment' active={selectedTab == 'Semester Assessment'} />
-        </div>
-        }
-  {user.role=='teacher' && 
-    <><div onClick={() => setSelectedTab('marks')}>
-          <SidebarItem icon={<SettingsOutlinedIcon width={20} height={20} />} text='Marks' active={selectedTab == 'marks'} />
-  
-        </div>
-  
-        
-          </>
-    }
-  
- 
-  
-  {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
-    <div onClick={() => setSelectedTab('Analysis')}>
-        <SidebarItem icon={<AnalyticsOutlined width={20} height={20} />} text='Analysis' active={selectedTab == 'Analysis'} />
-      </div>}
-  
-   
-    {/* <SidebarItem icon={<LogoutIcon width={20} height={20} />} text='Logout'  /> */}
-    
-   </Sidebar>
-  }
+  const pathname = usePathname()
+  const router =useRouter()
 
+  if (!user) return null
 
-  export default SideBarMenu
+  // Filter menu items based on user role and conditions
+  const filteredItems = menuItems.filter(item => {
+    // Check if user has required role
+    const hasRole = item.roles.includes(user.role)
+    
+    // Check if there's a custom condition
+    const meetsCondition = item.condition ? item.condition(user) : true
+    
+    return hasRole && meetsCondition
+  })
+
+  return (
+    <Sidebar 
+      user={user} 
+      sidebarCollapsed={sidebarCollapsed} 
+      setSidebarCollapsed={setSidebarCollapsed}
+    >
+      {filteredItems.map((item) => (
+        <div 
+          key={item.path} 
+          onClick={() => {
+            // Navigate to the selected path
+            router.push(item.path)
+            // setSelectedTab(item.tab)
+          }}
+        >
+          <SidebarItem 
+            icon={item.icon} 
+            text={item.text} 
+            active={selectedTab === item.tab || pathname === item.path}
+          />
+        </div>
+      ))}
+    </Sidebar>
+  )
+}
+
+export default SideBarMenu

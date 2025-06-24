@@ -48,9 +48,9 @@ const AppTable = ({
   });
 
   return (
-    <div>
+    <div className="my-3 space-y-4">
       {enableGlobalFilter && (
-        <div className="my-3 flex items-center justify-end gap-4">
+        <div className="my-1 flex flex-col md:flex-row items-center justify-end gap-2">
           {filters}
           <DebouncedInput
             value={globalFilter ?? ""}

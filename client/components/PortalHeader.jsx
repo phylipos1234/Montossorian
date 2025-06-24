@@ -29,7 +29,7 @@ const PortalHeader = () => {
 
 
   return (
-   <header className={` bg-[#f5f5f5] text-white p-4 shadow-md fixed w-full z-10`}>
+   <header className={` bg-[#f5f5f5] text-white p-4 shadow-md fixed top-0 w-full z-10`}>
    <div className="flex justify-between items-center">
    <button
             onClick={() => {

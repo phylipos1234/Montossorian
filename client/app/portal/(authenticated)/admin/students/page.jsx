@@ -6,14 +6,16 @@ import {
 } from '@tanstack/react-table'
 import LoadingScreen from '@/components/LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import AddStudent from './Modals/AddStudent';
+import AddStudent from '@/components/dashboard/Modals/AddStudent';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import StudentProfile from './StudentProfile';
+import StudentProfile from '@/components/dashboard/StudentProfile';
 import swal from 'sweetalert2';
 import AppTable from '@/components/common/AppTable';
 import { Edit, Edit3Icon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useMediaQuery } from 'react-responsive'
 
+import { usePortal } from '@/context/PortalContext'
 
 const columnHelper = createColumnHelper()
 
@@ -43,7 +45,16 @@ const filterGradeOptions = (grades,adminGrades)=>{
 
 const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
-function Students({user,setting}) {
+function StudentsPage() {
+
+  const {
+    user,
+    settings:setting,
+    sidebarCollapsed,
+    selectedTab,
+  } = usePortal()
+
+  const isMobile = useMediaQuery({ maxWidth: 640 })
   
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
@@ -102,6 +113,8 @@ function Students({user,setting}) {
       }
     };
 
+
+    
 
     const handleChangeAccess = async (id,status)=>{
       try {
@@ -292,7 +305,7 @@ const handleSectionChange =(e)=>{
          value={gradeSelected}
          label="Grade"
          onChange={handleChange}
-         sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+         sx={{width:isMobile?'340px':'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
        >
                
                
@@ -314,7 +327,7 @@ const handleSectionChange =(e)=>{
            value={sectionSelected}
           
            onChange={handleSectionChange}
-           sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+           sx={{width:isMobile?'340px':'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
          >
                  
                  
@@ -332,7 +345,9 @@ const handleSectionChange =(e)=>{
    
 
 if(loading){
-  return <LoadingScreen/>
+  return <div className='h-screen flex items-center justify-center w-full'>
+    <span>Studets loading....</span>
+  </div>
 } 
 if(showerror){
   return null
@@ -353,7 +368,7 @@ if(showerror){
 
        <div className='flex items-center justify-end' >
        <button
-              onClick={()=>{router.push('/portal/register')}}
+              onClick={()=>{router.push('/portal/admin/register')}}
               className="inline-flex items-center px-8 py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-sage transition-all duration-300 transform hover:scale-105"
             >
               + New Student
@@ -378,4 +393,4 @@ if(showerror){
   )
 }
 
-export default Students
+export default StudentsPage
