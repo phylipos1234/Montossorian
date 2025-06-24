@@ -59,10 +59,10 @@ function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-gray-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-gray-100 p-4 ">
       <ToastContainer />
       
-      <Card className="w-full max-w-2xl shadow-xl rounded-xl overflow-hidden border-0">
+      <Card className="w-full max-w-2xl shadow-xl rounded-xl overflow-hidden border-0 mt-14">
         <CardHeader className="bg-gradient-to-r from-warm-green to-sage p-6 relative">
           <button 
             onClick={() => router.back()} 
