@@ -38,18 +38,13 @@ const Page = () => {
 
 
   return (
-    <div className={`min-h-screen flex font-poppins   `}>
+    <div className={` pt-16 font-poppins   `}>
       
 
     
         
 
-        {/* Main content */}
-        <main 
-          className={`mt-20  py-6  transition-all duration-300 w-full   ${
-            sidebarCollapsed ? 'md:pl-2 ' : ' md:pl-64  '
-          }`}
-        >
+      
           {user && selectedTab == 'home' && <Profile profiledata={user} />}
           
           {user && (user.role == 'admin' || user.role == 'superAdmin') && (
@@ -91,7 +86,7 @@ const Page = () => {
               {selectedTab == 'Analysis' && <Analysis user={user} settings={settings} />}
             </>
           )}
-        </main>
+       
      
     </div>
   )

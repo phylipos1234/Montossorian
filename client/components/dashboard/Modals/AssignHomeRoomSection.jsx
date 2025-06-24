@@ -60,6 +60,8 @@ const {register,handleSubmit,setValue,reset,trigger,watch, formState:{errors,isL
     delayError: 0,
   });
 
+  console.log("the grade options are ",gradeOptions)
+
 
   useEffect(() => {
     if(selectedTeacher && selectedTeacher.isHomeRoom && selectedTeacher.homeroomFor){

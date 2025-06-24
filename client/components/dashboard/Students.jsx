@@ -11,6 +11,8 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import StudentProfile from './StudentProfile';
 import swal from 'sweetalert2';
 import AppTable from '../common/AppTable';
+import { Edit, Edit3Icon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 
 const columnHelper = createColumnHelper()
@@ -27,19 +29,7 @@ function getColor(status){
 }
 
 
-function getBackgroundColor(status){
-  switch(status){
-    
-      case 'paid':
-          return 'bg-[#088DA5]'
-      case 'not paid':
-          return 'bg-[#ff4c4c]'
-      default:
-       return  'bg-[#088DA5]'
-  }
 
-
-}
 
 
 
@@ -63,8 +53,10 @@ function Students({user,setting}) {
     const [selectedStudent,setSelectedStudent]=useState(null)
     const [gradeOptions, setGradeOptions] = React.useState([]);
     const [paymentStatusLoading,setPaymentStatusLoading]=useState(false)
+    
+    const router=useRouter();
+    
     const toggleModal = () => setOpen(!open);
-
   const [open1, setOpen1] = React.useState(false);
 
   const toggleModal1 = (student) => {
@@ -251,6 +243,11 @@ columnHelper.display({
 
       <VisibilityOutlinedIcon className='' />
       </button>
+
+      <button onClick={()=>{toggleModal1(props.row.original)}}>
+
+<Edit className='h-5 w-5' />
+</button>
    {user.role==='superAdmin' &&
      <>
      {props.row.original.payment==='not paid'? <button className='flex items-center justify-center bg-[#088DA5] text-white px-3 py-1 rounded-[12px] ' onClick={()=>{handleChangeAccess(props.row.original._id,'paid')}}>
@@ -354,7 +351,14 @@ if(showerror){
         </div>
      
 
-       
+       <div className='flex items-center justify-end' >
+       <button
+              onClick={()=>{router.push('/portal/register')}}
+              className="inline-flex items-center px-8 py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-sage transition-all duration-300 transform hover:scale-105"
+            >
+              + New Student
+            </button>
+       </div>
     
        
        <AppTable 

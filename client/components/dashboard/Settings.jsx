@@ -1,5 +1,5 @@
 import axios from 'axios';
-import React, { useEffect, useState } from 'react'
+import React, {  useState } from 'react'
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
@@ -7,11 +7,16 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowLeft } from "lucide-react"
 import { useRouter } from 'next/navigation';
+import { usePortal } from '@/context/PortalContext';
 
-const GeneralSettings = ({ setting }) => {
+const GeneralSettings = () => {
   const router = useRouter()
+
+  const {
+      settings:setting,
+      setSettings
+    } = usePortal()
   
   const notifySuccess = (message) =>
     toast.success(message, {
@@ -68,6 +73,10 @@ const GeneralSettings = ({ setting }) => {
         settingData,
         { withCredentials: true }
       )
+
+      const updatedSettings = res.data.data;
+      console.log("Updated settings: ", updatedSettings)
+      setSettings(updatedSettings);
       notifySuccess("Settings updated successfully");
     } catch (error) {
       console.log("error updating settings: ", error)

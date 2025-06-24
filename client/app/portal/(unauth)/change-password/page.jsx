@@ -114,7 +114,7 @@ function ResetPassword() {
               </div>
               
               <div className="space-y-2">
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 flex items-center">
+                <label htmlFor="confirmPassword" className=" text-sm font-medium text-gray-700 flex items-center">
                   <Lock className="h-4 w-4 mr-2" />
                   Confirm Password
                 </label>
@@ -148,7 +148,7 @@ function ResetPassword() {
             <Button
               type="submit"
               className="w-full py-3 rounded-lg bg-gradient-to-r from-warm-green to-sage text-white font-semibold hover:from-warm-green/90 hover:to-sage/90 transition-all duration-300 shadow-md hover:shadow-lg"
-              disabled={loading || password !== confirmPassword || passwordStrength < 3}
+              disabled={loading || password !== confirmPassword || passwordStrength < 1}
             >
               {loading ? (
                 <>
