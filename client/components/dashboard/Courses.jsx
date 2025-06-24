@@ -8,10 +8,12 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import LoadingScreen from '../LoadingScreen';
+import PulseLoading from '../PulseLoading';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import AddCourse from './Modals/AddCourse';
 import swal from 'sweetalert2';
 import SearchItems from './SearchItem';
+import AppTable from '../common/AppTable';
 
 
 const columnHelper = createColumnHelper()
@@ -32,7 +34,7 @@ function getBackgroundColor(status){
 
 }
 const grades=[
-  'kg-1','kg-2','1','2','3','4','5','6','7','8','9','10','11','12'
+  'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
 ]
 
 
@@ -42,7 +44,7 @@ function Courses({user,setting}) {
    
     const [open, setOpen] = React.useState(false);
     const [open1, setOpen1] = React.useState(false);
-  const [gradeSelected,setGradeSelected]=useState(1)
+  const [gradeSelected,setGradeSelected]=useState('kg-1')
   const [selectedCourse,setSelectedCourse]=useState(null)
   const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
   const [courses, setCourses] = React.useState([]);
@@ -199,7 +201,7 @@ const handleGradeChange =(e)=>{
    
 
 if(loading){
-  return <LoadingScreen/>
+  return <PulseLoading />
 } 
 if(showerror){
   return null
@@ -224,73 +226,42 @@ if(showerror){
         </div>
         
        <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
-       <FormControl sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="grade-label">Grade</InputLabel>
-          <Select
-            labelId="grade-label"
-            id="grade"
-            value={gradeSelected}
-          
-            onChange={handleGradeChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
-            
-           {
-                gradeOptions.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
+    
 
-               <SearchItems />
+               {/* <SearchItems /> */}
             </div>
     
-        {/* dividing line */}
-        <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
        
 
-       <div className='overflow-x-auto' >
+       <AppTable 
+       filters={   <FormControl sx={{ m: 1, minWidth: 120 }}>
+       <InputLabel id="grade-label">Grade</InputLabel>
+       <Select
+         labelId="grade-label"
+         id="grade"
+         value={gradeSelected}
+       
+         onChange={handleGradeChange}
+         sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+       >
+               
+               
+         
+        {
+             gradeOptions.map((item,index)=>(
+               <MenuItem value={item} key={index}>{item}</MenuItem>
+             ))
+        }
+       </Select>
+       </FormControl>}
+       data={courses || []}
+       columns={courseColumn}
+        enableGlobalFilter={true}
+        showClientPagination={true}
 
-       <table className="min-w-full divide-y divide-gray-200 font-Poppins">
-  <thead className="bg-gray-50">
-    {table.getHeaderGroups().map(headerGroup => (
-      <tr key={headerGroup.id}>
-        {headerGroup.headers.map(header => (
-          <th
-            key={header.id}
-            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            {header.isPlaceholder
-              ? null
-              : flexRender(
-                  header.column.columnDef.header,
-                  header.getContext()
-                )}
-          </th>
-        ))}
-      </tr>
-    ))}
-  </thead>
-  <tbody className="bg-white divide-y divide-gray-200">
-    {table.getRowModel().rows.map(row => (
-      <tr key={row.id}>
-        {row.getVisibleCells().map(cell => (
-          <td
-            key={cell.id}
-            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-          >
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </td>
-        ))}
-      </tr>
-    ))}
-  </tbody>
- 
-</table>
-       </div>
+        />
+          
+         
         
 
         

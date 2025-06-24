@@ -25,7 +25,7 @@ const Navbar = () => {
     { name: "Gallery", href: "/gallery" },
     { name: "Rules", href: "/rules" },
     { name: "Contact", href: "/contact" },
-    { name: "Parent Portal", href: "/portal" },
+    { name: "Portal", href: "/portal" },
     // { name: "Register", href: "/register" },
   ]
 

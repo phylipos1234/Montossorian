@@ -11,6 +11,7 @@ import Student from '../models/studentModel'
 import Setting from '../models/settingModel'
 import AppError from '../utils/appError'
 import { updateStudentResults } from './studentController'
+import { accessSettings } from '../utils/settings'
 
 
 
@@ -280,6 +281,30 @@ export const getAllGrades= asyncError(
          
     } catch (error) {
         console.error('Error adding new grade:', error);
+        throw error;
+    }
+}
+)
+
+export const getSingleGrade= asyncError(
+  async (req: Request, res: Response): Promise<void> => {
+   
+     const {grade}=req.params
+     const {currentYear}=await accessSettings()
+     console.log('current year is',currentYear)
+     console.log('grade is',grade)
+
+    try {
+        const results = await Grade.findOne({year:currentYear,grade}).populate('courses').exec()
+
+      console.log('results are ',results)
+            res.status(201).json({
+              status: 'success',
+              data: results
+            })
+         
+    } catch (error) {
+        console.error('Error getting single grade:', error);
         throw error;
     }
 }

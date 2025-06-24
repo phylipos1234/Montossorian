@@ -1,9 +1,10 @@
 import  { Request, Response } from 'express';
 import asyncError from '../utils/asyncError';
-import { Assessment, AssessmentStructure } from '../models/assessmentModel';
+import { Assessment } from '../models/assessmentModel';
 import Setting from '../models/settingModel';
 import Student from '../models/studentModel';
-import { Course, Enrollment } from '../models/courseModel';
+import { Course, Enrollment, Grade } from '../models/courseModel';
+import { accessSettings } from '../utils/settings';
 
 
 
@@ -14,18 +15,18 @@ export const getAssessmentStructure= asyncError(
     
       
       try {
-        const structure = await AssessmentStructure.findOne({ grade });
-        if (!structure) {
-          const newStructure = new AssessmentStructure({ grade, categories: [{
-            name: 'Final Exam',
-            percentage: 40,
-            isFinal: true
-          }] });
-          await newStructure.save();
-          res.json( newStructure );
-        }
+        // const structure = await AssessmentStructure.findOne({ grade });
+        // if (!structure) {
+        //   const newStructure = new AssessmentStructure({ grade, categories: [{
+        //     name: 'Final Exam',
+        //     percentage: 40,
+        //     isFinal: true
+        //   }] });
+        //   await newStructure.save();
+        //   res.json( newStructure );
+        // }
 
-        res.json( structure );
+        // res.json( structure );
         } catch (error) {
             res.status(500).json({ message: 'Error fetching assessment structure', error });
             }
@@ -35,23 +36,23 @@ export const getAssessmentStructure= asyncError(
 
 export const addCategory= asyncError(
     async (req: Request, res: Response): Promise<void> => {
-     
+      const {currentYear} = await accessSettings();
        
         const { name, percentage,grade } = req.body; 
 
        
       
         try {
-          const structure = await AssessmentStructure.findOne({ grade });
-          if (!structure) {
-             res.status(404).json({ message: 'Assessment structure not found' });
+          const addingGrade = await Grade.findOne({ grade,year:currentYear  });
+          if (!addingGrade) {
+             res.status(404).json({ message: 'Grade does not found' });
           }
       
         
-          structure.categories.push({ name, percentage,isFinal:false });
-          await structure.save();
+          addingGrade.categories.push({ name, percentage,isFinal:false });
+          await addingGrade.save();
       
-          res.json({ message: 'Category added successfully', structure });
+          res.json({ message: 'Category added successfully', addingGrade });
         } catch (error) {
           res.status(500).json({ message: 'Error adding category', error });
         }
@@ -64,18 +65,20 @@ export const addCategory= asyncError(
      
        
         const { grade, categoryId } = req.params;
+        const {currentYear} = await accessSettings();
+       
 
         try {
-          const structure = await AssessmentStructure.findOne({ grade });
-          if (!structure) {
-             res.status(404).json({ message: 'Assessment structure not found' });
-          }
+          const addingGrade = await Grade.findOne({ grade,year:currentYear });
+          if (!addingGrade) {
+            res.status(404).json({ message: 'Grade does not found' });
+         }
       
           // Remove the category by name
-          structure.categories = structure.categories.filter(cat => cat._id != categoryId);
-          await structure.save();
+          addingGrade.categories = addingGrade.categories.filter(cat => cat._id != categoryId);
+          await addingGrade.save();
       
-          res.json({ message: 'Category removed successfully', structure });
+          res.json({ message: 'Category removed successfully', addingGrade });
         } catch (error) {
           res.status(500).json({ message: 'Error removing category', error });
         }
@@ -87,16 +90,17 @@ export const addCategory= asyncError(
     async (req: Request, res: Response): Promise<void> => {
       const { categoryId } = req.params;
       const { newName, grade,newPercentage } = req.body;
+      const {currentYear} = await accessSettings();
   
       try {
-        const structure = await AssessmentStructure.findOne({ grade });
-        if (!structure) {
+        const addingGrade = await Grade.findOne({ grade,year:currentYear });
+        if (!addingGrade) {
           res.status(404).json({ message: 'Assessment structure not found' });
           return;
         }
   
         // Find the category by ID
-        const category = structure.categories.find(cat => cat._id == categoryId);
+        const category = addingGrade.categories.find(cat => cat._id == categoryId);
         if (!category) {
           res.status(404).json({ message: 'Category not found' });
           return;
@@ -109,9 +113,9 @@ export const addCategory= asyncError(
         if (newPercentage) category.percentage = newPercentage;
         
        
-        await structure.save();
+        await addingGrade.save();
   
-        res.json({ message: 'Category updated successfully', structure });
+        res.json({ message: 'Category updated successfully', addingGrade });
       } catch (error) {
         res.status(500).json({ message: 'Error updating category', error });
       }
@@ -127,6 +131,7 @@ export const addCategory= asyncError(
        
         
         const {name, score,grade ,enrollId,section,course} = req.body; 
+        const {currentYear} = await accessSettings();
 
         const settings = await Setting.findOne();
         let coursesLength=10
@@ -143,7 +148,7 @@ export const addCategory= asyncError(
         try {
           // Find the student's assessment for the specified semester
           let studentAssessment = await Assessment.findOne({ student: enrollId, year, semester,course:course });
-          const structure = await AssessmentStructure.findOne({ grade });
+          const structure = await Grade.findOne({ grade,year:currentYear });
       
           if (!studentAssessment) {
             

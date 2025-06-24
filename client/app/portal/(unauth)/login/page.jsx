@@ -1,6 +1,5 @@
 "use client"
 
-import Login from '@/components/Login'
 // import Navbar from '@/components/Navbar'
 import React, { useState } from 'react'
 import { User } from "lucide-react"
@@ -11,10 +10,9 @@ import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { yupResolver } from "@hookform/resolvers/yup";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
+import Link from 'next/link'
 
 
 const schema = yup.object().shape({
@@ -71,9 +69,9 @@ function page() {
             withCredentials:true
           })
             .then((response) => {
-              // if(!response.data.data.user.hasChangedPassword){
-              //   router.push('/portal/change-password');
-              // }else
+              if(!response.data.data.user.hasChangedPassword){
+                router.push('/portal/change-password');
+              }else
              
                if(response.data.data.user.status=='inactive'){
                 router.push('/portal/pending');
@@ -112,18 +110,18 @@ function page() {
             <div className="mx-auto w-16 h-16 bg-warm-green rounded-full flex items-center justify-center mb-4">
               <User className="h-8 w-8 text-white" />
             </div>
-            <CardTitle className="text-2xl font-bold text-gray-800">Parent Portal Login</CardTitle>
-            <p className="text-gray-600">Access your child's academic information</p>
+            <CardTitle className="text-2xl font-bold text-gray-800">Portal Login</CardTitle>
+            <p className="text-gray-600">Enter username and password</p>
           </CardHeader>
           <CardContent>
             <form  onSubmit={handleSubmit(onSubmit)}  className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Username</label>
                 <input
                   type="texts"
                  {...register("username")}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-warm-green focus:border-transparent transition-all duration-300"
-                  placeholder="parent@example.com"
+                  placeholder="username"
                 />
               </div>
               <div>
@@ -144,9 +142,15 @@ function page() {
               </Button>
             </form>
             <div className="mt-6 text-center">
-              <a href="#" className="text-warm-green hover:text-sage transition-colors duration-300">
+              {/* <a href="#" className="text-warm-green hover:text-sage transition-colors duration-300">
                 Forgot your password?
-              </a>
+              </a> */}
+              <Link
+                  href="/portal/forgot-password"
+                  className="text-warm-green hover:text-sage transition-colors duration-300"
+                >
+                   Forgot your password?
+                </Link>
             </div>
           </CardContent>
         </Card>

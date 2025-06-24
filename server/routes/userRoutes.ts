@@ -13,6 +13,8 @@ import {
   signupUser,
   assignHomeroomTeacher,
   removeClassFromTeacher,
+  sendOtp,
+  verifyOtp,
 } from '../middleware/authMiddleware'
 import {
   deleteUser,
@@ -37,13 +39,19 @@ userRoute.put('/deassign-teacher', removeClassFromTeacher)
 userRoute.put('/assign-homeroom-section', assignHomeroomTeacher)
 userRoute.post('/signin', signin)
 userRoute.get('/verify/:token', verification)
+userRoute.post('/verify-otp', verifyOtp)
 userRoute.get('/logout', logout)
 userRoute.patch('/updatemypassword', protect, updatePassword)
 userRoute.post('/forget-password', forgotPassword)
-userRoute.patch('/reset-password/:token', resetPassword)
+userRoute.post('/send-otp', sendOtp)
+userRoute.post('/reset-password', resetPassword)
 
 userRoute.get('/me', protect, getMe, getUser)
+// For changing the first time
 userRoute.put('/profile/change-password', protect,getMe, changePassword)
+
+// For updating anytime
+// userRoute.put('/profile/update-password', protect,getMe, updatePassword)
 
 userRoute.patch('/updateme', protect, getMe, updateUser)
 

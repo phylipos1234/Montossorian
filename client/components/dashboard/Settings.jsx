@@ -1,7 +1,31 @@
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const GeneralSettings = ({setting}) => {
+
+  const notifySuccess = (message) =>
+    toast.success(message, {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      theme: "light",
+    });
+  
+  const notifyError = (message) =>
+    toast.error(message, {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      theme: "light",
+    });
    
   const [settingData, setSettingData] = useState({
     calendarYear: setting.calendarYear,
@@ -33,7 +57,11 @@ const GeneralSettings = ({setting}) => {
         const res= await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/settings/${setting._id}`,settingData,{
           withCredentials:true
         })
+        notifySuccess("Settings updated successfully");
+
     } catch (error) {
+      console.log("error updating settings: ", error)
+      notifyError(error?.response?.data?.message ?? "An error occurred while updating settings");
       
     }
    
@@ -48,7 +76,7 @@ const GeneralSettings = ({setting}) => {
   return (
     <div className='p-4'>
         
-       
+       <ToastContainer />
       <div className=" w-full md:px-6 font-Montserrat " >
             <h1 className="text-3xl font-semibold font-Roboto" > General Settings Management</h1>
             <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Settings</span></h1>

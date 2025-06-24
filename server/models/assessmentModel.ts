@@ -8,7 +8,7 @@ interface IAssessmentStructure extends Document {
     categories: ICategory[]; // Array of assessment categories
   }
 
-  interface ICategory {
+  export interface ICategory {
     _id?: string;
     name: string;
     percentage: number; 
@@ -28,17 +28,17 @@ interface IAssessmentStructure extends Document {
   });
 
 
-  const categorySchema = new Schema<ICategory>({
+  export const categorySchema = new Schema<ICategory>({
     name: { type: String, required: true },
     percentage: { type: Number, required: true },
     isFinal: { type: Boolean, default: false }
   });
 
-  const assessmentStructureSchema = new Schema<IAssessmentStructure>({
-    grade: { type: Number, required: true },
+  // const assessmentStructureSchema = new Schema<IAssessmentStructure>({
+  //   grade: { type: Number, required: true },
    
-    categories: [categorySchema], 
-  });
+  //   categories: [categorySchema], 
+  // });
 
 
   interface IAssessment extends Document {
@@ -108,8 +108,8 @@ interface IAssessmentStructure extends Document {
     this.totalScore = totalScore;
   };
 
-const AssessmentStructure = model<IAssessmentStructure>('AssessmentStructure', assessmentStructureSchema);
+// const AssessmentStructure = model<IAssessmentStructure>('AssessmentStructure', assessmentStructureSchema);
 const Assessment = model<IAssessment>('Assessment', assessmentSchema);
 
 
-export { AssessmentStructure, Assessment };
+export { Assessment };

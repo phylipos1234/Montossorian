@@ -199,13 +199,11 @@ export const updateUserStatus = asyncError(
 
 export const changePassword = asyncError(
   async (req: Request, res: Response): Promise<void> => {
-    const {oldPassword,newPassword}=req.body
+    const {newPassword}=req.body
     const {id}=req.params
   const existingUser = await User.findById(id).select('+tempPassword')
   if(!existingUser){
     throw new AppError('No user found with that id', 404)
-  }else if(existingUser.tempPassword!==oldPassword){
-    throw new AppError('Your old password is incorrect', 404)
   }
 
  
@@ -213,16 +211,17 @@ export const changePassword = asyncError(
     existingUser.password=newPassword
     existingUser.hasChangedPassword=true
     await existingUser.save()
-
+    res.cookie('token', '', {
+      expires: new Date(0),
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+    });
     res.json({
       status: 'success',
       data: "user password changed",
     })
 
   
-
-
-    
     
   },
 )

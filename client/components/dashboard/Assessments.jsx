@@ -33,7 +33,7 @@ function getBackgroundColor(status){
 }
 
 const grades=[
-  'kg-1','kg-2','1','2','3','4','5','6','7','8','9','10','11','12'
+  'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
 ]
 
 function Assessments({user}) {
@@ -41,7 +41,7 @@ function Assessments({user}) {
     const [showerror,setShowerror]=useState(false);
    
     const [open, setOpen] = React.useState(false);
-  const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?1:user.adminGrades[0])
+  const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?'kg-1':user.adminGrades[0])
   const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
   const [assessmentCategories, setAssessmentCategories] = React.useState([])
   const [selectedCategory,setselectedCategory]=useState(null);
@@ -129,10 +129,12 @@ function Assessments({user}) {
   const getAssessmentStructure = async ()=>{
     try {
         setLoading(true);
-     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/assessments/structure/${selectedGrade}`,{
+     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades/${selectedGrade}`,{
             withCredentials:true
         })
-       const data = response.data
+
+        console.log("the response is in assessments: ",response.data)
+       const data = response.data.data
         setAssessmentCategories(data.categories);
         setLoading(false);
 

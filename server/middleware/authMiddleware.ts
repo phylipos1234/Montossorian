@@ -7,7 +7,7 @@ import AppError from '../utils/appError'
 import { User } from '../models/userModel'
 import { promisify } from 'util'
 import crypto from 'crypto'
-import sendEmail, { sendPasswordEmail } from '../utils/emial'
+import sendEmail, { sendOtpEmail, sendPasswordEmail } from '../utils/emial'
 
 import Student from '../models/studentModel'
 import { findUserById } from '../controllers/userController'
@@ -463,31 +463,125 @@ export const forgotPassword = asyncError(
   },
 )
 
+export const sendOtp = asyncError(
+  async (req: Request, res: Response, next: NextFunction) => {
+    // 1) Find the user by email
+    const user = await User.findOne({ email: req.body.email })
+    if (!user) {
+      return next(
+        new AppError('No account found with that email address.', 404)
+      )
+    }
+
+    // 2) Generate and store the OTP
+    const resetOtp = user.createPasswordResetOtp()
+    console.log("the generated otp is ",resetOtp)
+   
+    if(!resetOtp){
+      return next(
+        new AppError('Failed to generate OTP. Please try again later.', 500)
+      )
+
+    }
+    await user.save({ validateBeforeSave: false })
+    const message = ""
+
+    try {
+      await sendOtpEmail({
+        email: user.email,
+        resetOtp: resetOtp,
+        subject: '🔐 Montossorian School - Your Password Reset OTP (Valid 10 Min)',
+        receiverName: user.firstName + ' ' + user.middleName ,
+        message,
+      })
+
+      res.status(200).json({
+        status: 'success',
+        message: `An OTP has been sent to ${req.body.email}. Please check your inbox.`,
+      })
+    } catch (err) {
+      user.passwordResetOtp = undefined
+      user.passwordResetExpires = undefined
+      await user.save({ validateBeforeSave: false })
+
+      return next(
+        new AppError(
+          'Failed to send the OTP email. Please try again later.',
+          500
+        )
+      )
+    }
+  }
+)
+
+
+export const verifyOtp = asyncError(
+  async (req: Request, res: Response, next: NextFunction) => {
+    
+    const {email,otp}=req.body
+
+    const user = await User.findOne({ email})
+    if (!user) {
+      return next(
+        new AppError('No account found with that email address.', 404)
+      )
+    }
+
+    // 2) Check if the OTP is valid and not expired
+
+    const hashedOtp = crypto
+      .createHash('sha256')
+      .update(otp)
+      .digest('hex')
+    if (
+      !user.passwordResetOtp ||
+      user.passwordResetOtp !== hashedOtp 
+    ) {
+      return next(
+        new AppError('Invalid or expired OTP. Please try again.', 400)
+      )
+    }
+    // 3) If valid, clear the OTP and expiration fields
+    user.passwordResetOtp = undefined
+    user.passwordResetExpires = undefined
+    await user.save({ validateBeforeSave: false })
+    // 4) Respond with success
+    console.log("the otp is verified successfully")
+    // You can now allow the user to reset their password or perform other actions
+      res.status(200).json({
+        status: 'success',
+        message: `Otp has been verfified successfully`,
+      })
+     
+    
+  }
+)
+
 export const resetPassword = asyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     // 1) Get user based on the token
-    const hashedToken = crypto
-      .createHash('sha256')
-      .update(req.params.token)
-      .digest('hex')
+   const {email,password} = req.body
 
     const user = await User.findOne({
-      passwordResetToken: hashedToken,
-      passwordResetExpires: { $gt: Date.now() },
+     email 
     })
 
     // 2) If the token has not expired, and there is a user, set the new password
     if (!user) {
-      return next(new AppError('Token is invalid or has expired', 400))
+      return next(new AppError('No user found with this email', 400))
     }
 
-    user.password = req.body.password
-    user.confirmPassword = req.body.confirmPassword
+    user.password = password
     user.passwordResetToken = undefined
     user.passwordResetExpires = undefined
     await user.save()
 
-    createSendToken(user, 200, res)
+    res.status(200).json({
+      status: 'success',
+      message: `Password has been reseted successfully`,
+    })
+
+    // createSendToken(user, 200, res)
   },
 )
 

@@ -11,9 +11,10 @@ import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import WcIcon from '@mui/icons-material/Wc';
 import ImportContactsIcon from '@mui/icons-material/ImportContacts';
 import AssessmentIcon from '@mui/icons-material/Assessment';
-import { IoAnalytics } from "react-icons/io5";
-import { PiCashRegisterLight } from "react-icons/pi"
-import { MdOutlineAdminPanelSettings } from "react-icons/md"
+import { AdminPanelSettingsOutlined, AnalyticsOutlined, AppRegistrationRounded } from '@mui/icons-material';
+// import { IoAnalytics } from "react-icons/io5";
+// import { PiCashRegisterLight } from "react-icons/pi"
+// import { MdOutlineAdminPanelSettings } from "react-icons/md"
 
 const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebarCollapsed})=>{
 
@@ -27,8 +28,9 @@ const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebar
           <SidebarItem icon={<SettingsOutlinedIcon width={20} height={20} />} text='Settings' active={selectedTab == 'settings'} />
   
         </div><div onClick={() => setSelectedTab('admins')}>
-            <SidebarItem icon={<MdOutlineAdminPanelSettings width={20} height={20} />} text='Admins' active={selectedTab == 'admins'} />
-          </div></>
+            <SidebarItem icon={<AdminPanelSettingsOutlined width={20} height={20} />} text='Admins' active={selectedTab == 'admins'} />
+          </div>
+          </>
     }
   
     
@@ -40,7 +42,7 @@ const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebar
         <SidebarItem icon={<WcIcon width={20} height={20} />} text='Teachers' active={selectedTab == 'teachers'} />
       </div>
       <div onClick={() => setSelectedTab('registrars')}>
-          <SidebarItem icon={<PiCashRegisterLight width={20} height={20} />} text='Registrars' active={selectedTab == 'registrars'} />
+          <SidebarItem icon={<AppRegistrationRounded width={20} height={20} />} text='Registrars' active={selectedTab == 'registrars'} />
       </div>
   
       <div onClick={() => setSelectedTab('courses')}>
@@ -94,7 +96,7 @@ const SideBarMenu =({selectedTab,setSelectedTab,user,sidebarCollapsed,setSidebar
   
   {((user.role =='admin') ||(user.role=='superAdmin') || (user.role=='teacher' && user.isHomeRoom))  &&
     <div onClick={() => setSelectedTab('Analysis')}>
-        <SidebarItem icon={<IoAnalytics width={20} height={20} />} text='Analysis' active={selectedTab == 'Analysis'} />
+        <SidebarItem icon={<AnalyticsOutlined width={20} height={20} />} text='Analysis' active={selectedTab == 'Analysis'} />
       </div>}
   
    

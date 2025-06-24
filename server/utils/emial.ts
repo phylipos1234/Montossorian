@@ -302,5 +302,70 @@ export const sendPasswordEmail = async (options: EmailOptionsT): Promise<void> =
 }
 
 
+interface OtpEmailOptionsT {
+  email: string
+  subject: string
+  resetOtp: string
+  receiverName?: string
+  message?: any
+}
+
+export const sendOtpEmail = async (options: OtpEmailOptionsT): Promise<void> => { 
+ 
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USERNAME,
+      pass: process.env.EMAIL_PASSWORD,
+    },
+  })
+
+
+  const mailOptions = {
+    from: process.env.EMAIL_USERNAME,  
+    to: options.email,  
+    replyTo: options.email,  
+    subject: options.subject,
+  
+    html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+            <hr />
+            <p>Hello, ${options.receiverName}</p>
+            <p>
+You recently requested to reset your password for your Montossorian School account. Please use the following One-Time Password (OTP) to verify your email address:
+
+</p>
+            <h2> 🔐 Your OTP Code is : ${options.resetOtp}</h2>
+            <p>Please use this code to verify your account.</p>
+            <p>Note: This code is valid for 10 minutes.</p>
+
+            
+           
+            <hr />
+            <p>If you did not request this change, please ignore this email.</p>
+            <hr />
+            <p>Best regards,<br>Montossorian School</p>
+        </div>
+    `
+};
+
+  try {
+    // 3) Actually send the email
+    await transporter.sendMail(mailOptions)
+    console.log("email sent succefully")
+  } catch (error) {
+    if (
+      (error as any).code === 'ENOTFOUND' ||
+      (error as any).code === 'EENVELOPE'
+    ) {
+      throw new AppError('Email address not found', 404)
+    }
+
+    throw error
+  }
+}
+
+
+
 
 export default receiveEmail

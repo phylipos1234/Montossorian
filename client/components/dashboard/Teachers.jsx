@@ -14,6 +14,7 @@ import SearchItems from './SearchItem';
 import AddTeacher from './Modals/AddTeacher';
 import AssignClasses from './Modals/AssignClasses';
 import AssignHomeRoomSection from './Modals/AssignHomeRoomSection';
+import AppTable from '../common/AppTable';
 
 
 const columnHelper = createColumnHelper()
@@ -160,13 +161,22 @@ function Teachers({user,setting}) {
     
 
     const getGradeOptions = async () => {
+      const orderedGrades=[
+        'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
+      ]
       try {
       
         const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=${setting.calendarYear}`,{
           withCredentials:true
         });
 
-        const grades = response.data.data;
+        const data = response.data.data;
+
+        const grades = data.sort((a, b) => {
+          const indexA = orderedGrades.indexOf(a.grade);
+          const indexB = orderedGrades.indexOf(b.grade);
+          return indexA - indexB;
+        });
        
         const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
       
@@ -270,12 +280,6 @@ columnHelper.display({
 
 
 
-
-    const table = useReactTable({
-      data:teachers,
-      columns:teachersColumn,
-      getCoreRowModel: getCoreRowModel(),
-    })
     
     
    
@@ -310,60 +314,24 @@ if(showerror){
 
         </div>
         
-       <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
        
-               <SearchItems />
-            </div>
     
         {/* dividing line */}
         <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
        
 
-       <div className='overflow-x-auto' >
-
-       <table className="min-w-full divide-y divide-gray-200 font-Poppins">
-  <thead className="bg-gray-50">
-    {table.getHeaderGroups().map(headerGroup => (
-      <tr key={headerGroup.id}>
-        {headerGroup.headers.map(header => (
-          <th
-            key={header.id}
-            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            {header.isPlaceholder
-              ? null
-              : flexRender(
-                  header.column.columnDef.header,
-                  header.getContext()
-                )}
-          </th>
-        ))}
-      </tr>
-    ))}
-  </thead>
-  <tbody className="bg-white divide-y divide-gray-200">
-    {table.getRowModel().rows.map(row => (
-      <tr key={row.id}>
-        {row.getVisibleCells().map(cell => (
-          <td
-            key={cell.id}
-            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-          >
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </td>
-        ))}
-      </tr>
-    ))}
-  </tbody>
- 
-</table>
-       </div>
-        
+      
+        <AppTable
+          data={teachers || []}
+          columns={ teachersColumn}
+          enableGlobalFilter={true}
+          showClientPagination={true}
+          
+           />
 
         
        
        
-        <CustomPagination />
        
       <AddTeacher open={open} toggleModal={toggleModal} gradeOptions={gradeOptions} getTeahcers={getTeahcers} />
 

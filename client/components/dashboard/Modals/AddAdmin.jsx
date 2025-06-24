@@ -81,7 +81,7 @@ const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M
 
 // const allSections = grades.map(grade => sections.slice(0, grade.sections).map(section => `${grade.grade}-${section}`)).flat();
 const grades=[
-  'kg-1','kg-2','1','2','3','4','5','6','7','8','9','10','11','12'
+  'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
 ]
 const getSelectedGrades =(options) =>{
   const opts= grades.filter(grade => options.includes(grade));
@@ -337,37 +337,7 @@ export default function AddAdmin({open,toggleModal,gradeOptions,getAdmins,select
 
          {/* Fourth row */}
          <h1 className=' border-b font-Space text-lg'>Adminstering Grades </h1>
-         {/* <div className='flex  flex-col sm:flex-row justify-between  gap-4 mt-3 '>
-        <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">From</h1>
-          <select name='startGrade' value={adminGrades.startGrade} onChange={handleChangeGrade}
-            className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]">
-           {
-              gradeOptions.slice(0,gradeOptions.length-1).map(grade => <option value={grade.grade}>{grade.grade}</option>)
-           }
-            
-            </select>
          
-          {errors.from && <p className="text-red-500 text-sm">{errors.from.message}</p>}
-          </div>
-          <div className="flex-1  w-full" >
-          <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">To</h1>
-          <select name='endGrade' value={adminGrades.endGrade} onChange={handleChangeGrade}
-            className=" p-[12px] w-full  placeholder:text-sm text-[18px] font-Mont border-[2px]  border-opacity-50  focus:outline-none rounded-lg bg-[#f7ffd7]">
-            {
-                gradeOptions.slice(1,gradeOptions.length).map(grade => <option value={grade.grade}>{grade.grade}</option>)
-            }
-            
-            </select>
-            {errors.to && <p className="text-red-500 text-sm">{errors.to.message}</p>}
-          </div>
-
-         
-
-          
-          
-        </div> */}
-
       
        
 

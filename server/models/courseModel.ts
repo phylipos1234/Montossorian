@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
 import { User } from './userModel';
+import { categorySchema, ICategory } from './assessmentModel';
 
 
 // Define the Section interface
@@ -10,35 +11,53 @@ interface Section {
 }
 
 // Define the Grade interface
+// interface Grade extends Document {
+//   grade: String;
+//   year: Number;
+//   courses: Schema.Types.ObjectId[];
+//   assignTeacherToSection(sectionId: string, teacherId: string): Promise<void>;
+//   addStudent(studentId: string): Promise<void>;
+// }
+
 interface Grade extends Document {
-  grade: String;
+  grade: String; 
   year: Number;
   courses: Schema.Types.ObjectId[];
-  assignTeacherToSection(sectionId: string, teacherId: string): Promise<void>;
-  addStudent(studentId: string): Promise<void>;
+  categories: ICategory[];
 }
 
-
 const gradeSchema = new Schema<Grade>({
-    grade: {
-      type: String,
-      required: true,
-      unique: true,
+grade:{
+    type:String,
+    required: true,
+},
+  year: {
+    type: Number,
+    required: true,
+  },
+  
+  courses: [
+    {
+      type: Schema.Types.ObjectId,
+      ref: 'Course',
     },
-    year: {
-      type: Number,
-      required: true,
-    },
+  ],
+
+  categories: [categorySchema],
+})
+
+
+// const gradeSchema = new Schema<Grade>({
+//     grade: {
+//       type: String,
+//       required: true,
+//       unique: true,
+//     },
     
-    courses: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: 'Course',
-      },
-    ],
-  }, {
-    timestamps: true,
-  });
+//   }, 
+//   {
+//     timestamps: true,
+//   });
   
 
   
@@ -214,6 +233,7 @@ courseSchema.index({ name: 1, grade: 1 }, { unique: true });
 
 const Course = model('Course', courseSchema);
 const Grade = model('Grade', gradeSchema);
+// const GradeCourses = model('GradeCourses', gradeCoursesSchema);
 const Enrollment = model('Enrollment',enrollment);
 
 export { Course, Grade, Enrollment };

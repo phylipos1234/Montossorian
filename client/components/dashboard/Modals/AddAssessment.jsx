@@ -144,7 +144,7 @@ const schema = yup.object().shape({
             }
           />
         </div>
-        <h1 className=" border-b font-Space">Add Assessment</h1>
+        <h1 className=" border-b font-Space">{selectedCategory?"Edit": "Add"} Assessment</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* first name */}
@@ -192,7 +192,7 @@ const schema = yup.object().shape({
                 " bg-blue-700 text-white px-3 min-w-40 rounded-lg py-2 flex items-center  justify-center text-lg  disabled:opacity-30 disabled:cursor-not-allowed"
               }
             >
-              Add
+              {selectedCategory?"Update": "Add"}
             </button>
           </div>
         </form>

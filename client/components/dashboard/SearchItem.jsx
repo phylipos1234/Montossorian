@@ -1,6 +1,6 @@
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
-const SearchItems = () => {
+const SearchItems = ({value,set}) => {
   return (
     <div className='border flex items-center p-2 w-[90%] md:w-[30%] rounded-[10px] bg-[#F7FBFF] '>
         <SearchRoundedIcon />

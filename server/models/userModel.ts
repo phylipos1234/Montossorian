@@ -14,7 +14,6 @@ const userSchema: Schema = new Schema({
   },
   lastName: {
     type: String,
-    required: [true, 'please provide last name'],
   },
   userName: {
     type: String,
@@ -36,8 +35,6 @@ const userSchema: Schema = new Schema({
     type: String,
     required: [true, 'please provide a phone number'],
     unique: true,
-    lowercase: true,
-    validate: [IsNotEmpty, 'Please provide a valid phone number'],
   },
   age: {
     type: Number,
@@ -92,6 +89,7 @@ const userSchema: Schema = new Schema({
   
   passwordChangedAt: Date,
   passwordResetToken: String,
+  passwordResetOtp: String,
   passwordResetExpires: Date,
 
   
@@ -137,6 +135,22 @@ userSchema.methods.createPasswordResetToken = function () {
   this.passwordResetExpires = Date.now() + 60 * 60 * 1000
 
   return resetToken
+}
+
+userSchema.methods.createPasswordResetOtp = function () {
+  // Generate 6-digit numeric OTP
+  const otp = Math.floor(100000 + Math.random() * 900000).toString()
+
+  // Hash the OTP before storing it in the DB for security
+  this.passwordResetOtp = crypto
+    .createHash('sha256')
+    .update(otp)
+    .digest('hex')
+
+  // Set expiry time (e.g., 10 minutes)
+  this.passwordResetExpires = Date.now() + 10 * 60 * 1000
+
+  return otp 
 }
 
 const UserModel = model('User', userSchema)

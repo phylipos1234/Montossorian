@@ -56,9 +56,18 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
-      fontFamily: {
-        poppins: ["var(--font-poppins)", "sans-serif"],
-        sans: ["var(--font-poppins)", "Inter", "sans-serif"],
+      // fontFamily: {
+      //   poppins: ["var(--font-poppins)", "sans-serif"],
+      //   sans: ["var(--font-poppins)", "Inter", "sans-serif"],
+      // },
+      fontFamily:{
+        "Poppins":['Poppins', "sans-serif"],
+        "Space":['Space Grotesk', "sans-serif"],
+        "Montserrat":["Montserrat","sans-serif"],
+        "Oswald":["Oswald","sans-serif"],
+        "Playwrite":["Playwrite BE VLG","cursive"],
+        
+        
       },
       animation: {
         "fade-in": "fadeIn 0.6s ease-in-out",

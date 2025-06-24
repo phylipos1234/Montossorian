@@ -18,9 +18,8 @@ import SemesterReport from '@/components/dashboard/SemeterReport'
 import Analysis from '@/components/dashboard/Analysis'
 import Registration from '@/components/Registeration/Registration'
 import Registrar from '@/components/dashboard/Registrar'
-import SideBarMenu from '@/components/SideBarMenu'
-import PortalHeader from '@/components/PortalHeader'
-import { useMediaQuery } from 'react-responsive';
+
+
 
 const Page = () => {
   const [profiledata, setProfiledata] = useState(null)
@@ -32,14 +31,14 @@ const Page = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const router = useRouter()
 
-  const isMobile = useMediaQuery({ maxWidth: 640 });
+  
 
   const handleLogout = async () => {
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users/logout`, {
         withCredentials: true
       })
-      router.push('/login')
+      router.push('/potal/login')
     } catch (error) {
       console.log('error logging out: ', error)
     }
@@ -53,13 +52,16 @@ const Page = () => {
       if (res.data.data.user.status == 'inactive') {
         router.push('/portal/pending')
         return
+      }else if (res.data.data.user.hasChangedPassword===false) {
+        router.push('/portal/change-password')
+        return
       }
       setUser(res.data.data.user)
       localStorage.setItem('user', JSON.stringify(res.data.data.user))
       setIsLoading(false)
     } catch (error) {
       console.log('error getting user me: ', error)
-      router.push('/login')
+      router.push('/portal/login')
     }
   }
 
@@ -96,33 +98,16 @@ const Page = () => {
 
 
   return (
-    <div className={`min-h-screen flex font-poppins `}>
-      {/* Side bar */}
-      {user && (
-        <SideBarMenu 
-          user={user} 
-          setSidebarCollapsed={setSidebarCollapsed}
-          sidebarCollapsed={sidebarCollapsed}
-          selectedTab={selectedTab} 
-          setSelectedTab={setSelectedTab} 
-          collapsed={sidebarCollapsed}
-          setCollapsed={setSidebarCollapsed}
-        />
-      )}
+    <div className={`min-h-screen flex font-poppins   `}>
+      
 
-      {/* Main content area */}
-      <div className="flex-1 flex flex-col">
-        <PortalHeader
-            setSidebarCollapsed={setSidebarCollapsed}
-            sidebarCollapsed={sidebarCollapsed}
-            user={user}
-            handleLogout={handleLogout}
-         />
+    
+        
 
         {/* Main content */}
         <main 
-          className={`mt-20 p-6 transition-all duration-300 bg-white ${
-            sidebarCollapsed ? 'ml-0' : ' sm:ml-64'
+          className={`mt-20  py-6  transition-all duration-300 w-full   ${
+            sidebarCollapsed ? 'md:pl-2 ' : ' md:pl-64  '
           }`}
         >
           {user && selectedTab == 'home' && <Profile profiledata={user} />}
@@ -167,7 +152,7 @@ const Page = () => {
             </>
           )}
         </main>
-      </div>
+     
     </div>
   )
 }
