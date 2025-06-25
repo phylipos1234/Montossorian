@@ -3,6 +3,8 @@ import axios from 'axios';
 import { MenuIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react'
+import { LogOut } from "lucide-react";
+import { Button } from './ui/button';
 
 const PortalHeader = () => {
   const router = useRouter()
@@ -42,12 +44,20 @@ const PortalHeader = () => {
           </button>
     
       
-       <button
+       {/* <button
               onClick={handleLogout}
               className="inline-flex items-center px-8 py-2 bg-warm-green text-white rounded-full font-semibold hover:bg-sage transition-all duration-300 transform hover:scale-105"
             >
               Logout
-            </button>
+            </button> */}
+            <Button
+  onClick={handleLogout}
+  variant="ghost"
+  className="group flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors duration-200 rounded-full"
+>
+  <LogOut className="h-5 w-5 text-red-500 group-hover:text-red-700 transition-colors" />
+  <span className="font-medium">Sign Out</span>
+</Button>
  
    </div>
  </header>
