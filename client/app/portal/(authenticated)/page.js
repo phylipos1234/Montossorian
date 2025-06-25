@@ -47,7 +47,7 @@ const Profile = () => {
 
   }
 
-  const role = roleConfig[profiledata.role] || roleConfig.student
+  const role = roleConfig[profiledata?.role] || roleConfig.student
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 to-gray-100 p-4">
@@ -68,7 +68,7 @@ const Profile = () => {
                 <span>{role.label}</span>
               </div>
             </Badge>
-            <span className="text-sm text-gray-500">Member since {new Date(profiledata.createdAt).toLocaleDateString()}</span>
+            <span className="text-sm text-gray-500">Member since {new Date(profiledata?.createdAt).toLocaleDateString()}</span>
           </div>
         </div>
 
@@ -80,7 +80,7 @@ const Profile = () => {
                 <div className="relative w-32 h-32 rounded-full border-4 border-white shadow-sm mb-4">
                   <Image 
                     src='/Images/profile-pic.webp' 
-                    alt={`${profiledata.firstName}'s profile`} 
+                    alt={`${profiledata?.firstName}'s profile`} 
                     layout="fill"
                     objectFit="cover"
                     className="rounded-full hover:scale-105 transition-transform duration-300"
@@ -88,13 +88,13 @@ const Profile = () => {
                 </div>
                 
                 <h2 className="text-xl font-semibold text-center">
-                  {profiledata.firstName} {profiledata.lastName}
+                  {profiledata?.firstName} {profiledata?.lastName}
                 </h2>
                 
                 <p className="text-gray-500 text-center mb-4">
-                  {profiledata.role === 'student' 
-                    ? `${profiledata.grade} • ${profiledata.section}` 
-                    : profiledata.department || 'Staff'}
+                  {profiledata?.role === 'student' 
+                    ? `${profiledata?.grade} • ${profiledata?.section}` 
+                    : profiledata?.department || 'Staff'}
                 </p>
                 
                 <div className="flex gap-2 w-full">
@@ -130,7 +130,7 @@ const Profile = () => {
                       Joined
                     </span>
                     <span className="font-medium">
-                      {new Date(profiledata.createdAt).toLocaleDateString()}
+                      {new Date(profiledata?.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
@@ -162,19 +162,19 @@ const Profile = () => {
                       <div>
                         <p className="text-sm text-gray-500 mb-1">Full Name</p>
                         <p className="font-medium">
-                          {profiledata.firstName} {profiledata.lastName}
+                          {profiledata?.firstName} {profiledata?.lastName}
                         </p>
                       </div>
-                      {profiledata.role !== "student" && (
+                      {profiledata?.role !== "student" && (
                         <>
                           <div>
                             <p className="text-sm text-gray-500 mb-1">Email</p>
-                            <p className="font-medium">{profiledata.email}</p>
+                            <p className="font-medium">{profiledata?.email}</p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-500 mb-1">Phone</p>
                             <p className="font-medium">
-                              {profiledata.phone || 'Not provided'}
+                              {profiledata?.phone || 'Not provided'}
                             </p>
                           </div>
                         </>
@@ -185,25 +185,25 @@ const Profile = () => {
                   {/* Academic Information */}
                   <div className="space-y-6">
                     <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wider">
-                      {profiledata.role === "student" ? "Academic Information" : "Professional Information"}
+                      {profiledata?.role === "student" ? "Academic Information" : "Professional Information"}
                     </h3>
                     <div className="space-y-4">
-                      {profiledata.role === "student" ? (
+                      {profiledata?.role === "student" ? (
                         <>
                           <div>
                             <p className="text-sm text-gray-500 mb-1">Grade</p>
-                            <p className="font-medium">{profiledata.grade}</p>
+                            <p className="font-medium">{profiledata?.grade}</p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-500 mb-1">Section</p>
-                            <p className="font-medium">{profiledata.section}</p>
+                            <p className="font-medium">{profiledata?.section}</p>
                           </div>
                         </>
                       ) : (
                         <div>
                           <p className="text-sm text-gray-500 mb-1">Department</p>
                           <p className="font-medium">
-                            {profiledata.department || 'Not specified'}
+                            {profiledata?.department || 'Not specified'}
                           </p>
                         </div>
                       )}

@@ -12,21 +12,13 @@ import { accessSettings } from '../utils/settings';
 export const getAssessmentStructure= asyncError(
     async (req: Request, res: Response): Promise<void> => {
       const { grade } = req.params;
-    
+      const {currentYear} = await accessSettings();
       
       try {
-        // const structure = await AssessmentStructure.findOne({ grade });
-        // if (!structure) {
-        //   const newStructure = new AssessmentStructure({ grade, categories: [{
-        //     name: 'Final Exam',
-        //     percentage: 40,
-        //     isFinal: true
-        //   }] });
-        //   await newStructure.save();
-        //   res.json( newStructure );
-        // }
+        const structure = await  Grade.findOne({ grade,year:currentYear  });
+        
 
-        // res.json( structure );
+        res.json( structure );
         } catch (error) {
             res.status(500).json({ message: 'Error fetching assessment structure', error });
             }

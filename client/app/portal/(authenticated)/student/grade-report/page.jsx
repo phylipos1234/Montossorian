@@ -1,12 +1,18 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import LoadingScreen from '@/components/LoadingScreen';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import axios from 'axios';
 import { IoPrintOutline } from "react-icons/io5";
 import { useReactToPrint } from 'react-to-print';
 import '@/components/dashboard/print.css'
 import { usePortal } from '@/context/PortalContext'
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Printer, User, School, Calendar, Award, ClipboardList, AlertTriangle } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+import ResultTable from '@/components/grade_report/ResultTable'
+import HomeRoomRemarks from '@/components/grade_report/HomeRoomRemarks'
 
 
 
@@ -187,222 +193,138 @@ if(showerror){
 
 
 return (
-  <div>
-   {user.payment==='not paid' && <div className='p-5' >
-      <h1 className="text-3xl font-semibold font-Roboto text-red-600" >Access Not Allowed!</h1>
-      <h1 className="text-xl font-semibold font-Roboto text-red-600" >You are not allowed to see the report. please contact adminstrators.</h1>
-    </div>}
-   {user.payment==='paid' && <div className='p-4' >
-  
-  <div className='p-4 print-container'  ref={contentRef} >
-  <div className=" w-full md:px-6 font-Montserrat "  >
-            <h1 className="text-3xl font-semibold font-Roboto" >Grade Report</h1>
-            <h1 className="text-lg font-Space flex gap-3 items-center mt-4 no-print "><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Grade Report</span></h1>
-        </div>
-         
-        
-          <div className='flex justify-around items-start shadow-sm p-2 gap-3' >
-       
-       
-
-        <div className='flex-1' >
-          <h2 className=' text-xl'>Name: <span  className='text-green-500' > {user.firstName} {user.middleName} </span></h2>
-          
-          <h2 className=' text-xl'>Sex: <span  className='text-green-500' > {user.gender}  </span></h2>
-          
-          <h2 className=' text-xl' >Age: <span className='text-green-500' > {user.age} </span></h2>
-
-
-        </div>
-
-        <div className='flex-1' >
-          <h2 className=' text-xl' >Grade: <span className='text-green-500' > {user.grade} </span></h2>
-          <h2 className=' text-xl' >Section: <span className='text-green-500' > {user.section} </span>
-          </h2>
-
-
-
-        </div>
-
-        
-
-
-        <div className=' flex-1' >
-          
-
-        </div>
-
-
-       </div>
-
-       
-       <div className='  w-full flex-1 flex items-center justify-between font-Montserrat' >
-          <h2 className=' text-xl'>Calendar Year: <span  className='text-green-500' > {settings.calendarYear} </span></h2>
-          
-         {rank && <div className='no-print'>
-          <FormControl  sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="grade-label">Year</InputLabel>
-          <Select
-            labelId="grade-label"
-            id="grade"
-            value={year}
-          
-            onChange={handleYearChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
+  <div className="font-Poppins">
+      {user.payment === 'not paid' ? (
+        <Card className="w-full max-w-2xl mx-auto shadow-lg rounded-xl border-0 bg-gradient-to-br from-red-50 to-red-100">
+          <div className="flex flex-col items-center justify-center p-8 text-center">
+            <div className="mb-6 p-4 bg-white rounded-full shadow-inner">
+              <AlertTriangle className="h-16 w-16 text-red-500" />
+            </div>
             
-           {
-                rank.enrollmentYears.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
-          </div>}
+            <h2 className="text-3xl font-bold text-gray-800 mb-3">
+              Access Restricted
+            </h2>
+            
+            <p className="text-lg text-gray-600 mb-6 max-w-md">
+              Your grade report is currently unavailable due to pending payment.
+              Please contact the administration office to resolve this issue.
+            </p>
+            
+            <Button className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white">
+              Contact Administration
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          <Card className="border-0 shadow-sm">
+            <CardHeader>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                  <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
+                    Grade Report
+                  </CardTitle>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Academic performance overview
+                  </p>
+                </div>
+                
+                {rank && (
+                  <div className="w-full md:w-auto">
+                    <Select value={year} onValueChange={handleYearChange}>
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Select year" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {rank.enrollmentYears.map((item, index) => (
+                          <SelectItem key={index} value={item}>
+                            {item}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <User className="h-5 w-5" />
+                    <span className="font-medium">Student Information</span>
+                  </div>
+                  <div className="space-y-1 pl-7">
+                    <p className="text-sm">
+                      <span className="font-medium">Name:</span> {user.firstName} {user.middleName}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Gender:</span> {user.gender}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Age:</span> {user.age}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <School className="h-5 w-5" />
+                    <span className="font-medium">Academic Details</span>
+                  </div>
+                  <div className="space-y-1 pl-7">
+                    <p className="text-sm">
+                      <span className="font-medium">Grade:</span> {user.grade}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Section:</span> {user.section}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <Calendar className="h-5 w-5" />
+                    <span className="font-medium">Academic Period</span>
+                  </div>
+                  <div className="space-y-1 pl-7">
+                    <p className="text-sm">
+                      <span className="font-medium">Year:</span> {settings.calendarYear}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Semester:</span> {settings.semester}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="space-y-6">
+              <div className="rounded-lg border overflow-hidden">
+                <ResultTable courses={courses} student={student} rank={rank} />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <HomeRoomRemarks remarks={{
+                  firstSemester: student?.firstSemester?.remark,
+                  secondSemester: student?.secondSemester?.remark
+                }} />
+              </div>
+            </CardContent>
+
+            <CardFooter className="flex justify-end">
+              <Button 
+                onClick={reactToPrintFn}
+                className="gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+              >
+                <Printer className="h-4 w-4" />
+                Print Report
+              </Button>
+            </CardFooter>
+          </Card>
         </div>
-
-       
-
-     
-    
-       
-        <div className='w-full h-[1px] opacity-35 bg-black my-1 '>
-
-          
-        </div>
-
-        <div className='flex flex-col md:flex-row gap-5 bg-[#f5f5f7] p-2 '>
-        { student && <ResultTable courses={courses} remarks={student.remarks} student={student} rank={rank}/>}
-        <div className="page-break"></div>
-        {student && <HomeRoomRemarks remarks={{firstSemester:student.firstSemester.remark,secondSemester:student.secondSemester.remark}}/>}
-        </div>
-
-      
-        </div>
-         <div className='flex items-center justify-end w-full' >
-         <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
-            <IoPrintOutline/> Print
-          </button>
-         </div>
-     
-      
-  
-</div>}
-  </div>
+      )}
+    </div>
 );
 }
 
 export default GradeReport
-
-
-
-const ResultTable = ({courses,student,rank})=>{
-
-  return   <div className="overflow-x-auto shadow-md font-Poppins">
-  <table className=" bg-white border border-gray-200  rounded-lg overflow-hidden">
-    <thead className="bg-gray-50 text-gray-700 uppercase tracking-wide">
-      <tr>
-        <th className="py-3 border px-6 text-left">Subject</th>
-        <th className="py-3 border px-6 text-left">First Semester</th>
-        <th className="py-3 border px-6 text-left">Second Semester</th>
-        <th className="py-3 border px-6 text-left">Average</th>
-        
-        
-      </tr>
-    </thead>
-    <tbody className="divide-y border divide-gray-200  ">
-     
-        {
-          courses.map((course,index)=>(
-            <tr >
-            <td className="py-3 border px-6 text-left whitespace-nowrap">{course.name}</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findCourseResult(course._id,student.assessments.firstAssessments)} </td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findCourseResult(course._id,student.assessments.secondAssessments)}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findCourseResult(course._id,student.assessments.averageAssessments)}</td>}
-           {/* {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{findCourseResult(course,3)}</td>} */}
-           
-          </tr>
-
-          
-          
-           ))
-        }
-
-{student  && <tr >
-            <td className="py-3 border px-6 text-left whitespace-nowrap">Conduct</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.conduct||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.conduct||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{'-'}</td>}
-           
-          </tr>}
-
-           {student  && <tr >
-            <td className="py-3 border px-6 text-left whitespace-nowrap">Absent</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.absentDays||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.absentDays||'-'}</td>}
-           
-          </tr>} 
-
-
-              
-           
-              <tr >
-            <td className="py-3 border px-6 text-left whitespace-nowrap">Total</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.totalScore||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.totalScore||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.average?.totalScore||'-'}</td>}
-           
-          </tr>
-
-          <tr >
-            <td className="py-3 border px-6 text-left whitespace-nowrap">Average</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.firstSemester?.totalScore||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.secondSemester?.totalScore||'-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{student?.average?.totalScore||'-'}</td>}
-           
-          </tr>
-
-          {student && rank && <tr >
-            <td className="py-3 border px-6 text-left whitespace-nowrap">Rank</td>
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{rank.firstSemesterRank || '-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{rank.secondSemesterRank || '-'}</td>}
-           {student && <td className="py-3 border px-6 text-left whitespace-nowrap">{rank.averageRank ||'-'}</td>}
-           
-          </tr>}
-
-          
-         
-        
-    </tbody>
-  </table>
-</div>
-}
-
-
-const HomeRoomRemarks = ({remarks})=>{
-  console.log("the remarks are ",remarks)
-  return <div className='flex-1 font-Space'>
-    <div>
-      <h1 className='text-2xl text-center font-bold'>Remarks from the home room teacher</h1>
-      <h1 className='text-xl'>First Semester</h1>
-      <textarea className='w-full h-24 border p-2' value={remarks?.firstSemester} readOnly></textarea>
-    </div>
-    <div>
-      <h1 className='text-xl'>Second Semester</h1>
-      <textarea className='w-full h-24 border p-2' value={remarks?.secondSemester} readOnly></textarea>
-    </div>
-
-    <div>
-      
-      <div className=' flex gap-3 mt-6 border px-2'>
-        <h1 className='text-xl' >Status:</h1>
-        {/* <h1>{findSemesterResult('Average',remarks,'status')}</h1> */}
-        <h1 className='text-xl font-Oswald'>Undeterminded</h1>
-
-      </div>
-    </div>
-  
-  </div>
-}

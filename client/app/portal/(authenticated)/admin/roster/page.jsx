@@ -12,6 +12,9 @@ import { useReactToPrint } from 'react-to-print';
 import '@/components/dashboard/print.css'
 import AppTable from '@/components/common/AppTable';
 import { usePortal } from '@/context/PortalContext'
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
+import { Printer, Users,  } from "lucide-react"
+import RosterTable from '@/components/roster/RosterTable';
 
 const columnHelper = createColumnHelper()
 
@@ -228,11 +231,20 @@ if(showerror){
      
      
     <div className='p-4'>
-    <div className=" w-full md:px-6 font-Montserrat " >
-              <h1 className="text-3xl font-semibold font-Roboto" >Roster Management</h1>
-              <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Students Management</span></h1>
+   <div className="flex flex-col space-y-2">
+          <div className="flex items-center gap-2">
+            <Users className="h-6 w-6 text-blue-600" />
+            <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
+              Roster Management
+            </CardTitle>
           </div>
-          <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
+          <p className="text-sm text-gray-500">
+            Manage and view student academic performance
+          </p>
+        </div>
+
+
+          <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 ">
          
          <FormControl sx={{ m: 1, minWidth: 120 }}>
           <InputLabel id="grade-label">Grade</InputLabel>
@@ -283,128 +295,19 @@ if(showerror){
                  
               </div>
       
-          {/* dividing line */}
-          <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
+        
   
   
-    <div ref={contentRef} className="overflow-x-auto p-6">
-      <div className=" w-full md:px-6 font-Montserrat printonly " >
-        <h1 className="text-2xl font-semibold font-Roboto text-[#1c643c] mt-4">Roster Management for grade {gradeSelected.grade}</h1>
+    {/* <div ref={contentRef} className=" overflow-x-auto"> */}
+     
+      <RosterTable
+  students={students}
+  gradeSelected={gradeSelected}
+  toggleModal={toggleModal}
+  findCourseResult={findCourseResult}
+/>
 
-      </div>
-    <table className="min-w-full bg-white border border-gray-200 shadow-md rounded-lg overflow-hidden">
-      <thead className="bg-gray-50 text-gray-700 uppercase tracking-wide">
-        <tr>
-          <th className="py-3 px-2 text-left">Name</th>
-          <th className="py-3 px-2 text-left">Age</th>
-          <th className="py-3 px-2 text-left">Sex</th>
-          <th className="py-3 px-2 text-left">Semester</th>
-          {gradeSelected && gradeSelected.courses.map((course) => (
-            <th key={course.id} className="py-3 px-2 text-left">{course.name.slice(0,3)}</th>
-          ))}
-          <th className="py-3 px-2 text-left">Tot</th>
-          <th className="py-3 px-2 text-left">Ave</th>
-          <th className="py-3 px-2 text-left">Con</th>
-          <th className="py-3 px-2 text-left">Rank</th>
-          <th className="py-3 px-2 text-left no-print">Action</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y border divide-gray-200 ">
-       
-       {
-        students.map((student,indexF)=>(
-          <React.Fragment key={student._id}>
-
-          <tr className='border '>
-            <td rowSpan='4' className=" px-2 border">
-              {`${student.student.firstName} ${student.student.middleName} ${student.student.lastName}`}
-            </td>
-            <td rowSpan='4' className=" px-2 border">
-              {student.student.age}
-            </td>
-            <td rowSpan='4' className=" px-2 border">
-              {student.student.gender}
-            </td>
-
-          </tr>
-
-          <tr>
-
-              <td className="py-1.5 px-2 border">First</td>
-
-             
-{gradeSelected && gradeSelected.courses.map((course) => (
-        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.firstAssessments)} </td>
-      ))}
-             
-
-
-              <td className="py-1.5 px-2 border">{student.firstSemester.totalScore}</td>
-              <td className="py-1.5 px-2 border">{student.firstSemester.averageScore}</td>
-              <td className="py-1.5 px-2 border">{student.firstSemester.conduct}</td>
-             
-              
-              <td rowSpan='4'  className="py-1.5 px-2 border">{indexF+1}</td>
-              <td   className="py-1.5 px-2 border no-print">
-                <button onClick={()=>toggleModal(student,'firstSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-[10px] shadow-sm ' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
-              </td>
-             
-            </tr>
-
-
-            <tr>
-              <td className="py-1.5 px-2 border">Second</td>
-              {gradeSelected && gradeSelected.courses.map((course) => (
-        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.secondAssessments)} </td>
-      ))}
-
-
-              
-<td className="py-1.5 px-2 border">{student.secondSemester.totalScore}</td>
-              <td className="py-1.5 px-2 border">{student.secondSemester.averageScore}</td>
-              <td className="py-1.5 px-2 border">{student.secondSemester.conduct}</td>
-                <td   className="py-1.5 px-2 border no-print">
-                <button onClick={()=>toggleModal(student,'secondSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-[10px] shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
-              </td>
-            </tr>
-
-            
-
-            <tr className='border' >
-              <td className="py-1.5 px-2 border">Average</td>
-              {gradeSelected && gradeSelected.courses.map((course) => (
-        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.averageAssessments)} </td>
-      ))}
-
-
-              
-<td className="py-1.5 px-2 border">{student?.average?.totalScore}</td>
-              <td className="py-1.5 px-2 border">{student?.average?.averageScore}</td>
-            </tr>
-           
-           
-           
-           
-            
-          
-             
-              
-         
-            
-
-         
-           
-            </React.Fragment>
-        ))
-       }
-           
-         
-       
-       
-      
-  </tbody>
-    </table>
-  </div>
+  {/* </div> */}
 
    <div   className='flex items-center justify-end w-full' >
            <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">

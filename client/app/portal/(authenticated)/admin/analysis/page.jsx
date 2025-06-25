@@ -6,14 +6,19 @@ import {
  
 } from '@tanstack/react-table'
 import LoadingScreen from '@/components/LoadingScreen';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+// import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+// import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-import { IoPrintOutline } from "react-icons/io5";
-import RadioButtons from '@/components/RadioButtons';
 import { useReactToPrint } from 'react-to-print';
 import '@/components/dashboard/print.css'
 import { usePortal } from '@/context/PortalContext'
+
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Printer, BarChart2, Table, Home, ChevronRight } from "lucide-react"
+import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar } from 'recharts'
+import { Label } from "@/components/ui/label"
 
 
 
@@ -163,9 +168,8 @@ function Analysis() {
 
     const [courseSelected,setCourseSelected]=useState('')
     const [selected, setSelected] = React.useState('table');
-    const handleChange = (event) => {
-        setSelected(event.target
-        .value);
+    const handleChange = (value) => {
+        setSelected(value);
     }
 
   const contentRef = useRef();
@@ -276,17 +280,17 @@ function Analysis() {
 
 
 const handleGradeChange =(e)=>{
-  setGradeSelected(e.target.value)
+  setGradeSelected(e)
 
 }
 
 const handleSectionChange =(e)=>{
-  setSectionSelected(e.target.value)
+  setSectionSelected(e)
 
 }
 
 const handleCourseChange =(e)=>{
-  setCourseSelected(e.target.value)
+  setCourseSelected(e)
 
 }
 
@@ -298,166 +302,236 @@ if(loading){
 if(showerror){
   return <div>Error</div>
 }
-  return (
-   
-    
-     
-     
-    <div className='p-4'>
-    <div className=" w-full md:px-6 font-Montserrat " >
-              <h1 className="text-3xl font-semibold font-Roboto" >Analysis</h1>
-              <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Analysis</span></h1>
+return (
+  <div className="p-4">
+    <Card className="border-0 shadow-sm">
+      <CardHeader>
+        <div className="flex flex-col space-y-2">
+          <div className="flex items-center gap-2">
+            <BarChart2 className="h-6 w-6 text-blue-600" />
+            <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
+              Performance Analysis
+            </CardTitle>
           </div>
-          <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
-         
-         <FormControl sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="grade-label">Grade</InputLabel>
-          <Select
-            labelId="grade-label"
-            id="grade"
-            value={gradeSelected}
-          
-            onChange={handleGradeChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
-            
-           {
-                gradeOptions.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item.grade}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
-  
-          
-  
-          <FormControl sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="section-label">Section</InputLabel>
-          <Select
-            labelId="section-label"
-            id="section"
-            value={sectionSelected}
-           
-            onChange={handleSectionChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
-            
-           {
-                sections.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
-  
-         
-          <FormControl sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="section-label">Subject</InputLabel>
-          <Select
-            labelId="section-label"
-            id="section"
-            value={courseSelected}
-           
-            onChange={handleCourseChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
-            
-           {
-                gradeCourses.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item.name}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
-  
-                 
-              </div>
-      
-         
-              <div  className='flex  gap-4'>
-           <h2  className=' font-Poppins text-xl text-[#66a1c9]'> Analysis based on averae of all Subjects for the selected Grade and Section</h2>
-            </div>
-       
-              <RadioButtons selected={selected} handleChange={handleChange} />
-      
-          <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
-         
-  
-  
-       <div ref={contentRef} className='p-5' >
-       <div className='flex flex-col items-center justify-center'>
-       <h2  className=' printonly font-Poppins text-4xl  p-3'>Montossorian School</h2>
-       <h2  className=' printonly font-Poppins text-2xl  p-3'>Analysis Report (grade {gradeSelected.grade})</h2>
-       </div>
-       {selected==='table'? <StatisticsTable stats={stats} />:<StatisticsChart statistics={stats} />}
-       </div>
+          <div className="flex items-center text-sm text-gray-500">
+            <Home className="h-4 w-4 mr-1" />
+            <ChevronRight className="h-4 w-4 mx-1" />
+            <span className="text-blue-600">Analysis</span>
+          </div>
+        </div>
 
- <div   className='flex items-center justify-end w-full' >
-           <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
-              <IoPrintOutline/> Print
-            </button>
-           </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-6">
+          <div>
+            <Label>Grade</Label>
+            <Select value={gradeSelected} onValueChange={handleGradeChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select grade" />
+              </SelectTrigger>
+              <SelectContent className='bg-white' >
+                {gradeOptions.map((item) => (
+                  <SelectItem key={item._id} value={item}>
+                    {item.grade}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label>Section</Label>
+            <Select value={sectionSelected} onValueChange={handleSectionChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select section" />
+              </SelectTrigger>
+              <SelectContent className='bg-white' >
+                {sections.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {item}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label>Subject</Label>
+            <Select value={courseSelected} onValueChange={handleCourseChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select subject" />
+              </SelectTrigger>
+              <SelectContent className='bg-white' >
+                {gradeCourses.map((item) => (
+                  <SelectItem key={item._id} value={item}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        <div className="mb-6">
+          <p className="text-lg font-medium text-blue-700">
+            Analysis based on average of all Subjects for Grade {gradeSelected.grade} - Section {sectionSelected}
+          </p>
+        </div>
+
+        <div className="mb-6">
+          <ViewToggle selected={selected} handleChange={handleChange} />
+        </div>
+
+        <div ref={contentRef} className="space-y-6">
+          <div className="printonly text-center space-y-2">
+            <h2 className="text-3xl font-bold">Montossorian School</h2>
+            <h2 className="text-xl text-gray-600">
+              Analysis Report - Grade {gradeSelected.grade} • Section {sectionSelected}
+            </h2>
+          </div>
+
+          {selected === 'table' ? (
+            <StatisticsTable stats={stats} />
+          ) : (
+            <StatisticsChart statistics={stats} />
+          )}
+        </div>
+      </CardContent>
+
+      <CardFooter className="flex justify-end">
+        <Button 
+          onClick={reactToPrintFn}
+          className="gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+        >
+          <Printer className="h-4 w-4" />
+          Print Report
+        </Button>
+      </CardFooter>
+    </Card>
   </div>
-    
-  )
+)
 }
 
 export default Analysis
 
 
+const ViewToggle = ({ selected, handleChange }) => {
+  return (
+    <div className="flex border border-gray-200 rounded-lg p-1 w-fit">
+      <button
+        className={`flex items-center gap-2 px-4 py-2 rounded-md ${
+          selected === 'chart' ? 'bg-blue-100 text-blue-600' : 'text-gray-600'
+        }`}
+        onClick={() => handleChange('chart')}
+      >
+        <BarChart2 className="h-4 w-4" />
+        Chart View
+      </button>
+      <button
+        className={`flex items-center gap-2 px-4 py-2 rounded-md ${
+          selected === 'table' ? 'bg-blue-100 text-blue-600' : 'text-gray-600'
+        }`}
+        onClick={() => handleChange('table')}
+      >
+        <Table className="h-4 w-4" />
+        Table View
+      </button>
+    </div>
+  )
+}
+
 
 const StatisticsChart = ({ statistics }) => {
-    return (
-      <ResponsiveContainer width="100%" height={400}>
-        <BarChart
-          data={statistics}
-          margin={{
-            top: 20, right: 30, left: 20, bottom: 5,
-          }}
-        >
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="category" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="lessThan49" fill="#8884d8" />
-          <Bar dataKey="between50And74" fill="#82ca9d" />
-          <Bar dataKey="between75And100" fill="#ffc658" />
-          <Bar dataKey="total" fill="#ff8042" />
-        </BarChart>
-      </ResponsiveContainer>
-    );
-  };
+  return (
+    <Card className="border-0 shadow-sm">
+      <CardContent className="p-6 h-[400px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={statistics}
+            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis 
+              dataKey="category" 
+              tick={{ fill: '#6b7280' }}
+              axisLine={{ stroke: '#d1d5db' }}
+            />
+            <YAxis 
+              tick={{ fill: '#6b7280' }}
+              axisLine={{ stroke: '#d1d5db' }}
+            />
+            <Tooltip 
+              contentStyle={{
+                backgroundColor: '#ffffff',
+                borderColor: '#e5e7eb',
+                borderRadius: '0.5rem',
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+              }}
+            />
+            <Legend />
+            <Bar 
+              dataKey="lessThan49" 
+              name="Below 50" 
+              fill="#8884d8" 
+              radius={[4, 4, 0, 0]}
+            />
+            <Bar 
+              dataKey="between50And74" 
+              name="50-74" 
+              fill="#82ca9d" 
+              radius={[4, 4, 0, 0]}
+            />
+            <Bar 
+              dataKey="between75And100" 
+              name="75-100" 
+              fill="#ffc658" 
+              radius={[4, 4, 0, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </CardContent>
+    </Card>
+  )
+}
+
 
   const StatisticsTable = ({ stats }) => {
     return (
-        <table className="min-w-full bg-white border border-gray-200">
-  <thead>
-    <tr>
-      <th className="py-2 px-4 border-b border-gray-200 bg-gray-100 text-left text-sm font-semibold text-gray-700">Category</th>
-      <th className="py-2 px-4 border-b border-gray-200 bg-gray-100 text-left text-sm font-semibold text-gray-700">Less Than 49</th>
-      <th className="py-2 px-4 border-b border-gray-200 bg-gray-100 text-left text-sm font-semibold text-gray-700">Between 50 and 74</th>
-      <th className="py-2 px-4 border-b border-gray-200 bg-gray-100 text-left text-sm font-semibold text-gray-700">Between 75 and 100</th>
-      <th className="py-2 px-4 border-b border-gray-200 bg-gray-100 text-left text-sm font-semibold text-gray-700">Total</th>
-    </tr>
-  </thead>
-  <tbody>
-    {stats.map((stat, index) => (
-      <tr key={index} className="hover:bg-gray-50">
-        <td className="py-2 px-4 border-b border-gray-200 text-sm text-gray-700">{stat.category}</td>
-        <td className="py-2 px-4 border-b border-gray-200 text-sm text-gray-700">{stat.lessThan49}</td>
-        <td className="py-2 px-4 border-b border-gray-200 text-sm text-gray-700">{stat.between50And74}</td>
-        <td className="py-2 px-4 border-b border-gray-200 text-sm text-gray-700">{stat.between75And100}</td>
-        <td className="py-2 px-4 border-b border-gray-200 text-sm text-gray-700">{stat.total}</td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+      <Card className="border-0 shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="min-w-full">
+            <thead className="bg-gradient-to-r from-blue-50 to-blue-100">
+              <tr>
+                <th className="px-6 py-3 text-left text-sm font-medium text-gray-700">Category</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-gray-700">Below 50</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-gray-700">50-74</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-gray-700">75-100</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-gray-700">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {stats.map((stat, index) => (
+                <tr key={index} className="hover:bg-gray-50">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    {stat.category}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {stat.lessThan49}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {stat.between50And74}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {stat.between75And100}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {stat.total}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     )
-}
+  }

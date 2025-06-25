@@ -6,8 +6,10 @@ import {
 } from '@tanstack/react-table'
 import LoadingScreen from '@/components/LoadingScreen';
 import { useReactToPrint } from 'react-to-print';
-import { IoPrintOutline } from "react-icons/io5";
 import { usePortal } from '@/context/PortalContext'
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
+import { Calendar, Printer, School, User } from 'lucide-react';
+import { Button } from "@/components/ui/button"
 
 
 
@@ -179,96 +181,149 @@ if(showerror){
 
 
 return (
-    <div>
-      {user.payment==='not paid' && <div className='p-5' >
-      <h1 className="text-3xl font-semibold font-Roboto text-red-600" >Access Not Allowed!</h1>
-      <h1 className="text-xl font-semibold font-Roboto text-red-600" >You are not allowed to see the semester report. please contact adminstrators.</h1>
-    </div>}
-      {user.payment==='paid' && <div>
-    <div className='p-4' ref={contentRef  } >
-      <div className="w-full md:px-6 font-Montserrat "  >
-        <h1 className="text-3xl font-semibold font-Roboto">Semester Report</h1>
-        <div className='flex justify-around items-start shadow-sm p-2 gap-3' >
-       
-       
-
-       <div className='flex-1' >
-         <h2 className=' text-xl'>Name: <span  className='text-green-500' > {user.firstName} {user.middleName} </span></h2>
-         
-         <h2 className=' text-xl'>Sex: <span  className='text-green-500' > {user.gender}  </span></h2>
-         
-         <h2 className=' text-xl' >Age: <span className='text-green-500' > {user.age} </span></h2>
-
-
-       </div>
-
-       <div className='flex-1' >
-         <h2 className=' text-xl' >Grade: <span className='text-green-500' > {user.grade} </span></h2>
-         <h2 className=' text-xl' >Section: <span className='text-green-500' > {user.section} </span>
-         </h2>
-
-
-
-       </div>
-
-       <div className='flex-1' >
-       <h2 className=' text-xl'>Calendar Year: <span  className='text-green-500' > {settings.calendarYear} </span></h2>
-         <h2 className=' text-xl' >Semester: <span className='text-green-500' > {settings.semester} </span>
-         </h2>
-
-
-
-       </div>
-
-       
-
-
-       <div className=' flex-1' >
-         
-
-       </div>
-
-
+  <div className="font-Poppins">
+  {user.payment === 'not paid' ? (
+    <Card className="w-full max-w-2xl mx-auto shadow-lg rounded-xl border-0 bg-gradient-to-br from-red-50 to-red-100">
+      <div className="flex flex-col items-center justify-center p-8 text-center">
+        <div className="mb-6 p-4 bg-white rounded-full shadow-inner">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-16 w-16 text-red-500"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.5}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+        </div>
+        
+        <h2 className="text-3xl font-bold text-gray-800 mb-3">
+          Access Restricted
+        </h2>
+        
+        <p className="text-lg text-gray-600 mb-6 max-w-md">
+          Your semester report is currently unavailable due to pending payment.
+          Please contact the administration office to resolve this issue.
+        </p>
+        
+        <Button className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white">
+          <Mail className="mr-2 h-4 w-4" />
+          Contact Administration
+        </Button>
       </div>
-      </div>
-      <div className='overflow-x-auto' >
-            <table>
-                <thead>
-                    <tr className=' bg-[#f2f2f2]'>
-                        <th className='border px-2' >Subect Name</th>
-                      {  ...assessmentCategories.map(category => (
-       
-        <th className='border px-2  '>
-          <h6>{category.name==='Other'?null:category.name}</h6>
-          <h6 className="text-xs text-gray-500">{category.percentage}%</h6>
-        </th>
-                      )
-                    )}       
-                    </tr>
-                </thead>
-                <tbody>
-                { gradeCourses.map(course=>(
-                        <tr key={course._id} className='border py-2'>
-                            <td className='border p-2'>{course.name}</td>
-                            {assessmentCategories.map(category=>(
-                               
-                                <td className='border px-2'>{findScore(course._id,category.name)} </td>
-                            ))}
-                        </tr>
+    </Card>
+  ) : (
+    <div className="space-y-6">
+      <Card className="border-0 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
+            Semester Report
+          </CardTitle>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <User className="h-5 w-5 text-blue-500" />
+                <span className="font-medium">Student Information</span>
+              </div>
+              <div className="space-y-1 pl-7">
+                <p className="text-sm">
+                  <span className="font-medium">Name:</span> {user.firstName} {user.middleName}
+                </p>
+                <p className="text-sm">
+                  <span className="font-medium">Gender:</span> {user.gender}
+                </p>
+                <p className="text-sm">
+                  <span className="font-medium">Age:</span> {user.age}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <School className="h-5 w-5 text-blue-500" />
+                <span className="font-medium">Academic Details</span>
+              </div>
+              <div className="space-y-1 pl-7">
+                <p className="text-sm">
+                  <span className="font-medium">Grade:</span> {user.grade}
+                </p>
+                <p className="text-sm">
+                  <span className="font-medium">Section:</span> {user.section}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-blue-500" />
+                <span className="font-medium">Academic Period</span>
+              </div>
+              <div className="space-y-1 pl-7">
+                <p className="text-sm">
+                  <span className="font-medium">Year:</span> {settings.calendarYear}
+                </p>
+                <p className="text-sm">
+                  <span className="font-medium">Semester:</span> {settings.semester}
+                </p>
+              </div>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          <div className="rounded-lg border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gradient-to-r from-blue-50 to-blue-100">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Subject</th>
+                    {assessmentCategories.map(category => (
+                      <th key={category.name} className="px-4 py-3 text-center text-sm font-medium text-gray-700">
+                        <div className="flex flex-col items-center">
+                          <span>{category.name === 'Other' ? 'Additional' : category.name}</span>
+                          <span className="text-xs text-blue-600">{category.percentage}%</span>
+                        </div>
+                      </th>
                     ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {gradeCourses.map(course => (
+                    <tr key={course._id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {course.name}
+                      </td>
+                      {assessmentCategories.map(category => (
+                        <td key={`${course._id}-${category.name}`} className="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-500">
+                          {findScore(course._id, category.name) || '-'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
                 </tbody>
-            </table>
-      
-       </div>
-       
+              </table>
+            </div>
+          </div>
+        </CardContent>
+
+        <CardFooter className="flex justify-end">
+          <Button 
+            onClick={reactToPrintFn}
+            className="gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+          >
+            <Printer className="h-4 w-4" />
+            Print Report
+          </Button>
+        </CardFooter>
+      </Card>
     </div>
-    <div className='flex items-center justify-end w-full' >
-         <button onClick={reactToPrintFn} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
-            <IoPrintOutline/> Print
-          </button>
-         </div>
-    </div>}
-    </div>
+  )}
+</div>
   );
 }
 
