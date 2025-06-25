@@ -40,6 +40,7 @@ export const uploadUserPhoto = upload.single('photo')
 export const getMe = asyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     req.params.id = (req as any).user._id
+    req.params.role= (req as any).user.role
     next()
   },
 )
@@ -200,8 +201,16 @@ export const updateUserStatus = asyncError(
 export const changePassword = asyncError(
   async (req: Request, res: Response): Promise<void> => {
     const {newPassword}=req.body
-    const {id}=req.params
-  const existingUser = await User.findById(id).select('+tempPassword')
+    const {id,role}=req.params
+    console.log("change password called for user with id",id,role)
+    
+  let existingUser =  null
+  if(role==='student'){
+    existingUser = await Student.findById(id).select('+tempPassword')
+  }else{
+
+    existingUser= await User.findById(id).select('+tempPassword')
+  }
   if(!existingUser){
     throw new AppError('No user found with that id', 404)
   }
