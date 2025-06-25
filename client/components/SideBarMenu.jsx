@@ -83,34 +83,33 @@ const menuItems = [
   },
   
   // Registrar specific items
-  {
-    path: '/portal/register',
-    text: 'Register',
-    icon: <PersonAddAltIcon width={20} height={20} />,
-    roles: ['registrar'],
-    tab: 'Register'
-  },
+  // {
+  //   path: '/portal/register',
+  //   text: 'Register',
+  //   icon: <PersonAddAltIcon width={20} height={20} />,
+  //   roles: ['registrar'],
+  //   tab: 'Register'
+  // },
   
-  // Shared items (Admin, SuperAdmin, Teacher, Registrar)
+  // Shared items (Admin, SuperAdmin, Registrar)
   {
     path: '/portal/admin/students',
     text: 'Students',
     icon: <PeopleIcon width={20} height={20} />,
-    roles: ['superAdmin', 'admin', 'teacher', 'registrar'],
-    condition: (user) => !(user.role === 'teacher' && !user.isHomeRoom),
+    roles: ['superAdmin', 'admin', 'registrar'],
     tab: 'students'
   },
   
   // Student specific items
   {
-    path: '/portal/grade-report',
+    path: '/portal/student/grade-report',
     text: 'Grade Report',
     icon: <LibraryBooksIcon width={20} height={20} />,
     roles: ['student'],
     tab: 'Grade Report'
   },
   {
-    path: '/portal/semester-assessment',
+    path: '/portal/student/semester-assessment',
     text: 'Semester Assessment',
     icon: <LibraryBooksIcon width={20} height={20} />,
     roles: ['student'],
@@ -119,11 +118,19 @@ const menuItems = [
   
   // Teacher specific items
   {
-    path: '/portal/marks',
+    path: '/portal/teacher/marks_sheet',
     text: 'Marks',
     icon: <SettingsOutlinedIcon width={20} height={20} />,
     roles: ['teacher'],
     tab: 'marks'
+  },
+  {
+    path: '/portal/teacher/section_students',
+    text: 'Students',
+    icon: <PeopleIcon width={20} height={20} />,
+    roles: ['teacher'],
+    condition: (user) => !(user.role === 'teacher' && !user.isHomeRoom),
+    tab: 'section-students'
   },
   
   // Analysis items (Admin, SuperAdmin, HomeRoom Teachers)

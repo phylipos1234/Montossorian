@@ -16,7 +16,12 @@ import PulseLoading from "@/components/PulseLoading"
 
 // Define protected routes and their required roles
 const protectedRoutes = {
+  '/portal/admin/students': ['admin','superAdmin','registrar'],
+  '/portal/admin/register': ['admin','superAdmin','registrar'],
+  '/portal/admin/analysis': ['admin','superAdmin','teacher'],
+  '/portal/admin/admins': ['superAdmin'],
   '/portal/admin': ['admin','superAdmin'],
+  '/portal/register': ['admin','superAdmin','registrar'],
   '/portal/teacher': ['teacher', 'admin'],
   '/portal/student': ['student'],
   '/portal/settings': ['admin', 'registrar'],

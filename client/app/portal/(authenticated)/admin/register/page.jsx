@@ -64,7 +64,7 @@ function RegistrationPage({user}) {
     }
 
   return (
-    <div className=" flex justify-center   w-full   overflow-hidden px-1 md:px-4">
+    <div className=" flex justify-center py-6   w-full   overflow-hidden px-1 md:px-4">
       <ToastContainer />
       
 <Box sx={{ width: '100%',}}>

@@ -47,33 +47,6 @@ const Page = () => {
       
           {user && selectedTab == 'home' && <Profile profiledata={user} />}
           
-          {user && (user.role == 'admin' || user.role == 'superAdmin') && (
-            <>
-              {selectedTab == 'students' && <Students user={user} setting={settings} />}
-              {user.role == 'superAdmin' && selectedTab == 'admins' && <Admins setting={settings} />}
-              {selectedTab == 'teachers' && <Teachers user={user} setting={settings} />}
-              {selectedTab == 'registrars' && <Registrar user={user} setting={settings} />}
-              {selectedTab == 'courses' && <Courses user={user} setting={settings} />}
-              {selectedTab == 'assessments' && <Assessments user={user} />}
-              {selectedTab == 'roster' && <Roster user={user} setting={settings} />}
-              {selectedTab == 'settings' && <GeneralSettings setting={settings} />}
-            </>
-          )}
-
-          {user && user.role == 'teacher' && (
-            <>
-              {(selectedTab == 'students' && user.isHomeRoom) && <SectionStudents user={user} />}
-              {selectedTab == 'marks' && <MarkSheet classes={user.classes} settings={settings} />}
-            </>
-          )}
-          
-          {user && user.role == 'registrar' && (
-            <>
-              {selectedTab == 'students' && <Students user={user} setting={settings} />}
-              {selectedTab == 'Register' && <Registration teacher={user} />}
-            </>
-          )}
-                    
           {user && user.role == 'student' && (
             <>
               {selectedTab == 'Grade Report' && <StudentDashboard user={user} settings={settings} />}
@@ -81,11 +54,7 @@ const Page = () => {
             </>
           )}
 
-          {user && user.role !== 'student' && (
-            <>
-              {selectedTab == 'Analysis' && <Analysis user={user} settings={settings} />}
-            </>
-          )}
+         
        
      
     </div>

@@ -33,7 +33,13 @@ const Profile = ({ profiledata }) => {
       color: 'amber',
       icon: <Award className="h-5 w-5" />,
       label: 'Registrar'
+    },
+    superAdmin: {
+      color: 'yellow',
+      icon: <Settings className="h-5 w-5" />,
+      label: 'Super Admin'
     }
+
   }
 
   const role = roleConfig[profiledata.role] || roleConfig.student
