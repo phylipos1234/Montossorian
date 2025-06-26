@@ -1,7 +1,7 @@
 'use client'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
@@ -20,43 +20,58 @@ import { ArrowLeft } from 'lucide-react'
 
 const steps = ['Personal Information', 'Parent/Guardian Inormation', 'Grade and Section'];
 
-     
-
-
-
-
-
 function RegistrationPage({user}) {
 
   const [activeStep, setActiveStep] = React.useState(0);
-  const [skipped, setSkipped] = useState();
   const [personalInfo,setPersonalInfo] =useState(null)
   const [parentInfo,setParentInfo] =useState(null)
   const [gradeInfo,setGradeInfo] =useState(null)
   const [isLoading, setIsLoading] = useState(false);
  
 
-  
+  // /portal/admin/register?edit=685a851fb66b817bb1524d16
 
-
+  const searchParams = useSearchParams();
+  const editId = searchParams.get('edit'); 
+  console.log('Edit ID:', editId);
 
   const handleReset = () => {
     setActiveStep(0);
   };
 
 
+  const getStudentData = async (id) => {
+    setIsLoading(true);
+    try {
+      const url=`${process.env.NEXT_PUBLIC_API_URL}/students/${id}`
+      const response = await axios.get(url,{
+        withCredentials: true
+      });
+      const studentData = response.data;
+      console.log("the student data ",studentData)
+      // setPersonalInfo(studentData.personalInfo);
+      // setParentInfo(studentData.parentInfo);
+      // setGradeInfo(studentData.gradeInfo);
+      setIsLoading(false);
+    } catch (error) {
+      console.error('Error fetching student data:', error);
+      setIsLoading(false);
+      toast.error('Failed to fetch student data');
+    }
+  };
+  useEffect(() =>{
+    if(editId){
+      getStudentData(editId)
+    }else{
+      setPersonalInfo({})
+      setParentInfo({})
+      setGradeInfo({})
+    }
+  },[])
+
     const router= useRouter()
    
 
-
- 
-
-  
-
-
-
-  
-      
 
 
     if(isLoading){
@@ -129,7 +144,6 @@ function RegistrationPage({user}) {
          gradeInfo={gradeInfo} 
          setGradeInfo={setGradeInfo} /> }
         
-          {/* {activeStep ===3   && <ReviewAndSubmit user={{...personalInfo,...parentInfo,...gradeInfo}} /> } */}
          
          
         </div>

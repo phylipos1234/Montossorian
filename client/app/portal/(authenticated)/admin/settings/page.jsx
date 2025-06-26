@@ -184,7 +184,7 @@ const GeneralSettings = () => {
               </div>
             </CardContent>
             <CardFooter className="flex justify-end text-white ">
-              <Button className='rounded-2xl' onClick={handleSubmit}>Save Changes</Button>
+              <Button  onClick={handleSubmit}>Save Changes</Button>
             </CardFooter>
           </Card>
 

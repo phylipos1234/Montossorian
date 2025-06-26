@@ -5,15 +5,15 @@ import {
   createColumnHelper,
 } from '@tanstack/react-table'
 import LoadingScreen from '@/components/LoadingScreen';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import AddStudent from '@/components/dashboard/Modals/AddStudent';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import StudentProfile from '@/components/dashboard/StudentProfile';
 import swal from 'sweetalert2';
 import AppTable from '@/components/common/AppTable';
-import { Edit, Edit3Icon } from 'lucide-react';
+import { Edit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMediaQuery } from 'react-responsive'
+import { FormControl, InputLabel, MenuItem, Select, Button, Chip, Alert } from '@mui/material';
 
 import { usePortal } from '@/context/PortalContext'
 
@@ -257,7 +257,7 @@ columnHelper.display({
       <VisibilityOutlinedIcon className='' />
       </button>
 
-      <button onClick={()=>{toggleModal1(props.row.original)}}>
+      <button onClick={()=>{router.push(`/portal/admin/register?edit=${props.row.original._id}`)}} className='flex items-center justify-center bg-[#E0E0E0] text-black px-3 py-1 rounded-[12px] '>
 
 <Edit className='h-5 w-5' />
 </button>
@@ -367,12 +367,42 @@ if(showerror){
      
 
        <div className='flex items-center justify-end' >
-       <button
+
+       <div className="flex items-center gap-4">
+            {(setting?.registrationStatus=='Open') && (
+              <Chip 
+                label="Student registeration Open" 
+                color="success" 
+                size="small"
+                variant="outlined"
+              />
+            )}
+            {(setting?.registrationStatus=='Closed') && (
+              <Chip 
+                label="Student registeration Closed" 
+                color="error" 
+                size="small"
+                variant="outlined"
+              />
+            )}
+            
+            <Button
+              variant="contained"
+              onClick={()=>{router.push('/portal/admin/register')}}
+              disabled={(setting?.registrationStatus=='Closed')}
+            >
+              New Student
+            </Button>
+          </div>
+
+
+       {/* <button
+       disabled
               onClick={()=>{router.push('/portal/admin/register')}}
               className="inline-flex items-center px-8 py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-sage transition-all duration-300 transform hover:scale-105"
             >
               + New Student
-            </button>
+            </button> */}
        </div>
     
        

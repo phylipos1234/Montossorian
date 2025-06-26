@@ -314,7 +314,7 @@ return (
             <CardFooter className="flex justify-end">
               <Button 
                 onClick={reactToPrintFn}
-                className="gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                className="gap-2 bg-gradient-to-r text-white d from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
               >
                 <Printer className="h-4 w-4" />
                 Print Report

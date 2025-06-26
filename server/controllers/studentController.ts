@@ -809,3 +809,12 @@ export const modifyStudent = asyncError(
   }
 )
     
+export const getStudent = asyncError(
+  async (req: Request, res: Response) => {
+    const studentId=req.params.id
+    const data=req.body
+    const studentData=await Student.findById(studentId)
+    
+    res.status(201).json(studentData)
+  }
+)
