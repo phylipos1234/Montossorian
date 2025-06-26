@@ -169,7 +169,12 @@ const enrollment = new Schema({
   status:{
     type: String,
     default:"Undetermined"
+  },
+  hasNew:{
+    type: Boolean,
+    default: false,
   }
+
 
  
 }, {

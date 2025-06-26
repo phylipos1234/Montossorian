@@ -1,3 +1,6 @@
+ // @ts-nocheck
+
+
 import  { Request, Response } from 'express';
 import asyncError from '../utils/asyncError';
 import { Assessment } from '../models/assessmentModel';
@@ -205,41 +208,75 @@ export const addCategory= asyncError(
 
 
   // Update enrollment 
-  const calculateStudentSemesterScores = async (enrollId: string, year: number, semester: string,score:number,coursesLength:number,grade:number,section:string) => {
-    
+ 
+  const calculateStudentSemesterScores = async (
+    enrollId: string,
+    year: number,
+    semester: string,
+    score: number,
+    coursesLength: number,
+    grade: number,
+    section: string
+  ) => {
     try {
+      const PROMOTION_THRESHOLD = 30;
+      const enrollment = await Enrollment.findById(enrollId).populate({
+        path: 'assessments',
+        select: 'totalScore course', 
+      })
+  
+      if (!enrollment) throw new Error('Enrollment not found');
+  
+      if (semester === 'First') {
+        const total = sumTheTwo(Number(enrollment.firstSemester.totalScore), Number(score));
+        enrollment.firstSemester.totalScore = Number(total);
+        enrollment.firstSemester.averageScore = +((Number(total) / coursesLength).toFixed(2));
+      } else {
+        const total = sumTheTwo(Number(enrollment.secondSemester.totalScore), Number(score));
+        enrollment.secondSemester.totalScore = Number(total);
+        enrollment.secondSemester.averageScore = +((Number(total) / coursesLength).toFixed(2));
+      }
+  
+      const firstTotal = enrollment.firstSemester?.totalScore || 0;
+      const secondTotal = enrollment.secondSemester?.totalScore || 0;
+  
+      enrollment.average.totalScore = sumTheTwo(firstTotal, secondTotal);
+      enrollment.average.averageScore = +((enrollment.average.totalScore / coursesLength).toFixed(2));
+  
+      if(semester==='Second'){
+      const assessments = enrollment.assessments || [];
+      const enrollemtGrade= await Grade.findOne({ grade,year }).populate('courses');
+      const gradeCourses = enrollemtGrade?.courses || [];
+
       
-     
-      const enrollment = await Enrollment.findById(enrollId);
-     
-       if(semester ==='First'){
-        const total =sumTheTwo(Number(enrollment.firstSemester.totalScore), Number(score))
-        enrollment.firstSemester.totalScore =Number(total)
-        enrollment.firstSemester.averageScore=+((Number(total)/coursesLength).toFixed(2))
-       }else{
-        const total =sumTheTwo(Number(enrollment.secondSemester.totalScore), Number(score))
-        enrollment.secondSemester.totalScore =Number(total)
-        enrollment.secondSemester.averageScore=+((Number(total)/coursesLength).toFixed(2))
+  
+      const markedCourses = assessments.map(assess => assess.course.toString());
+      const coursesIds = gradeCourses.map(course => course._id.toString());
 
-       }
-       const firstTotal=enrollment.firstSemester ?enrollment.firstSemester.totalScore : 0
-       const secondTotal = enrollment.secondSemester? enrollment.secondSemester.totalScore : 0
-       
-       enrollment.average.totalScore=sumTheTwo(firstTotal , secondTotal)
-       enrollment.average.averageScore=+((sumTheTwo(firstTotal , secondTotal)/coursesLength).toFixed(2))
-        await enrollment.save();
-       
-        return;
-       
       
-    
-  } catch (error) {
-    console.log("the error is ",error)
-    throw new Error('Error calculating semester scores');
-  }
+      const hasScoresForAllCourses = gradeCourses.every(course =>
+        assessments.some(assess => assess.course.toString() === course._id.toString())
+      );
 
+      const areAllCourseAboveAverage= assessments.every(assess => assess.totalScore >= PROMOTION_THRESHOLD );
 
-  }
+  
+      if (hasScoresForAllCourses) {
+        
+        enrollment.status = areAllCourseAboveAverage ? 'Promoted' : 'Not Promoted';
+      }
+
+      }
+  
+      await enrollment.save();
+      return;
+  
+    } catch (error) {
+      console.log("The error is ", error);
+      throw new Error('Error calculating semester scores');
+    }
+  };
+  
 
 
 
