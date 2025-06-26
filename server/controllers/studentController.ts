@@ -48,7 +48,7 @@ export const registerStudent = asyncError(
       const year = settings.calendarYear;
 
       const lengthOfUsers = await Student.countDocuments()
-      const { firstName, middleName, lastName, birthDate,gender,section,stream,grade,motherFirstName,motherLastName,motherMiddleName,nationality,country, city,subCity,woreda, parentFirstName,parentMiddleName,parentLastName,parentBirthDate,parentGender,maritalStatus,profession,parentEmail,perentPhone,parentNationality,parentCity,parentSubCity,parentWoreda} = req.body
+      const { firstName, middleName, lastName, birthDate,gender,section,stream,grade,motherFirstName,motherLastName,motherMiddleName,nationality,country, city,subCity,woreda, parentFirstName,parentMiddleName,parentLastName,parentBirthDate,parentGender,maritalStatus,profession,parentEmail,parentPhone,parentNationality,parentCity,parentSubCity,parentWoreda} = req.body
       
       
       const tempPassword = crypto.randomBytes(4).toString('hex')
@@ -78,7 +78,8 @@ export const registerStudent = asyncError(
             parentGender: parentGender,
             maritalStatus: maritalStatus,
             parentEmail: parentEmail,
-            parentPhone: perentPhone,
+            parentPhone: parentPhone,
+            profession:profession,
             parentNationality: parentNationality,
             parentCity: parentCity,
             parentSubCity: parentSubCity,
@@ -799,7 +800,49 @@ export const approveStudent = asyncError(
 export const modifyStudent = asyncError(
   async (req: Request, res: Response) => {
     const studentId=req.params.id
-    const data=req.body
+    // const data=req.body
+    const { firstName, middleName, lastName, birthDate,gender,section,stream,grade,motherFirstName,motherLastName,motherMiddleName,nationality,country, city,subCity,woreda, parentFirstName,parentMiddleName,parentLastName,parentBirthDate,parentGender,maritalStatus,profession,parentEmail,parentPhone,parentNationality,parentCity,parentSubCity,parentWoreda} = req.body
+
+  const data=  {
+      firstName: firstName,
+      middleName: middleName,
+      lastName: lastName,
+      motherFirstName: motherFirstName,
+      motherMiddleName: motherMiddleName,
+      motherLastName: motherLastName,
+      birthDate: birthDate,
+      nationality,
+      address:{
+          country:country,
+          city:city,
+          subCity:subCity,
+          woreda:woreda
+
+      },
+      gender: gender,
+      parentInfo: {
+          parentFirstName: parentFirstName,
+          parentMiddleName: parentMiddleName,
+          parentLastName: parentLastName,
+          parentBirthDate: parentBirthDate,
+          parentGender: parentGender,
+          maritalStatus: maritalStatus,
+          parentEmail: parentEmail,
+          parentPhone: parentPhone,
+          profession:profession,
+          parentNationality: parentNationality,
+          parentCity: parentCity,
+          parentSubCity: parentSubCity,
+          parentWoreda: parentWoreda,
+          
+        },
+    
+      
+      
+    }
+
+
+
     const updatedStudent=await Student.findByIdAndUpdate(studentId,data)
     
     res.status(201).json({

@@ -300,7 +300,7 @@ return (
 
             <CardContent className="space-y-6">
               <div className="rounded-lg border overflow-hidden">
-                <ResultTable courses={courses} student={student} rank={rank} />
+                <ResultTable findCourseResult={findCourseResult} courses={courses} student={student} rank={rank} />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

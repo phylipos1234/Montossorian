@@ -170,6 +170,9 @@ password:{
       type: String,
       required: [true, 'please provide parent sub-city'],
     },
+    profession:{
+      type:String,
+    },
     parentWoreda: {
       type: String,
       required: [true, 'please provide parent woreda'],

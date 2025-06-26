@@ -28,17 +28,11 @@ const protectedRoutes = {
   // Add all your protected routes here
 }
 
-export default function AuthLayout({
-  children,
-}) {
+export default function AuthLayout({ children }) {
   return (
-    <html lang="en">
-      <body>
-        <PortalProvider>
-          <AuthLayoutContent>{children}</AuthLayoutContent>
-        </PortalProvider>
-      </body>
-    </html>
+    <PortalProvider>
+      <AuthLayoutContent>{children}</AuthLayoutContent>
+    </PortalProvider>
   )
 }
 

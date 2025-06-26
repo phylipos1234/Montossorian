@@ -207,6 +207,21 @@ const Profile = () => {
                           </p>
                         </div>
                       )}
+                      {profiledata?.role === "admin" &&(
+                        <>
+                          <div>
+                            <p className="text-sm text-gray-500 mb-1">Administrative Grades</p>
+                            {profiledata?.adminGrades.map((grade)=>{
+                              return  <span className="font-medium">{grade+', '}</span>
+                            })}
+                           
+                          </div>
+                          {/* <div>
+                            <p className="text-sm text-gray-500 mb-1">Section</p>
+                            <p className="font-medium">{profiledata?.section}</p>
+                          </div> */}
+                        </>
+                      )}
                       <div>
                         <p className="text-sm text-gray-500 mb-1">Status</p>
                         <Badge variant="green">Active</Badge>

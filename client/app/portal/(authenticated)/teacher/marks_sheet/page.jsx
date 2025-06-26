@@ -364,6 +364,24 @@ function MarkSheet() {
             )}
           </Alert>
         )}
+        {(settings?.resultAddStatus=='Open') && (
+       <div className='my-3' >
+          <Alert severity="info" className="mb-6">
+           Result Submit is open from:
+            {settings?.resultAddStartDate && settings?.resultAddEndDate && (
+              <><span className="ml-2">
+                {new Date(settings.resultAddStartDate).toLocaleDateString()}  
+              </span>
+              to
+              <span className="ml-2">
+                   {new Date(settings.resultAddEndDate).toLocaleDateString()}
+                </span>
+                </>
+              
+            )}
+          </Alert>
+       </div>
+        )}
 
         <div className="bg-white rounded-lg shadow-md p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">

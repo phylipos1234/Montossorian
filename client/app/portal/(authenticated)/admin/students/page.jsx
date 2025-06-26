@@ -214,12 +214,14 @@ const studentColumns = useMemo(()=>[
     
     footer: info => info.column.id,
   }),
-  columnHelper.accessor("email", {
+  columnHelper.accessor(row=>row.parentInfo.parentEmail, {
+    id:'parentEmail',
     header: () => 'Parent Email',
     cell: info => info.getValue(),
     footer: info => info.column.id,
   }),
-  columnHelper.accessor('phone', {
+  columnHelper.accessor(row=>row.parentInfo.parentPhone, {
+    id:'paretPhone',
     header: () => 'Parent Phone',
     cell: info => info.getValue(),
     footer: info => info.column.id,
@@ -257,10 +259,10 @@ columnHelper.display({
       <VisibilityOutlinedIcon className='' />
       </button>
 
-      <button onClick={()=>{router.push(`/portal/admin/register?edit=${props.row.original._id}`)}} className='flex items-center justify-center bg-[#E0E0E0] text-black px-3 py-1 rounded-[12px] '>
+      { user.role=='registrar' && <button onClick={()=>{router.push(`/portal/admin/register?edit=${props.row.original._id}`)}} className='flex items-center justify-center bg-[#E0E0E0] text-black px-3 py-1 rounded-[12px] '>
 
 <Edit className='h-5 w-5' />
-</button>
+</button>}
    {user.role==='superAdmin' &&
      <>
      {props.row.original.payment==='not paid'? <button className='flex items-center justify-center bg-[#088DA5] text-white px-3 py-1 rounded-[12px] ' onClick={()=>{handleChangeAccess(props.row.original._id,'paid')}}>
@@ -368,7 +370,7 @@ if(showerror){
 
        <div className='flex items-center justify-end' >
 
-       <div className="flex items-center gap-4">
+       { user.role=='registrar' && <div className="flex items-center gap-4">
             {(setting?.registrationStatus=='Open') && (
               <Chip 
                 label="Student registeration Open" 
@@ -393,17 +395,47 @@ if(showerror){
             >
               New Student
             </Button>
-          </div>
+          </div>}
+         
 
 
-       {/* <button
-       disabled
-              onClick={()=>{router.push('/portal/admin/register')}}
-              className="inline-flex items-center px-8 py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-sage transition-all duration-300 transform hover:scale-105"
-            >
-              + New Student
-            </button> */}
+     
        </div>
+       {user.role=='registrar' &&
+        <div>
+        {(setting?.registrationStatus=='Closed') && (
+        <div className='my-3' >
+           <Alert severity="info" className="mb-6">
+           Registeration is currently closed.
+             {setting?.registrationStartDate && setting?.registrationEndDate && (
+               <span className="ml-2">
+                 Next Registeration period: {new Date(setting.registrationStartDate).toLocaleDateString()} - {new Date(setting.registrationEndDate).toLocaleDateString()}
+               </span>
+             )}
+           </Alert>
+        </div>
+         )}
+ 
+ {(setting?.registrationStatus=='Open') && (
+        <div className='my-3' >
+           <Alert severity="info" className="mb-6">
+            Registeration is open from:
+             {setting?.registrationStartDate && setting?.registrationEndDate && (
+               <><span className="ml-2">
+                 {new Date(setting.registrationStartDate).toLocaleDateString()}  
+               </span>
+               to
+               <span className="ml-2">
+                    {new Date(setting.registrationEndDate).toLocaleDateString()}
+                 </span>
+                 </>
+               
+             )}
+           </Alert>
+        </div>
+         )}
+        </div>
+       }
     
        
        <AppTable 

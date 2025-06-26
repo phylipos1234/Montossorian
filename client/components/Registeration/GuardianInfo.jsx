@@ -1,6 +1,6 @@
 'use client'
-import React, { use, useEffect } from 'react'
-import { useRouter } from 'next/navigation';
+import React, { use, useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FormProvider, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -9,6 +9,9 @@ import * as yup from 'yup';
 import SelectCustom from './SelectCustom';
 import Button from '@mui/material/Button';
 import TextFieldCustom from './TextFieldCustom';
+import axios from 'axios';
+import { toast } from 'react-toastify';
+import { ThreeDot } from 'react-loading-indicators';
 
 
 const parentSchema = yup.object().shape({
@@ -67,7 +70,7 @@ const parentSchema = yup.object().shape({
     
     .required('Date of birth is required'),
  
-  perentPhone: yup
+    parentPhone: yup
     .string()
     .required('Phone number is required'),
 
@@ -101,9 +104,14 @@ const genderOptions = [
 ]
 
 
-function GuardianInfo({setActiveStep,parentInfo,setParentInfo}) {
+function GuardianInfo({setActiveStep,personalInfo,parentInfo,setParentInfo}) {
 
-  
+  // console.log("the parent info is ",parentInfo)
+const [submitting, setSubmitting] = useState(false);
+  const searchParams = useSearchParams();
+    const editId = searchParams.get('edit'); 
+
+
   const form= useForm({
     resolver: yupResolver(parentSchema),
     mode: "all",
@@ -135,9 +143,31 @@ function GuardianInfo({setActiveStep,parentInfo,setParentInfo}) {
         setActiveStep(0)
       }
 
+
+      const updateStudent =async(data)=>{
+        try {
+           const url=`${process.env.NEXT_PUBLIC_API_URL}/students/${editId}`
+           setSubmitting(true)
+           console.log("Zemen ",data)
+           const response = await axios.put(url,data,{
+            withCredentials: true
+          });
+
+          setSubmitting(false);
+                       toast.success("Student updated successfully")
+          
+        } catch (error) {
+          
+        }
+      }
      
       const onSubmit = (data) => {
-      
+      if(editId){
+        const studentData={...personalInfo,...data}
+        // console.log("The update data ", studentData)
+        updateStudent(studentData)
+        return 
+      }
         setParentInfo(data)
         setActiveStep(2)
         // Handle form submission
@@ -186,7 +216,7 @@ function GuardianInfo({setActiveStep,parentInfo,setParentInfo}) {
 
         <div className='flex flex-1 flex-col sm:flex-row justify-between items-start gap-5 '>
         <TextFieldCustom name='parentEmail' label='Email' type='email' />
-        <TextFieldCustom name='perentPhone' label='Phone' type='phone' />
+        <TextFieldCustom name='parentPhone' label='Phone' type='phone' />
         <TextFieldCustom name='parentNationality' label='National' type='text' />
         
       
@@ -218,6 +248,7 @@ function GuardianInfo({setActiveStep,parentInfo,setParentInfo}) {
             color="primary"
             variant="contained"
             onClick={onBack}
+            disabled={submitting}
             sx={{ mt: 3, ml: 1 }}
           >
             Back
@@ -227,18 +258,18 @@ function GuardianInfo({setActiveStep,parentInfo,setParentInfo}) {
             
             color="primary"
             variant="contained"
-            disabled={!isValid}
+            disabled={!isValid || submitting}
             type='submit'
            
             sx={{ mt: 3, ml: 1 }}
           >
-            Next
+            {editId?"Update":"Next"}
           </Button>
 
-         
 
 
           </div>
+          {submitting && <ThreeDot color="#1b251b" size="medium" text="" textColor="#624d4d" /> }
          </form>
        </div>
 

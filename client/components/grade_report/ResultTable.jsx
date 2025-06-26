@@ -4,7 +4,7 @@ import AdditionalTableRows from '@/components/grade_report/AdditionalTableRows'
 
 
 
-const ResultTable = ({ courses, student, rank }) => {
+const ResultTable = ({findCourseResult, courses, student, rank }) => {
     return (
       <div className="overflow-x-auto">
         <table className="w-full">

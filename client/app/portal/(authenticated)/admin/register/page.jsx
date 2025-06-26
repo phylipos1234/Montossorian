@@ -16,6 +16,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Card, CardContent } from "@/components/ui/card"
 import { ArrowLeft } from 'lucide-react'
+import axios from 'axios';
 
 
 const steps = ['Personal Information', 'Parent/Guardian Inormation', 'Grade and Section'];
@@ -29,11 +30,9 @@ function RegistrationPage({user}) {
   const [isLoading, setIsLoading] = useState(false);
  
 
-  // /portal/admin/register?edit=685a851fb66b817bb1524d16
 
   const searchParams = useSearchParams();
   const editId = searchParams.get('edit'); 
-  console.log('Edit ID:', editId);
 
   const handleReset = () => {
     setActiveStep(0);
@@ -44,30 +43,31 @@ function RegistrationPage({user}) {
     setIsLoading(true);
     try {
       const url=`${process.env.NEXT_PUBLIC_API_URL}/students/${id}`
+
       const response = await axios.get(url,{
         withCredentials: true
       });
       const studentData = response.data;
       console.log("the student data ",studentData)
-      // setPersonalInfo(studentData.personalInfo);
-      // setParentInfo(studentData.parentInfo);
+      setPersonalInfo({...studentData,...studentData.address});
+      setParentInfo(studentData.parentInfo);
       // setGradeInfo(studentData.gradeInfo);
       setIsLoading(false);
     } catch (error) {
       console.error('Error fetching student data:', error);
       setIsLoading(false);
-      toast.error('Failed to fetch student data');
+      // toast.error('Failed to fetch student data');
     }
   };
   useEffect(() =>{
-    if(editId){
+    // if(editId){
       getStudentData(editId)
-    }else{
-      setPersonalInfo({})
-      setParentInfo({})
-      setGradeInfo({})
-    }
-  },[])
+    // }else{
+    //   setPersonalInfo({})
+    //   setParentInfo({})
+    //   setGradeInfo({})
+    // }
+  },[editId])
 
     const router= useRouter()
    
@@ -87,7 +87,7 @@ function RegistrationPage({user}) {
               <CardContent className="p-1">
                 <div className="flex items-center gap-4 mb-2">
                 <button 
-            onClick={() => router.back()} 
+            onClick={() => router.push('/portal/admin/students')} 
             className=""
             aria-label="Go back"
           >
@@ -134,7 +134,7 @@ function RegistrationPage({user}) {
          {activeStep ===0 && <PersonalInfo  setActiveStep={setActiveStep} personalInfo={personalInfo} setPersonalInfo={setPersonalInfo} /> } 
       
         
-         {activeStep ===1 && <GuardianInfo setActiveStep={setActiveStep} parentInfo={parentInfo} setParentInfo={setParentInfo} /> }
+         {activeStep ===1 && <GuardianInfo setActiveStep={setActiveStep} personalInfo={personalInfo} parentInfo={parentInfo} setParentInfo={setParentInfo} /> }
 
          {activeStep ===2 && <GradeAndSection 
          student={{...personalInfo,...parentInfo}}
