@@ -50,7 +50,7 @@ const schema = yup.object().shape({
     .min(2, "Subject name must be at least 2 characters")
     .max(50, "Subject name must be at most 50 characters")
     .required("Subject name is required"),
-  grade: yup.number().required("Grade is required"),
+  grade: yup.string().required("Grade is required"),
 });
 
 
@@ -81,10 +81,10 @@ export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCo
   const [profilePic, setProfilePic] = useState(null);
 
   const onSubmit = async(data) => {
-    
+    console.log("data", data);
+    // return;
     try {
         toggleModal()
-        reset()
         swal.fire({
             title: 'Loading...',
             allowOutsideClick: false,
@@ -97,7 +97,12 @@ export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCo
           
           
             });
-            const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/courses/add-course`, data);
+
+
+            const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/courses/add-course`, data,{
+                withCredentials: true,
+                
+            });
             getCourses()
             swal.close()
             swal.fire("Success", "Course added successfuly.", "success");

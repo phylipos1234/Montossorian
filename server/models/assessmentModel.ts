@@ -3,7 +3,7 @@ import { Schema, model, Document, Types } from 'mongoose';
 
 
 interface IAssessmentStructure extends Document {
-    grade: number; // Grade level (1, 2, ..., 12)
+    grade: string; // Grade level (1, 2, ..., 12)
    
     categories: ICategory[]; // Array of assessment categories
   }
@@ -45,7 +45,7 @@ interface IAssessmentStructure extends Document {
     student: Types.ObjectId; 
     structure: Types.ObjectId;
     course: Types.ObjectId;
-    grade: number;
+    grade: string;
     semester: string; 
     categoryScores: ICategoryScore[]; 
     totalScore: number; 
@@ -67,7 +67,7 @@ interface IAssessmentStructure extends Document {
   },
     semester: { type: String, required: true },
     year: { type: Number, required: true },
-    grade: { type: Number, required: true },
+    grade: { type: String, required: true },
     categoryScores: [categoryScoreSchema], 
     totalScore: { type: Number, required: true },
     
