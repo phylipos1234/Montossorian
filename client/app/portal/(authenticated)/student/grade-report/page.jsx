@@ -21,7 +21,7 @@ import HomeRoomRemarks from '@/components/grade_report/HomeRoomRemarks'
 
 
 const findCourseResult = (course,assessments)=>{
-  const result = assessments.find(assessment=>assessment.course===course)
+  const result = assessments?.find(assessment=>assessment.course===course)
     if(result){
       return result.totalScore
     }

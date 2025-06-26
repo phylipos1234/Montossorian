@@ -133,7 +133,6 @@ export const addCategory= asyncError(
           coursesLength=gradeCourses.length
         }
 
-        console.log("the course length ", coursesLength)
         
         const semester = settings.semester;
         const year = settings.calendarYear;
@@ -205,30 +204,30 @@ export const addCategory= asyncError(
   }
 
 
-  // Calculate the student's semester scores
+  // Update enrollment 
   const calculateStudentSemesterScores = async (enrollId: string, year: number, semester: string,score:number,coursesLength:number,grade:number,section:string) => {
     
     try {
       
      
-      const yearRemarks = await Enrollment.findById(enrollId);
+      const enrollment = await Enrollment.findById(enrollId);
      
        if(semester ==='First'){
-        const total =sumTheTwo(Number(yearRemarks.firstSemester.totalScore), Number(score))
-        yearRemarks.firstSemester.totalScore =Number(total)
-        yearRemarks.firstSemester.averageScore=+((Number(total)/coursesLength).toFixed(2))
+        const total =sumTheTwo(Number(enrollment.firstSemester.totalScore), Number(score))
+        enrollment.firstSemester.totalScore =Number(total)
+        enrollment.firstSemester.averageScore=+((Number(total)/coursesLength).toFixed(2))
        }else{
-        const total =sumTheTwo(Number(yearRemarks.secondSemester.totalScore), Number(score))
-        yearRemarks.secondSemester.totalScore =Number(total)
-        yearRemarks.secondSemester.averageScore=+((Number(total)/coursesLength).toFixed(2))
+        const total =sumTheTwo(Number(enrollment.secondSemester.totalScore), Number(score))
+        enrollment.secondSemester.totalScore =Number(total)
+        enrollment.secondSemester.averageScore=+((Number(total)/coursesLength).toFixed(2))
 
        }
-       const firstTotal=yearRemarks.firstSemester ?yearRemarks.firstSemester.totalScore : 0
-       const secondTotal = yearRemarks.secondSemester? yearRemarks.secondSemester.totalScore : 0
+       const firstTotal=enrollment.firstSemester ?enrollment.firstSemester.totalScore : 0
+       const secondTotal = enrollment.secondSemester? enrollment.secondSemester.totalScore : 0
        
-       yearRemarks.average.totalScore=sumTheTwo(firstTotal , secondTotal)
-       yearRemarks.average.averageScore=+((sumTheTwo(firstTotal , secondTotal)/coursesLength).toFixed(2))
-        await yearRemarks.save();
+       enrollment.average.totalScore=sumTheTwo(firstTotal , secondTotal)
+       enrollment.average.averageScore=+((sumTheTwo(firstTotal , secondTotal)/coursesLength).toFixed(2))
+        await enrollment.save();
        
         return;
        

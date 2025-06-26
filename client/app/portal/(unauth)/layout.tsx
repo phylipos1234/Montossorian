@@ -1,6 +1,7 @@
 
 import  "@/app/globals.css"
 import UnAuthHeader from "@/components/common/UnAuthHeader"
+import { Suspense } from 'react'
 
 export const metadata = {
   title: "Montossorian School - Excellence in Montessorian Education",
@@ -19,8 +20,10 @@ export default function UnAuthLayout({
   return (
     <html lang="en">
       <body>
+      <Suspense fallback={<div>Loading...</div>}>
       <UnAuthHeader />
         {children}
+        </Suspense>
         </body>
     </html>
   )
