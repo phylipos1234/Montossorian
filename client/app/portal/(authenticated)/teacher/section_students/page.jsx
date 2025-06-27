@@ -1,15 +1,18 @@
 'use client'
-import React, { useState,useEffect, useMemo } from 'react'
+import React, { useState,useEffect, useMemo, useRef } from 'react'
 import axios from 'axios';
-import {
-  createColumnHelper,
- 
-} from '@tanstack/react-table'
+
+
+import { IoPrintOutline } from "react-icons/io5";
+import { useReactToPrint } from 'react-to-print';
 import LoadingScreen from '@/components/LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { usePortal } from '@/context/PortalContext'
-
+import {  CardTitle } from "@/components/ui/card"
 import PostRemark from '@/components/dashboard/Modals/PostRemark';
+import PromotionModal from '@/components/dashboard/Modals/PromotionModal';
+import { Users } from 'lucide-react';
+import RosterTable from '@/components/roster/RosterTable';
 
 
 
@@ -40,10 +43,11 @@ function SectionStudents() {
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
     const [gradeSelected,setGradeSelected]=useState(null);
-    const [sectionSelected,setSectionSelected]=useState(user.homeroomFor.section);
+    const [sectionSelected,setSectionSelected]=useState(user?.homeroomFor?.section);
     const [gradeOptions,setGradeOptions]=useState([])
-    const [sectionOptions,setSectionOptions]=useState([user.homeroomFor.section])
+    const [sectionOptions,setSectionOptions]=useState([user?.homeroomFor?.section])
     const [open, setOpen] = React.useState(false);
+    const [openPromotion, setOpenPromotion] = React.useState(false)
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [remark,setRemark]=useState(null)
 
@@ -52,7 +56,8 @@ function SectionStudents() {
   
 
 
-
+    const contentRef = useRef();
+    const reactToPrintFn = useReactToPrint({ contentRef })
 
   const toggleModal = (student,semester) => {
     if(student){
@@ -75,6 +80,17 @@ function SectionStudents() {
     }
     setOpen(!open);
   }
+
+  const togglePromotionModal = (student) => {
+    if(student){
+      setSelectedStudent(student)
+    }else{
+      setSelectedStudent(null)
+    }
+    setOpenPromotion(!openPromotion);
+  }
+
+
 
     const [students, setStudents] = React.useState([])
 
@@ -210,181 +226,91 @@ if(showerror){
      
      
     <div className='p-4'>
-    <div className=" w-full md:px-6 font-Montserrat " >
-              <h1 className="text-3xl font-semibold font-Roboto" >Roster Management</h1>
-              <h1 className="text-lg font-Space flex gap-3 items-center mt-4"><span>Home</span> <span> /</span> <span className="text-light-blue-900" >Students Management</span></h1>
-          </div>
-          <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 py-3">
-         
-         <FormControl sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="grade-label">Grade</InputLabel>
-          <Select
-            labelId="grade-label"
-            id="grade"
-            value={gradeSelected}
+    <div className="flex flex-col space-y-2">
+           <div className="flex items-center gap-2">
+             <Users className="h-6 w-6 text-blue-600" />
+             <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
+               Roster Management
+             </CardTitle>
+           </div>
+           <p className="text-sm text-gray-500">
+             Manage and view student academic performance
+           </p>
+         </div>
+ 
+ 
+           <div className="flex flex-col gap-3 md:flex-row items-center justify-end w-full mt-4 ">
           
-            onChange={handleGradeChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
-            
-           {
-                gradeOptions.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item.grade}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
-  
-          
-  
           <FormControl sx={{ m: 1, minWidth: 120 }}>
-          <InputLabel id="section-label">Section</InputLabel>
-          <Select
-            labelId="section-label"
-            id="section"
-            value={sectionSelected}
+           <InputLabel id="grade-label">Grade</InputLabel>
+           <Select
+             labelId="grade-label"
+             id="grade"
+             value={gradeSelected}
            
-            onChange={handleSectionChange}
-            sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
-          >
-                  
-                  
+             onChange={handleGradeChange}
+             sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+           >
+                   
+                   
+             
+            {
+                 gradeOptions.map((item,index)=>(
+                   <MenuItem value={item} key={index}>{item.grade}</MenuItem>
+                 ))
+            }
+           </Select>
+           </FormControl>
+   
+           
+   
+           <FormControl sx={{ m: 1, minWidth: 120 }}>
+           <InputLabel id="section-label">Section</InputLabel>
+           <Select
+             labelId="section-label"
+             id="section"
+             value={sectionSelected}
             
-           {
-                sectionOptions.map((item,index)=>(
-                  <MenuItem value={item} key={index}>{item}</MenuItem>
-                ))
-           }
-          </Select>
-          </FormControl>
-  
-         
-  
-                 
-              </div>
-      
-          {/* dividing line */}
-          <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
-  
-  
-    <div className="overflow-x-auto">
-    <table className="min-w-full bg-white border border-gray-200 shadow-md rounded-lg overflow-hidden">
-      <thead className="bg-gray-50 text-gray-700 uppercase tracking-wide">
-        <tr>
-          <th className="py-3 px-2 text-left">Name</th>
-          <th className="py-3 px-2 text-left">Age</th>
-          <th className="py-3 px-2 text-left">Sex</th>
-          <th className="py-3 px-2 text-left">Semester</th>
-          {gradeSelected && gradeSelected.courses.map((course) => (
-            <th key={course.id} className="py-3 px-2 text-left">{course.name.slice(0,3)}</th>
-          ))}
-          <th className="py-3 px-2 text-left">Tot</th>
-          <th className="py-3 px-2 text-left">Ave</th>
-          <th className="py-3 px-2 text-left">Con</th>
-          <th className="py-3 px-2 text-left">Rank</th>
-          <th className="py-3 px-2 text-left">Action</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y border divide-gray-200 ">
-       
-       {
-        students.map((student,indexF)=>(
-          <React.Fragment key={student._id}>
-
-          <tr className='border '>
-            <td rowSpan='4' className=" px-2 border">
-              {`${student.student.firstName} ${student.student.middleName} ${student.student.lastName}`}
-            </td>
-            <td rowSpan='4' className=" px-2 border">
-              {student.student.age}
-            </td>
-            <td rowSpan='4' className=" px-2 border">
-              {student.student.gender}
-            </td>
-
-          </tr>
-
-          <tr>
-
-              <td className="py-1.5 px-2 border">First</td>
-
+             onChange={handleSectionChange}
+             sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+           >
+                   
+                   
              
-{gradeSelected && gradeSelected.courses.map((course) => (
-        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.firstAssessments)} </td>
-      ))}
-             
-
-
-              <td className="py-1.5 px-2 border">{student.firstSemester.totalScore}</td>
-              <td className="py-1.5 px-2 border">{student.firstSemester.averageScore}</td>
-              <td className="py-1.5 px-2 border">{student.firstSemester.conduct}</td>
-             
-              
-              <td rowSpan='4'  className="py-1.5 px-2 border">{indexF+1}</td>
-              <td   className="py-1.5 px-2 border">
-                <button onClick={()=>toggleModal(student,'firstSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-[10px] shadow-sm' > Remark <span className=' text-[#66FF66]' >(1st)</span> </button>
-              </td>
-             
-            </tr>
-
-
-            <tr>
-              <td className="py-1.5 px-2 border">Second</td>
-              {gradeSelected && gradeSelected.courses.map((course) => (
-        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.secondAssessments)} </td>
-      ))}
-
-
-              
-<td className="py-1.5 px-2 border">{student.secondSemester.totalScore}</td>
-              <td className="py-1.5 px-2 border">{student.secondSemester.averageScore}</td>
-              <td className="py-1.5 px-2 border">{student.secondSemester.conduct}</td>
-                <td   className="py-1.5 px-2 border">
-                <button onClick={()=>toggleModal(student,'secondSemester')} className='  bg-cyan-500 w-32 font-Montserrat py-1 px-2 text-white rounded-[10px] shadow-sm' > Remark <span className=' text-[#FF6666]' >(2nd)</span> </button>
-              </td>
-            </tr>
-
-            
-
-            <tr className='border' >
-              <td className="py-1.5 px-2 border">Average</td>
-              {gradeSelected && gradeSelected.courses.map((course) => (
-        <td key={course.id} className="py-1.5 px-2 border text-left">{findCourseResult(course._id,student.assessments.averageAssessments)} </td>
-      ))}
-
-
-              
-<td className="py-1.5 px-2 border">{student?.average?.totalScore}</td>
-              <td className="py-1.5 px-2 border">{student?.average?.averageScore}</td>
-            </tr>
-           
-           
-           
-           
-            
+            {
+                 sectionOptions.map((item,index)=>(
+                   <MenuItem value={item} key={index}>{item}</MenuItem>
+                 ))
+            }
+           </Select>
+           </FormControl>
+   
           
-             
-              
-         
-            
-
-         
-           
-            </React.Fragment>
-        ))
-       }
-           
-         
+   
+                  
+               </div>
        
-       
+         
+   
+   
       
-  </tbody>
-    </table>
-  </div>
-  <PostRemark open={open} toggleModal={toggleModal} user={user} selectedStudent={selectedStudent} remark={remark} postStudentRemark={postStudentRemark} />
-  </div>
+       <RosterTable
+   students={students}
+   gradeSelected={gradeSelected}
+   toggleModal={toggleModal}
+   togglePromotionModal={togglePromotionModal}
+   findCourseResult={findCourseResult}
+ />
+ 
+ 
+    <div   className='flex items-center justify-end w-full' >
+            <button onClick={()=>{}} className="flex gap-2 items-center mt-4 px-4 p-2 bg-blue-500 text-white rounded">
+               <IoPrintOutline /> Print
+             </button>
+            </div>
+   <PostRemark open={open} toggleModal={toggleModal} user={user} selectedStudent={selectedStudent} remark={remark} postStudentRemark={postStudentRemark} />
+   <PromotionModal open={openPromotion} toggleModal={togglePromotionModal} user={user} selectedStudent={selectedStudent}  />
+   </div>
     
   )
 }

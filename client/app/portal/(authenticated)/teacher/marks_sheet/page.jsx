@@ -9,10 +9,9 @@ import {
 } from '@tanstack/react-table'
 import LoadingScreen from '@/components/LoadingScreen';
 import { FormControl, InputLabel, MenuItem, Select, Button, Chip, Alert } from '@mui/material';
-import SearchItems from '@/components/dashboard/SearchItem';
 import { usePortal } from '@/context/PortalContext'
 import NoClassAssigned from '@/components/dashboard/marksheet/NoClassAssigned';
-import { Edit, Save, Close } from '@mui/icons-material';
+import { Edit, Save } from '@mui/icons-material';
 import { Users } from 'lucide-react';
 import { CardTitle } from '@/components/ui/card';
 
@@ -20,8 +19,7 @@ const columnHelper = createColumnHelper()
 
 function MarkSheet() {
   const { user, settings } = usePortal()
-  console.log('the settings are ',settings)
-  const classes = user.classes
+  const classes = user?.classes
   const [grade, setGrade] = useState(10);
   const [loading, setLoading] = useState(false);
   const [showerror, setShowerror] = useState(false);

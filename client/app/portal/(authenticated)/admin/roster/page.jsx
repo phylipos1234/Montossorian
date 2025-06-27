@@ -10,11 +10,11 @@ import PostRemark from '@/components/dashboard/Modals/PostRemark';
 import { IoPrintOutline } from "react-icons/io5";
 import { useReactToPrint } from 'react-to-print';
 import '@/components/dashboard/print.css'
-import AppTable from '@/components/common/AppTable';
 import { usePortal } from '@/context/PortalContext'
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
+import {  CardTitle } from "@/components/ui/card"
 import { Printer, Users,  } from "lucide-react"
 import RosterTable from '@/components/roster/RosterTable';
+import PromotionModal from '@/components/dashboard/Modals/PromotionModal';
 
 const columnHelper = createColumnHelper()
 
@@ -57,6 +57,7 @@ function Roster() {
     const [gradeOptions,setGradeOptions]=useState([])
     const [sectionOptions,setSectionOptions]=useState([])
     const [open, setOpen] = React.useState(false);
+     const [openPromotion, setOpenPromotion] = React.useState(false)
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [remark,setRemark]=useState(null)
 
@@ -84,6 +85,16 @@ function Roster() {
       
     }
     setOpen(!open);
+  }
+
+
+  const togglePromotionModal = (student) => {
+    if(student){
+      setSelectedStudent(student)
+    }else{
+      setSelectedStudent(null)
+    }
+    setOpenPromotion(!openPromotion);
   }
 
     const [students, setStudents] = React.useState([])
@@ -304,6 +315,7 @@ if(showerror){
   students={students}
   gradeSelected={gradeSelected}
   toggleModal={toggleModal}
+  togglePromotionModal={togglePromotionModal}
   findCourseResult={findCourseResult}
 />
 
@@ -315,6 +327,7 @@ if(showerror){
             </button>
            </div>
   <PostRemark open={open} toggleModal={toggleModal} user={user} selectedStudent={selectedStudent} remark={remark} postStudentRemark={postStudentRemark} />
+  <PromotionModal open={openPromotion} toggleModal={togglePromotionModal} user={user} selectedStudent={selectedStudent}  />
   </div>
     
   )

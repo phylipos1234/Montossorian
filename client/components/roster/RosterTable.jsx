@@ -1,64 +1,14 @@
 'use client'
 import React from 'react'
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ClipboardList, ChevronDown, ChevronUp, Pencil } from "lucide-react"
+import { ClipboardList, ChevronDown, Pencil, Move3DIcon } from "lucide-react"
 import { useState } from "react"
 
-interface Course {
-  id: string;
-  name: string;
-  _id: string;
-}
 
-interface Grade {
-  courses: Course[];
-  grade:string;
-}
 
-interface StudentInfo {
-  firstName: string;
-  middleName: string;
-  lastName: string;
-  age: number;
-  gender: string;
-}
-
-interface Assessments {
-  [key: string]: any;
-}
-
-interface SemesterData {
-  totalScore: number;
-  averageScore: number;
-  conduct: string;
-}
-
-interface StudentData {
-  _id: string;
-  student: StudentInfo;
-  assessments: {
-    firstAssessments: Assessments;
-    secondAssessments: Assessments;
-    averageAssessments: Assessments;
-  };
-  firstSemester: SemesterData;
-  secondSemester: SemesterData;
-  average?: {
-    totalScore: number;
-    averageScore: number;
-  };
-}
-
-interface Props {
-  students: StudentData[];
-  gradeSelected: Grade;
-  toggleModal: (student: StudentData, semester: string) => void;
-  findCourseResult: (courseId: string, assessments: Assessments) => string | number;
-}
-
-const RosterTable: React.FC<Props> = ({ students, gradeSelected, toggleModal, findCourseResult }) => {
-  const [expandedStudent, setExpandedStudent] = useState<string | null>(null)
+const RosterTable = ({ students, gradeSelected, toggleModal,togglePromotionModal, findCourseResult }) => {
+  const [expandedStudent, setExpandedStudent] = useState(null)
 
   return (
     <Card className="border-0 shadow-sm">
@@ -140,6 +90,19 @@ const RosterTable: React.FC<Props> = ({ students, gradeSelected, toggleModal, fi
                         >
                           <Pencil className="h-4 w-4 mr-2" />
                           2nd Sem
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          disabled={(student.status !== 'Undetermined') || student.grade=='12'}
+                          className='bg-blue-50 hover:bg-blue-100 text-blue-600'
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            togglePromotionModal(student)
+                          }}
+                        >
+                          <Move3DIcon className="h-4 w-4 mr-2" />
+                          Promotion
                         </Button>
                       </div>
                     </td>

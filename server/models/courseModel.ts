@@ -170,9 +170,9 @@ const enrollment = new Schema({
     type: String,
     default:"Undetermined"
   },
-  hasNew:{
-    type: Boolean,
-    default: false,
+  eligibility:{
+    type: String,
+    default:"Undetermined"
   }
 
 

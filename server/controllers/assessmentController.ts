@@ -219,7 +219,7 @@ export const addCategory= asyncError(
     section: string
   ) => {
     try {
-      const PROMOTION_THRESHOLD = 30;
+      const PROMOTION_THRESHOLD = 25;
       const enrollment = await Enrollment.findById(enrollId).populate({
         path: 'assessments',
         select: 'totalScore course', 
@@ -243,7 +243,7 @@ export const addCategory= asyncError(
       enrollment.average.totalScore = sumTheTwo(firstTotal, secondTotal);
       enrollment.average.averageScore = +((enrollment.average.totalScore / coursesLength).toFixed(2));
   
-      if(semester==='Second'){
+      // if(semester==='Second'){
       const assessments = enrollment.assessments || [];
       const enrollemtGrade= await Grade.findOne({ grade,year }).populate('courses');
       const gradeCourses = enrollemtGrade?.courses || [];
@@ -261,12 +261,13 @@ export const addCategory= asyncError(
       const areAllCourseAboveAverage= assessments.every(assess => assess.totalScore >= PROMOTION_THRESHOLD );
 
   
-      if (hasScoresForAllCourses) {
+      // if (hasScoresForAllCourses) {
+        const isPromoted = enrollment.average.averageScore >= PROMOTION_THRESHOLD;
+        enrollment.eligibility = isPromoted ? "Eligible" : "Not Eligible";
         
-        enrollment.status = areAllCourseAboveAverage ? 'Promoted' : 'Not Promoted';
-      }
+      // }
 
-      }
+      // }
   
       await enrollment.save();
       return;
@@ -278,6 +279,18 @@ export const addCategory= asyncError(
   };
   
 
+
+  function getNextGrade(currentGrade: string): string | null {
+    const grades = ['kg-1','kg-2','kg-3', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+    const index = grades.indexOf(currentGrade);
+  
+    if (index === -1 || index === grades.length - 1) {
+      // Grade not found or last grade (no next grade)
+      return null;
+    }
+  
+    return grades[index + 1];
+  }
 
 
 

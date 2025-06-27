@@ -22,6 +22,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "components/SideBarMenu.jsx", "app/portal/(unauth)/forgot-password/page.js", "app/portal/(authenticated)/layout.jsx"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "components/SideBarMenu.jsx", "app/portal/(unauth)/forgot-password/page.js", "app/portal/(authenticated)/layout.jsx", "components/roster/RosterTable.jsx"],
   "exclude": ["node_modules"]
 }
