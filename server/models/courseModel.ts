@@ -24,6 +24,8 @@ interface Grade extends Document {
   year: Number;
   courses: Schema.Types.ObjectId[];
   categories: ICategory[];
+  passingScroe:String;
+  
 }
 
 const gradeSchema = new Schema<Grade>({
@@ -44,6 +46,10 @@ grade:{
   ],
 
   categories: [categorySchema],
+  passingScroe:{
+    type:String,
+    defualt:50
+  }
 })
 
 
