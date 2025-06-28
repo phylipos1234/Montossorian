@@ -17,6 +17,7 @@ import {
 } from '@mui/icons-material'
 import { usePortal } from '@/context/PortalContext'
 import { usePathname, useRouter } from 'next/navigation'
+import { House } from 'lucide-react'
 
 // Define menu items with their required roles
 const menuItems = [
@@ -59,6 +60,13 @@ const menuItems = [
     icon: <AppRegistrationRounded width={20} height={20} />,
     roles: ['superAdmin', 'admin'],
     tab: 'registrars'
+  },
+  {
+    path: '/portal/admin/grades',
+    text: 'Grades',
+    icon: <House width={20} height={20} />,
+    roles: ['superAdmin', 'admin'],
+    tab: 'courses'
   },
   {
     path: '/portal/admin/courses',

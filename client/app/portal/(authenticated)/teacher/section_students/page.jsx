@@ -13,6 +13,7 @@ import PostRemark from '@/components/dashboard/Modals/PostRemark';
 import PromotionModal from '@/components/dashboard/Modals/PromotionModal';
 import { Users } from 'lucide-react';
 import RosterTable from '@/components/roster/RosterTable';
+import { useMediaQuery } from 'react-responsive';
 
 
 
@@ -93,7 +94,7 @@ function SectionStudents() {
 
 
     const [students, setStudents] = React.useState([])
-
+    const isMobile = useMediaQuery({ maxWidth: 640 })
 
   
     const getGradeOptions = async () => {
@@ -249,7 +250,7 @@ if(showerror){
              value={gradeSelected}
            
              onChange={handleGradeChange}
-             sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+             sx={{width:isMobile?'340px':'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
            >
                    
                    
@@ -272,7 +273,7 @@ if(showerror){
              value={sectionSelected}
             
              onChange={handleSectionChange}
-             sx={{width:'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
+             sx={{width:isMobile?'340px':'150px',height:'40px',borderRadius:'5px',border:'1px solid #E0E0E0',paddingLeft:'10px',fontStyle:'Poppins',color:'#595959'}}
            >
                    
                    

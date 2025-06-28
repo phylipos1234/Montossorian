@@ -1,0 +1,254 @@
+'use client'
+import React, { useState,useEffect, useMemo } from 'react'
+import axios from 'axios';
+import {
+  createColumnHelper,
+} from '@tanstack/react-table'
+import LoadingScreen from '@/components/LoadingScreen';
+
+import AddAssessment from '@/components/dashboard/Modals/AddAssessment';
+import swal from 'sweetalert2';
+import AppTable from '@/components/common/AppTable';
+import { usePortal } from '@/context/PortalContext'
+
+
+const columnHelper = createColumnHelper()
+
+
+
+const grades=[
+  'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
+]
+
+function GradeAssesments() {
+
+    const {
+        user,
+      
+      } = usePortal()
+
+    const [loading,setLoading]=useState(true);
+    const [showerror,setShowerror]=useState(false);
+   
+    const [open, setOpen] = React.useState(false);
+  const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?'kg-1':user.adminGrades[0])
+  const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
+  const [assessmentCategories, setAssessmentCategories] = React.useState([])
+  const [selectedCategory,setselectedCategory]=useState(null);
+  const [totalPercentage,setTotalPercentage]=useState(0);
+
+
+
+  useEffect(() => {
+    const totalPercentage = assessmentCategories.reduce((total, category) => total + category.percentage, 0);
+    setTotalPercentage(totalPercentage);
+  }, [assessmentCategories])
+
+  const toggleModal = (category) => {
+    if(category){
+      setselectedCategory(category)
+     
+    }else{
+      setselectedCategory(null)
+    }
+    setOpen(!open);
+  }
+
+
+
+
+
+ 
+
+  const doDelete = async (id) => {
+    try {
+      swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton:false,
+        
+        iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+        
+         
+      
+      
+        });
+
+      await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/assessments/category/${selectedGrade}/${id}`, {
+        withCredentials: true
+      })
+      swal.close()
+      swal.fire("Success", "Changes saved successfuly.", "success");
+      getAssessmentStructure();
+    } catch (error) {
+      swal.fire("Cancelled","something went wrong", "error");
+    }
+  }
+
+
+
+  const handleDelete = async (id) => {
+    try {
+      swal.fire({
+        title: "Are you sure?",
+       
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: `Yes, Delete it!`,
+        cancelButtonText: "No, keep it",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+        
+          doDelete(id)
+      
+          
+        } else if (result.dismiss === swal.DismissReason.cancel) {
+
+          // swal.fire("Cancelled", "Your group is safe :)", "error");
+        }
+      });
+      
+    } catch (error) {
+      
+    }
+  }
+
+    
+
+  const getAssessmentStructure = async ()=>{
+    try {
+        setLoading(true);
+     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades/${selectedGrade}`,{
+            withCredentials:true
+        })
+
+        console.log("the response is in assessments: ",response.data)
+       const data = response.data.data
+        setAssessmentCategories(data.categories);
+        setLoading(false);
+
+    } catch (error) {
+        setLoading(false);
+        setShowerror(true);
+    }
+  }
+
+
+
+
+ 
+
+    
+useEffect(() => {
+    getAssessmentStructure();
+}, [selectedGrade])
+    
+
+      const formatedDate =(date)=>{
+        const d = new Date(date);
+     
+        return d.toLocaleDateString();
+      }
+
+
+
+const categoriesColumn = useMemo(()=>[
+  columnHelper.accessor('name', {
+    id: 'Name',
+    header: () => 'Assessment Name',
+    cell: info => info.getValue(),
+    
+  }),
+  
+  columnHelper.accessor('percentage', {
+    header: () => 'Percentage Value(%)',
+    cell: info =>info.getValue(),
+    
+    
+  }),
+
+  
+  
+  
+columnHelper.display({
+    id: 'action',
+    header: () => 'Actions',
+     cell: (props) =><div className='flex items-center gap-3' >
+      <button  onClick={()=>toggleModal(props.row.original)}   className={`bg-[#44e67d]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Edit</button>
+      {!props.row.original.isFinal && <button onClick={()=>handleDelete(props.row.original._id)}   className={`bg-[#f44336]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Delete</button>}
+     </div>
+     
+}),
+
+
+],[])
+
+
+    
+    
+   
+   
+  
+    
+
+   
+
+if(loading){
+  return <LoadingScreen/>
+} 
+if(showerror){
+  return null
+}
+  return (
+   
+    
+     
+     
+      <div className='p-4 w-full font-Space'>
+        
+       
+      <div className=" w-full md:px-6 font-Montserrat " >
+        </div>
+        <div className='w-full font-Space  flex  items-center justify-end px-4'>
+            {totalPercentage<100 && <button  onClick={()=>toggleModal()} className=' text-white bg-[#1976d2] px-2 py-2 rounded-[10px]' >
+                    +Add Assessment
+            </button>}
+
+        </div>
+        {/* title */}
+        <h2 className='text-xl font-Space font-semibold text-green-600' >Grade {selectedGrade} Assesments </h2>
+        
+    
+    
+        {/* dividing line */}
+        <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
+       
+
+     
+       <AppTable
+       data={assessmentCategories || []}
+        columns={categoriesColumn}
+
+       />
+        {/* total percentage */}
+        <div className='flex items-center justify-end w-full mt-4'>
+         <div>
+         <h1 style={{color:totalPercentage<100?'red':''}} className='font-Space text-xl'>Total Percentage: {totalPercentage}%</h1>
+
+{totalPercentage<100 && <h1 className='text-red-500 font-Space text-xl ml-2'>Please make sure the total percentage is 100%</h1>}
+
+         </div>
+        </div>
+      
+       
+        <AddAssessment open={open} toggleModal={toggleModal} grade={selectedGrade} getAssessmentStructure={getAssessmentStructure} selectedCategory={selectedCategory} totalPercentage={totalPercentage}  />
+      
+
+      
+        </div>
+    
+  )
+}
+
+export default GradeAssesments

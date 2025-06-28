@@ -101,12 +101,20 @@ function Roster() {
 
 
     const getGradeOptions = async () => {
+        const orderedGrades=[
+        'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
+      ]
       try {
           setLoading(true);
         const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
           withCredentials:true
         });
-        const grades = response.data.data;
+        const data = response.data.data;
+        const grades = data.sort((a, b) => {
+          const indexA = orderedGrades.indexOf(a.grade);
+          const indexB = orderedGrades.indexOf(b.grade);
+          return indexA - indexB;
+        });
         const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
      
         setGradeOptions(filteredGrades);
@@ -117,6 +125,9 @@ function Roster() {
           setShowerror(true);
       }
     };
+
+   
+
 
     const getStudentRemarks = async () => {
       try {

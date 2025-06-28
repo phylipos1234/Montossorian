@@ -277,45 +277,12 @@ if(showerror){
         <div className='w-full h-[1px] bg-black my-1 opacity-30'></div>
        
 
-       <div className='overflow-x-auto' >
+     
+       <AppTable
+       data={assessmentCategories || []}
+        columns={categoriesColumn}
 
-       <table className="min-w-full divide-y divide-gray-200 font-Poppins">
-  <thead className="bg-gray-50">
-    {table.getHeaderGroups().map(headerGroup => (
-      <tr key={headerGroup.id}>
-        {headerGroup.headers.map(header => (
-          <th
-            key={header.id}
-            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            {header.isPlaceholder
-              ? null
-              : flexRender(
-                  header.column.columnDef.header,
-                  header.getContext()
-                )}
-          </th>
-        ))}
-      </tr>
-    ))}
-  </thead>
-  <tbody className="bg-white divide-y divide-gray-200">
-    {table.getRowModel().rows.map(row => (
-      <tr key={row.id}>
-        {row.getVisibleCells().map(cell => (
-          <td
-            key={cell.id}
-            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-          >
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </td>
-        ))}
-      </tr>
-    ))}
-  </tbody>
- 
-</table>
-       </div>
+       />
         {/* total percentage */}
         <div className='flex items-center justify-end w-full mt-4'>
          <div>

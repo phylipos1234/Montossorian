@@ -1,0 +1,217 @@
+'use client'
+import React, { useState,useEffect, useMemo, use } from 'react'
+import axios from 'axios';
+import {
+  createColumnHelper,
+} from '@tanstack/react-table'
+import PulseLoading from '@/components/PulseLoading';
+import { FormControl, InputLabel } from '@mui/material';
+import AddCourse from '@/components/dashboard/Modals/AddCourse';
+import swal from 'sweetalert2';
+import AppTable from '@/components/common/AppTable';
+import { usePortal } from '@/context/PortalContext'
+
+
+const columnHelper = createColumnHelper()
+
+
+
+const grades=[
+  'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
+]
+
+
+function GradeCourses() {
+
+    const {
+        user,
+        settings:setting,
+      
+      } = usePortal()
+
+    const [loading,setLoading]=useState(true);
+    const [showerror,setShowerror]=useState(false);
+   
+    const [open, setOpen] = React.useState(false);
+    const [open1, setOpen1] = React.useState(false);
+  const [gradeSelected,setGradeSelected]=useState('kg-1')
+  const [selectedCourse,setSelectedCourse]=useState(null)
+  const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
+  const [courses, setCourses] = React.useState([]);
+
+  const toggleModal = (course) => {
+    if(course){
+      setSelectedCourse(course)
+    }else{
+      setSelectedCourse(null)
+    }
+    setOpen(!open);
+  }
+
+
+
+
+
+  const getCourses = async ()=>{
+    try {
+        setLoading(true);
+     const response= await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grade/${gradeSelected}`,{
+            withCredentials:true
+        })
+        const courses = response.data.data;
+        setCourses(courses);
+        setLoading(false);
+
+    } catch (error) {
+        setLoading(false);
+        setShowerror(true);
+    }
+  }
+
+  const doDelete = async(id) => {
+    try {
+     
+      swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          showConfirmButton:false,
+          
+          iconHtml: '<i class="fa fa-spinner fa-spin font-Poppins "></i>',
+          
+           
+        
+        
+          });
+          await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/courses/${id}`,{
+            withCredentials: true,
+          });
+
+         getCourses();
+          swal.close()
+          swal.fire("Success", "Course deleted successfuly.", "success");
+      
+  } catch (error) {
+
+      swal.fire("Cancelled","something went wrong", "error");
+      
+  }
+      
+  }
+
+
+  const handleDeleteCourse = async (id) => {
+    try {
+      swal.fire({
+        title: "Are you sure?",
+       
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: `Yes, Delete it!`,
+        cancelButtonText: "No, keep it",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+        
+          doDelete(id)
+      
+          
+        } else if (result.dismiss === swal.DismissReason.cancel) {
+
+          // swal.fire("Cancelled", "Your group is safe :)", "error");
+        }
+      });
+      
+    } catch (error) {
+      
+    }
+  }
+
+    
+useEffect(() => {
+    getCourses();
+}, [gradeSelected])
+    
+
+   
+
+
+
+const courseColumn = useMemo(()=>[
+  columnHelper.accessor('name', {
+    id: 'Name',
+    header: () => 'Subject Name',
+    cell: info => info.getValue(),
+    
+  }),
+  
+  columnHelper.accessor('grade', {
+    header: () => 'Grade',
+    cell: info =>info.getValue(),
+    
+    
+  }),
+
+  
+  
+  
+columnHelper.display({
+    id: 'actions',
+    header: () => 'Actions',
+     cell: (props) =><div className='flex gap-3'>
+      <button onClick={()=>handleDeleteCourse(props.row.original._id)}  className={`bg-[#ee2737]  text-white flex justify-center items-center py-1 px-2 rounded-[10px]`}>Delete</button>
+      </div>,
+}),
+
+
+
+],[])
+
+
+
+if(loading){
+  return <PulseLoading />
+} 
+if(showerror){
+  return null
+}
+  return (
+   
+    
+     
+     
+      <div className='p-4 w-full font-Space'>
+        
+       
+      <div className=" w-full md:px-6 font-Montserrat " >
+        </div>
+        <div className='w-full font-Space  flex  items-center justify-end px-4'>
+            <button  onClick={toggleModal} className=' text-white bg-[#1976d2] px-2 py-2 rounded-[10px]' >
+                    +Add Course
+            </button>
+
+        </div>
+        
+   
+    
+       
+
+       <AppTable 
+       data={courses || []}
+       columns={courseColumn}
+        enableGlobalFilter={false}
+        showClientPagination={true}
+
+        />
+          
+         
+      
+       
+      <AddCourse setting={setting} open={open} toggleModal={toggleModal} selectedCourse={selectedCourse}  gradeOptions={gradeOptions} getCourses={getCourses} />
+
+      
+        </div>
+    
+  )
+}
+
+export default GradeCourses

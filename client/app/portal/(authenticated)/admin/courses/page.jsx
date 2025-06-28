@@ -267,12 +267,7 @@ if(showerror){
         />
           
          
-        
-
-        
-       
-       
-        {/* <CustomPagination /> */}
+      
        
       <AddCourse setting={setting} open={open} toggleModal={toggleModal} selectedCourse={selectedCourse}  gradeOptions={gradeOptions} getCourses={getCourses} />
 
