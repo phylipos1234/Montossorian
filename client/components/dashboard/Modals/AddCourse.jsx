@@ -82,6 +82,10 @@ export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCo
 
   const onSubmit = async(data) => {
     console.log("data", data);
+    const payload= {
+      name: data.name,
+      grade: selectedGrade,
+    }
     // return;
     try {
         toggleModal()
@@ -99,7 +103,7 @@ export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCo
             });
 
 
-            const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/courses/add-course`, data,{
+            const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/courses/add-course`, payload,{
                 withCredentials: true,
                 
             });
@@ -153,29 +157,7 @@ export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCo
             </div>
           </div>
 
-          {/* second */}
-          <div className=" ">
-            <h1 className=" text-[14px] sm:text-[18px] font-Poppins mb-3 ">
-              Grade
-            </h1>
-            <div className="flex-1  flex  flex-col sm:flex-row justify-between items-center gap-4 mt-3 w-full">
-              <FormControl sx={{ m: 1, width: "100%" }}>
-                <InputLabel id="demo-multiple-name-label">Grade</InputLabel>
-                <Select
-                  labelId="demo-multiple-name-label"
-                  id="demo-multiple-name"
-                  {...register("grade")}
-                  input={<OutlinedInput label="Grade" />}
-                >
-                  {gradeOptions.map((grade) => (
-                    <MenuItem key={grade} value={grade}>
-                      {grade}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </div>
-          </div>
+          
 
           <div className="flex flex-row items-center justify-center gap-2 mt-5">
             <button

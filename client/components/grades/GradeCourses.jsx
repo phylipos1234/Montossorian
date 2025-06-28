@@ -21,7 +21,7 @@ const grades=[
 ]
 
 
-function GradeCourses() {
+function GradeCourses({gradeSelected}) {
 
     const {
         user,
@@ -34,7 +34,7 @@ function GradeCourses() {
    
     const [open, setOpen] = React.useState(false);
     const [open1, setOpen1] = React.useState(false);
-  const [gradeSelected,setGradeSelected]=useState('kg-1')
+  // const [gradeSelected,setGradeSelected]=useState('kg-1')
   const [selectedCourse,setSelectedCourse]=useState(null)
   const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
   const [courses, setCourses] = React.useState([]);
@@ -199,7 +199,7 @@ if(showerror){
        data={courses || []}
        columns={courseColumn}
         enableGlobalFilter={false}
-        showClientPagination={true}
+        showClientPagination={false}
 
         />
           

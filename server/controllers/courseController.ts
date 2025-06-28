@@ -268,10 +268,14 @@ export const addGrade= asyncError(
 export const getAllGrades= asyncError(
   async (req: Request, res: Response): Promise<void> => {
    
-     const {year}=req.query
+    //  const {year}=req.query
+     const {currentYear}=await accessSettings()
 
     try {
-        const results = await Grade.find({year}).populate('courses').exec()
+      const results = await Grade.find({ year:currentYear })
+      .populate('courses')
+      .populate('categories')
+      .exec();
 
 
             res.status(201).json({
@@ -291,8 +295,7 @@ export const getSingleGrade= asyncError(
    
      const {grade}=req.params
      const {currentYear}=await accessSettings()
-     console.log('current year is',currentYear)
-     console.log('grade is',grade)
+     
 
     try {
         const results = await Grade.findOne({year:currentYear,grade}).populate('courses').exec()
@@ -310,6 +313,29 @@ export const getSingleGrade= asyncError(
 }
 )
 
+
+export const getGradeById= asyncError(
+  async (req: Request, res: Response): Promise<void> => {
+   
+     const {id}=req.params
+    
+
+    try {
+        const results = await Grade.findById(id).populate('courses')
+        .populate('categories')
+        .exec();
+
+            res.status(201).json({
+              status: 'success',
+              data: results
+            })
+         
+    } catch (error) {
+        console.error('Error getting single grade:', error);
+        throw error;
+    }
+}
+)
 
 
 

@@ -20,7 +20,7 @@ const grades=[
   'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
 ]
 
-function GradeAssesments() {
+function GradeAssesments({selectedGrade}) {
 
     const {
         user,
@@ -31,8 +31,7 @@ function GradeAssesments() {
     const [showerror,setShowerror]=useState(false);
    
     const [open, setOpen] = React.useState(false);
-  const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?'kg-1':user.adminGrades[0])
-  const [gradeOptions, setGradeOptions] = React.useState(user.role==='superAdmin'?grades:user.adminGrades);
+  // const [selectedGrade,setSelectedGrade]=useState(user.role=='superAdmin'?'kg-1':user.adminGrades[0])
   const [assessmentCategories, setAssessmentCategories] = React.useState([])
   const [selectedCategory,setselectedCategory]=useState(null);
   const [totalPercentage,setTotalPercentage]=useState(0);

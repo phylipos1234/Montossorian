@@ -45,7 +45,7 @@ const filterGradeOptions = (grades,adminGrades)=>{
 
 const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
-function GradeStudents() {
+function GradeStudents({gradeSelected}) {
 
   const {
     user,
@@ -58,7 +58,7 @@ function GradeStudents() {
   
     const [loading,setLoading]=useState(true);
     const [showerror,setShowerror]=useState(false);
-    const [gradeSelected,setGradeSelected]=useState(null);
+    // const [gradeSelected,setGradeSelected]=useState(null);
     const [sectionSelected,setSectionSelected]=useState('A');
     const [open, setOpen] = React.useState(false);
     const [selectedStudent,setSelectedStudent]=useState(null)
@@ -104,7 +104,7 @@ function GradeStudents() {
         const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
       
         setGradeOptions(filteredGrades);
-        setGradeSelected(filteredGrades[0].grade)
+        // setGradeSelected(filteredGrades[0].grade)
        
         
       } catch (error) {
@@ -279,10 +279,7 @@ columnHelper.display({
 
 ],[])
 
-const handleChange =(e)=>{
-  setGradeSelected(e.target.value)
 
-}
 
 
 const handleSectionChange =(e)=>{
@@ -338,7 +335,7 @@ if(showerror){
     
      
      
-      <div className='p-4'>
+      <div className=''>
         
        
       <div className=" w-full md:px-6 font-Montserrat " >
@@ -385,7 +382,7 @@ if(showerror){
         data={students || []}
         columns={studentColumns}
         enableGlobalFilter={true}
-        showClientPagination={true}
+        showClientPagination={false}
         filters={<Filters />}
         />
 

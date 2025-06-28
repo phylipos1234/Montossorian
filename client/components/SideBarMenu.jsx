@@ -68,20 +68,20 @@ const menuItems = [
     roles: ['superAdmin', 'admin'],
     tab: 'courses'
   },
-  {
-    path: '/portal/admin/courses',
-    text: 'Courses',
-    icon: <ImportContactsIcon width={20} height={20} />,
-    roles: ['superAdmin', 'admin'],
-    tab: 'courses'
-  },
-  {
-    path: '/portal/admin/assessments',
-    text: 'Assessments',
-    icon: <AssessmentIcon width={20} height={20} />,
-    roles: ['superAdmin', 'admin'],
-    tab: 'assessments'
-  },
+  // {
+  //   path: '/portal/admin/courses',
+  //   text: 'Courses',
+  //   icon: <ImportContactsIcon width={20} height={20} />,
+  //   roles: ['superAdmin', 'admin'],
+  //   tab: 'courses'
+  // },
+  // {
+  //   path: '/portal/admin/assessments',
+  //   text: 'Assessments',
+  //   icon: <AssessmentIcon width={20} height={20} />,
+  //   roles: ['superAdmin', 'admin'],
+  //   tab: 'assessments'
+  // },
   {
     path: '/portal/admin/roster',
     text: 'Roster',

@@ -2,79 +2,83 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search,
-  Users,
-  BookOpen,
-  GraduationCap,
   Gauge,
-  ChevronRight,
   Home,
 } from "lucide-react";
 import {
-  Card,
-  CardHeader,
   CardTitle,
-  CardContent,
-  CardFooter,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import GradeCard from "@/components/grades/GradeCard";
+import axios from "axios";
+import { usePortal } from '@/context/PortalContext'
+import LoadingScreen from "@/components/LoadingScreen";
+
+
+const filterGradeOptions = (grades,adminGrades)=>{
+  const result  = grades.filter(item=>adminGrades.includes(item.grade))
+  return result
+}
 
 const AllGradesDashboard = () => {
   const router = useRouter();
   const [grades, setGrades] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading,setIsLoading]=useState(true);
+  const [error,setError]=useState(false);
 
-  // Simulated data (replace with your actual API call)
+  const {
+      user,
+      settings,
+    } = usePortal()
+
+  const getGradeOptions = async () => {
+    const orderedGrades=[
+      'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
+    ]
+
+    try {
+    
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades`,{
+        withCredentials:true
+      });
+
+      const data = response.data.data;
+      const gradesD = data.sort((a, b) => {
+        const indexA = orderedGrades.indexOf(a.grade);
+        const indexB = orderedGrades.indexOf(b.grade);
+        return indexA - indexB;
+      });
+     
+      const filteredGrades =  user.role === 'admin'?filterGradeOptions(gradesD,user.adminGrades):gradesD
+    
+      setGrades(filteredGrades);
+      setIsLoading(false);
+     
+      
+    } catch (error) {
+      setIsLoading(false);
+      setError(true);
+      
+    }
+  };
+
   useEffect(() => {
-    const sampleGrades = [
-      {
-        id: "1",
-        name: "Kindergarten",
-        level: "KG-1",
-        studentCount: 24,
-        homeroomTeacher: "Sarah Johnson",
-        courses: 4,
-        averageScore: undefined,
-        attendanceRate: undefined,
-        color: "bg-blue-100 text-blue-800",
-      },
-      {
-        id: "2",
-        name: "Grade 1",
-        level: "G1",
-        studentCount: 28,
-        homeroomTeacher: "David Kim",
-        courses: 5,
-        averageScore: 82,
-        attendanceRate: 96,
-        color: "bg-green-100 text-green-800",
-      },
-      {
-        id: "3",
-        name: "Grade 2",
-        level: "G2",
-        studentCount: 32,
-        homeroomTeacher: "Lisa Wong",
-        courses: 6,
-        averageScore: 85,
-        attendanceRate: 95,
-        color: "bg-purple-100 text-purple-800",
-      },
-    ];
-    setGrades(sampleGrades);
+    getGradeOptions();
   }, []);
 
-  const filteredGrades = grades.filter((grade) =>
-    grade.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    grade.level.toLowerCase().includes(searchTerm.toLowerCase())
+ 
+if(isLoading){
+  return (
+    <LoadingScreen />
   );
-
-  const handleGradeSelect = (grade) => {
-    router.push(`/grades/${grade.id}`);
-  };
+}
+if(error){
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <div className="text-red-500">Error fetching grades. Please try again later.</div>
+    </div>
+  );
+}
+ 
 
   return (
     <div className="space-y-6 p-4">
@@ -93,17 +97,17 @@ const AllGradesDashboard = () => {
 
       {/* Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {filteredGrades.map((grade) => (
+      {grades.map((grade) => (
   <GradeCard
     key={grade.id}
     grade={grade}
-    onClick={() => router.push(`grades/${grade.id}`)}
+    onClick={() => router.push(`grades/${grade._id}`)}
   />
 ))}
       </div>
 
       {/* Empty State */}
-      {filteredGrades.length === 0 && (
+      {grades.length === 0 && (
         <div className="flex flex-col items-center justify-center py-16 space-y-4 text-center">
           <Gauge className="h-12 w-12 text-gray-400" />
           <h3 className="text-xl font-semibold">No grades found</h3>

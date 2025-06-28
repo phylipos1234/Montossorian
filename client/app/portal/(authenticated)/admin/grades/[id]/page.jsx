@@ -1,164 +1,196 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
   BookOpen,
   Users,
   UserPlus,
   Home,
+  ChevronLeft,
+  ClipboardList,
+  Bookmark,
+  User,
+  Settings,
+  FileText
 } from "lucide-react";
-
-
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-
 import GradeDetailsCard from "@/components/grades/GradeDetailCard";
 import GradeAssesments from "@/components/grades/GradeAssesments";
 import GradeStudents from "@/components/grades/GradeStudents";
 import GradeCourses from "@/components/grades/GradeCourses";
 import { CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import axios from "axios";
+import LoadingScreen from "@/components/LoadingScreen";
 
-const GradesDashboard = () => {
+const GradesDashboard = ({ params }) => {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("assesments");
-  const [grades, setGrades] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isAddGradeOpen, setIsAddGradeOpen] = useState(false);
-  const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
-  const [selectedGrade, setSelectedGrade] = useState( {
-    name: "Grade 2",
-    level: "G2",
-    passingScore: 75,
-    homeroomTeacher: "Lisa Wong",
-    studentCount: 32,
-    averageScore: 85.5,
-    promotionRate: 92,
-    topCourse: "Mathematics",
-    topCourseScore: 91.2,
-    assessments: [
-      { id: "1", name: "Midterm", weight: 40 },
-      { id: "2", name: "Final", weight: 60 },
-    ],
-    courses: [
-        { id: "c1", name: "Basic Math", teacher: "Michael Chen" },
-        { id: "c2", name: "Language Arts", teacher: "Emily Rodriguez" },
-      ],
-  });
+  const [activeTab, setActiveTab] = useState("assessments");
+  const [selectedGrade, setSelectedGrade] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  // Sample data - replace with your API calls
-  useEffect(() => {
-    // Fetch grades data
-    const sampleGrades = [
-      {
-        id: "1",
-        name: "Kindergarten",
-        level: "KG-1",
-        passingScore: 70,
-        studentCount: 24,
-        homeroomTeacher: "Sarah Johnson",
-        courses: [
-          { id: "c1", name: "Basic Math", teacher: "Michael Chen" },
-          { id: "c2", name: "Language Arts", teacher: "Emily Rodriguez" },
-        ],
-        assessments: [
-          { id: "a1", name: "Midterm Exam", weight: 30 },
-          { id: "a2", name: "Final Exam", weight: 40 },
-        ],
-      },
-      {
-        id: "2",
-        name: "Grade 1",
-        level: "G1",
-        passingScore: 75,
-        studentCount: 28,
-        homeroomTeacher: "David Kim",
-        courses: [
-          { id: "c3", name: "Mathematics", teacher: "Michael Chen" },
-          { id: "c4", name: "English", teacher: "Lisa Wong" },
-        ],
-        assessments: [
-          { id: "a3", name: "Quarterly Test", weight: 25 },
-          { id: "a4", name: "Final Project", weight: 35 },
-        ],
-      },
-    ];
-    setGrades(sampleGrades);
-  }, []);
+  const { id } = use(params);
 
-  const filteredGrades = grades.filter((grade) =>
-    grade.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    grade.level.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const handleGradeSelect = (grade) => {
-    setSelectedGrade(grade);
-    setActiveTab("details");
+  const getGradeDetails = async () => {
+    try {
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades/grade/${id}`, {
+        withCredentials: true
+      });
+      const data = response.data.data;
+      setSelectedGrade(data);
+      setIsLoading(false);
+    } catch (error) {
+      setIsLoading(false);
+      setError(true);
+    }
   };
 
+  useEffect(() => {
+    getGradeDetails();
+  }, []);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-red-500">Error fetching grades. Please try again later.</div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-         <div className="flex flex-col space-y-2">
-          <div className="flex items-center gap-2">
-            <Home className="h-6 w-6 text-blue-600" />
-            <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
-            Grades Management
+    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+      {/* Header with Back Navigation */}
+      <div className="flex flex-col space-y-4 mb-6">
+        <div className="flex items-center justify-between">
+          <Button 
+            variant="ghost" 
+            onClick={() => router.push('/portal/admin/grades')}
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
+          >
+            <ChevronLeft className="h-5 w-5" />
+            <span>Back to Grades</span>
+          </Button>
+          
+          <Badge variant="outline" className="px-3 py-1 text-sm">
+            {selectedGrade?.grade?.level || 'Grade Level'}
+          </Badge>
+        </div>
+
+        <div className="flex flex-col space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-blue-50">
+              <Home className="h-6 w-6 text-blue-600" />
+            </div>
+            <CardTitle className="text-2xl md:text-3xl font-bold text-gray-800">
+              {selectedGrade?.grade?.name || 'Grade Details'}
             </CardTitle>
           </div>
-          <p className="text-sm text-gray-500">
-            Manage and view gades
+          <p className="text-sm text-gray-500 ml-[52px]">
+            Manage assessments, courses, and students for this grade
           </p>
         </div>
-     
+      </div>
 
-      <GradeDetailsCard
-  grade={selectedGrade}
-  onEdit={() => console.log("Edit Grade")}
-  onAddAssessment={() => console.log("Add Assessment")}
-  readOnly={false}
-/>
+      {/* Grade Summary Card */}
+      <div className="mb-6">
+        <GradeDetailsCard
+          grade={selectedGrade}
+          onEdit={() => console.log("Edit Grade")}
+          onAddAssessment={() => console.log("Add Assessment")}
+          readOnly={false}
+        />
+      </div>
 
-
-      {/* Main Content */}
-      <main className=" px-4 py-6 sm:px-6 lg:px-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+      {/* Main Content with Enhanced Tabs */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="w-full grid grid-cols-3 h-14 bg-gray-50 rounded-none border-b">
+            <TabsTrigger 
+              value="assessments"
+              className="flex-col h-full py-2 data-[state=active]:shadow-none"
+            >
+              <div className={`flex items-center gap-2 ${activeTab === 'assessments' ? 'text-blue-600' : 'text-gray-500'}`}>
+                <ClipboardList className="h-5 w-5" />
+                <span>Assessments</span>
+              </div>
+              {activeTab === 'assessments' && (
+                <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
+              )}
+            </TabsTrigger>
             
-            <TabsTrigger value="assesments" >
-              <BookOpen className="h-4 w-4 mr-2" />
-              Assesments
+            <TabsTrigger 
+              value="courses"
+              className="flex-col h-full py-2 data-[state=active]:shadow-none"
+            >
+              <div className={`flex items-center gap-2 ${activeTab === 'courses' ? 'text-blue-600' : 'text-gray-500'}`}>
+                <Bookmark className="h-5 w-5" />
+                <span>Courses</span>
+              </div>
+              {activeTab === 'courses' && (
+                <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
+              )}
             </TabsTrigger>
-            <TabsTrigger value="courses" >
-              <UserPlus className="h-4 w-4 mr-2" />
-              Courses
+            
+            <TabsTrigger 
+              value="students"
+              className="flex-col h-full py-2 data-[state=active]:shadow-none"
+            >
+              <div className={`flex items-center gap-2 ${activeTab === 'students' ? 'text-blue-600' : 'text-gray-500'}`}>
+                <User className="h-5 w-5" />
+                <span>Students</span>
+              </div>
+              {activeTab === 'students' && (
+                <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
+              )}
             </TabsTrigger>
-            <TabsTrigger value="students" >
-              <Users className="h-4 w-4 mr-2" />
-              Students
-            </TabsTrigger>
-           
+            
+            {/* <TabsTrigger 
+              value="settings"
+              className="flex-col h-full py-2 data-[state=active]:shadow-none"
+            >
+              <div className={`flex items-center gap-2 ${activeTab === 'settings' ? 'text-blue-600' : 'text-gray-500'}`}>
+                <Settings className="h-5 w-5" />
+                <span>Settings</span>
+              </div>
+              {activeTab === 'settings' && (
+                <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
+              )}
+            </TabsTrigger> */}
           </TabsList>
 
-        
+          {/* Tab Contents */}
+          <div className="p-4 md:p-6">
+            <TabsContent value="assessments">
+              <GradeAssesments selectedGrade={selectedGrade?.grade} />
+            </TabsContent>
+            
+            <TabsContent value="courses">
+              <GradeCourses gradeSelected={selectedGrade?.grade} />
+            </TabsContent>
 
-          <TabsContent value="assesments">
-            <GradeAssesments />
-          </TabsContent>
-         
-          <TabsContent value="courses">
-            <GradeCourses />
-          </TabsContent>
-
-          {/* Students Tab */}
-          <TabsContent value="students">
-            <GradeStudents />
-          </TabsContent>
-        
-
-         
+            <TabsContent value="students">
+              <GradeStudents gradeSelected={selectedGrade?.grade} />
+            </TabsContent>
+            
+            <TabsContent value="settings">
+              <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                <FileText className="h-12 w-12 text-gray-400" />
+                <h3 className="text-lg font-medium">Grade Settings</h3>
+                <p className="text-sm text-gray-500">Configure grade-level settings and requirements</p>
+                <Button variant="outline">
+                  Configure Settings
+                </Button>
+              </div>
+            </TabsContent>
+          </div>
         </Tabs>
-      </main>
+      </div>
     </div>
   );
 };
