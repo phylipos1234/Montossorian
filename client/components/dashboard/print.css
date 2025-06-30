@@ -4,12 +4,40 @@
     display: none;
   }
 
+  tr {
+    page-break-inside: avoid; /* Prevent page breaks inside table rows */
+    break-inside: avoid; /* For browsers that support the break-inside property */
+    page-break-after: auto; /* Allow page breaks after rows */
+    break-after: auto; /* For browsers that support the break-after property */
+   
+  } 
+
 /* print.css */
 @media print {
     body {
       -webkit-print-color-adjust: exact; 
       color-adjust: exact; 
     }
+   
+    tr {
+      page-break-inside: avoid; /* Prevent page breaks inside table rows */
+      break-inside: avoid; /* For browsers that support the break-inside property */
+      page-break-after: auto; /* Allow page breaks after rows */
+      break-after: auto; /* For browsers that support the break-after property */
+     
+    } 
+   
+     td {
+      padding-top: 4px !important ;
+      padding-bottom: 4px !important;
+    }
+    th {
+      max-width: 100px !important;
+      font-size: 12px !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+ 
   
     .print-container {
       padding: 20px;
@@ -27,7 +55,13 @@
     .printonly {
       display: block;
     }
-  
+  .row {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+  }
     /* Add more print-specific styles as needed */
   }
 
+
+ 

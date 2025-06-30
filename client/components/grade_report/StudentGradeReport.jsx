@@ -73,11 +73,33 @@ const [rank,setRank]=useState(null);
 
 
 const contentRef = useRef();
-const reactToPrintFn = useReactToPrint({ contentRef })
+const reactToPrintFn = useReactToPrint({
+  contentRef: contentRef,
+  pageStyle: `
+    @page {
+      size: A4;
+      margin: 5mm 5mm;
+    }
+    @media print {
+      body {
+        -webkit-print-color-adjust: exact;
+      }
+      .page-break {
+        page-break-after: always;
+        margin-bottom: 0;
+      }
+      .printonly {
+        display: block !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  `,
+  documentTitle: ` Grade Report`,
+});
 
-const handlePrint = () => {
-window.print();
-};
+
 
 
 const getCourses = async () => {
@@ -158,6 +180,7 @@ setYear(e.target.value)
 
 
 
+
 useEffect(()=>{
 getCourses()
 
@@ -183,38 +206,52 @@ return null
 
 
   return (
-    <div className="space-y-6">
-          <Card className="border-0 shadow-sm">
-            <CardHeader>
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                  <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800">
-                    Grade Report
-                  </CardTitle>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Academic performance overview
-                  </p>
-                </div>
-                
-                {rank && (
-                  <div className="w-full md:w-auto">
-                    <Select value={year} onValueChange={handleYearChange}>
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select year" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {rank.enrollmentYears.map((item, index) => (
-                          <SelectItem key={index} value={item}>
-                            {item}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-              </div>
+    <div ref={contentRef} className="space-y-2">
+    <Card className="border-0 shadow-sm p-0">
+      {/* Print-only school header (first page) */}
+      <div className="printonly hidden">
+        <div className="flex flex-col items-center justify-center py-8">
+          <img 
+            src="/logo.svg"
+            alt="School Logo" 
+            className="h-24 w-24 mb-4"
+          />
+          <h1 className="text-2xl font-bold text-center">Montossorian School</h1>
+          <h2 className="text-xl text-center mt-2">Official Grade Report</h2>
+        </div>
+      </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+      {/* Screen view header */}
+      <CardHeader>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <CardTitle className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800 no-print">
+              Grade Report
+            </CardTitle>
+            <p className="text-sm text-gray-500 mt-1 no-print">
+              Academic performance overview
+            </p>
+          </div>
+          
+          {rank && (
+            <div className="no-print w-full md:w-auto">
+              <Select value={year} onValueChange={handleYearChange}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select year" />
+                </SelectTrigger>
+                <SelectContent>
+                  {rank.enrollmentYears.map((item, index) => (
+                    <SelectItem key={index} value={item}>
+                      {item}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+
+        <div className=" no-print grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-blue-600">
                     <User className="h-5 w-5" />
@@ -257,38 +294,94 @@ return null
                     <p className="text-sm">
                       <span className="font-medium">Year:</span> {settings.calendarYear}
                     </p>
+                   
+                  </div>
+                </div>
+
+
+                </div>
+
+                {/* print student information */}
+                <div className="  printonly row hidden ">
+                <div className="">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <User className="h-5 w-5" />
+                    <span className="font-medium">Student Information</span>
+                  </div>
+                  <div className="space-y-1 pl-7">
                     <p className="text-sm">
-                      <span className="font-medium">Semester:</span> {settings.semester}
+                      <span className="font-medium">Name:</span> {user.firstName} {user.middleName}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Gender:</span> {user.gender}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Age:</span> {user.age}
                     </p>
                   </div>
                 </div>
-              </div>
-            </CardHeader>
 
-            <CardContent className="space-y-6">
-              <div className="rounded-lg border overflow-hidden">
-                <ResultTable findCourseResult={findCourseResult} courses={courses} student={student} rank={rank} />
-              </div>
+                <div className="">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <School className="h-5 w-5" />
+                    <span className="font-medium">Academic Details</span>
+                  </div>
+                  <div className="space-y-1 pl-7">
+                    <p className="text-sm">
+                      <span className="font-medium">Grade:</span> {user.grade}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Section:</span> {user.section}
+                    </p>
+                  </div>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <HomeRoomRemarks remarks={{
-                  firstSemester: student?.firstSemester?.remark,
-                  secondSemester: student?.secondSemester?.remark
-                }} />
-              </div>
-            </CardContent>
+                <div className="">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <Calendar className="h-5 w-5" />
+                    <span className="font-medium">Academic Period</span>
+                  </div>
+                  <div className="space-y-1 pl-7">
+                    <p className="text-sm">
+                      <span className="font-medium">Year:</span> {settings.calendarYear}
+                    </p>
+                   
+                  </div>
+                </div>
 
-            <CardFooter className="flex justify-end">
-              <Button 
-                onClick={reactToPrintFn}
-                className="gap-2 bg-gradient-to-r text-white d from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
-              >
-                <Printer className="h-4 w-4" />
-                Print Report
-              </Button>
-            </CardFooter>
-          </Card>
+
+                </div>
+      </CardHeader>
+
+      {/* Report table (second page in print) */}
+      <CardContent className="space-y-6">
+        <div className="rounded-lg border overflow-hidden">
+          <ResultTable findCourseResult={findCourseResult} courses={courses} student={student} rank={rank} />
         </div>
+        <div className=" printonly break-after-page"></div> 
+
+        {/* Teacher remarks (third page in print) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <HomeRoomRemarks remarks={{
+            firstSemester: student?.firstSemester?.remark,
+            secondSemester: student?.secondSemester?.remark
+          }} />
+        </div>
+      </CardContent>
+
+      <CardFooter className="flex justify-end no-print">
+        <Button 
+          onClick={reactToPrintFn}
+          className="gap-2 bg-gradient-to-r text-white from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+        >
+          <Printer className="h-4 w-4" />
+          Print Report
+        </Button>
+      </CardFooter>
+    </Card>
+
+    
+  </div>
   )
 }
 

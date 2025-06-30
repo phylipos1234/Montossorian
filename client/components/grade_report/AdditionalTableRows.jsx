@@ -42,16 +42,16 @@ const AdditionalTableRows = ({ student, rank }) => {
       <>
         {rows.map((row, index) => (
           <tr key={index} className="bg-gray-50">
-            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+            <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
               {row.label}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
+            <td className="px-6 py-3 whitespace-nowrap text-sm text-center text-gray-500">
               {row.firstValue}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
+            <td className="px-6 py-3 whitespace-nowrap text-sm text-center text-gray-500">
               {row.secondValue}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
+            <td className="px-6 py-3 whitespace-nowrap text-sm text-center text-gray-500">
               {row.averageValue}
             </td>
           </tr>
