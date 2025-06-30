@@ -17,7 +17,6 @@ function StudentSemesterReport({user}) {
             
             } = usePortal()
 
-                  console.log("The user in student semester report: ",user)
             
    
     const [loading,setLoading]=useState(false);

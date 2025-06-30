@@ -133,7 +133,6 @@ const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/${
  withCredentials:true
 });
 
-console.log("filteredGrade stdent rank: ",response.data.data) 
 setRank(response.data.data)
 
 
