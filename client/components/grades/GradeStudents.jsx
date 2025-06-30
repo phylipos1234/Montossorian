@@ -254,7 +254,7 @@ columnHelper.display({
     id: 'action',
     header: () => 'Actions',
      cell: (props) => <div className='flex items-center gap-2'>
-      <button onClick={()=>{toggleModal1(props.row.original)}}>
+      <button onClick={()=>{router.push(`/portal/admin/students/${props.row.original._id}`)}} className='flex items-center justify-center bg-[#E0E0E0] text-black px-3 py-1 rounded-[12px] '>
 
       <VisibilityOutlinedIcon className='' />
       </button>

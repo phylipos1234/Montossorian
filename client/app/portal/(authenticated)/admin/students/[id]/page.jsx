@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import axios from "axios";
 import LoadingScreen from "@/components/LoadingScreen";
+import StudentSemesterReport from "@/components/grade_report/StudentSemesterReport";
 
 const StudentDetailsPage = ({ params }) => {
   const router = useRouter();
@@ -31,15 +32,17 @@ const StudentDetailsPage = ({ params }) => {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/${id}`, {
         withCredentials: true
       });
-      const data = response.data.data;
-      setSelectedGrade(data);
+      const data = response.data;
+      console.log("the student data: ", data);
+      setStudent(data);
       setIsLoading(false);
     } catch (error) {
-      setIsLoading(false);
-      setError(true);
+      // setIsLoading(false);
+      // setError(true);
     }
   };
 
+  console.log("the student in details page: ", student);
   useEffect(() => {
     getStudentDetails();
   }, []);
@@ -71,7 +74,7 @@ const StudentDetailsPage = ({ params }) => {
           </Button>
           
           <Badge variant="outline" className="px-3 py-1 text-sm">
-            {selectedGrade?.grade?.level || 'Grade Level'}
+            {/* {selectedGrade?.grade?.level || 'Grade Level'} */}
           </Badge>
         </div>
 
@@ -81,24 +84,16 @@ const StudentDetailsPage = ({ params }) => {
               <Home className="h-6 w-6 text-blue-600" />
             </div>
             <CardTitle className="text-2xl md:text-3xl font-bold text-gray-800">
-              {selectedGrade?.grade?.name || 'Grade Details'}
+              {/* {selectedGrade?.grade?.name || 'Grade Details'} */}
             </CardTitle>
           </div>
           <p className="text-sm text-gray-500 ml-[52px]">
-            Manage assessments, courses, and students for this grade
+            Manage  students for this grade
           </p>
         </div>
       </div>
 
-      {/* Grade Summary Card */}
-      <div className="mb-6">
-        {/* <GradeDetailsCard
-          grade={selectedGrade}
-          onEdit={() => console.log("Edit Grade")}
-          onAddAssessment={() => console.log("Add Assessment")}
-          readOnly={false}
-        /> */}
-      </div>
+    
 
       {/* Main Content with Enhanced Tabs */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -118,14 +113,14 @@ const StudentDetailsPage = ({ params }) => {
             </TabsTrigger>
             
             <TabsTrigger 
-              value="courses"
+              value="semester-assessement"
               className="flex-col h-full py-2 data-[state=active]:shadow-none"
             >
-              <div className={`flex items-center gap-2 ${activeTab === 'courses' ? 'text-blue-600' : 'text-gray-500'}`}>
+              <div className={`flex items-center gap-2 ${activeTab === 'semester-assessement' ? 'text-blue-600' : 'text-gray-500'}`}>
                 <Bookmark className="h-5 w-5" />
-                <span>Courses</span>
+                <span>Semester Assessement</span>
               </div>
-              {activeTab === 'courses' && (
+              {activeTab === 'semester-assessement' && (
                 <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
               )}
             </TabsTrigger>
@@ -134,9 +129,9 @@ const StudentDetailsPage = ({ params }) => {
               value="students"
               className="flex-col h-full py-2 data-[state=active]:shadow-none"
             >
-              <div className={`flex items-center gap-2 ${activeTab === 'students' ? 'text-blue-600' : 'text-gray-500'}`}>
+              <div className={`flex items-center gap-2 ${activeTab === 'profile' ? 'text-blue-600' : 'text-gray-500'}`}>
                 <User className="h-5 w-5" />
-                <span>Students</span>
+                <span>Student Profile</span>
               </div>
               {activeTab === 'students' && (
                 <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
@@ -148,12 +143,12 @@ const StudentDetailsPage = ({ params }) => {
 
           {/* Tab Contents */}
           <div className="p-4 md:p-6">
-            <TabsContent value="assessments">
-              <StudentGradeReport selectedGrade={selectedGrade?.grade} />
+            <TabsContent value="grade-report">
+              <StudentGradeReport user={student} />
             </TabsContent>
             
-            <TabsContent value="courses">
-              {/* <GradeCourses gradeSelected={selectedGrade?.grade} /> */}
+            <TabsContent value="semester-assessement">
+              <StudentSemesterReport user={student} />
             </TabsContent>
 
             <TabsContent value="students">

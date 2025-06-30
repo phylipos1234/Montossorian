@@ -63,6 +63,7 @@ const StudentGradeReport = ({user}) => {
       
       } = usePortal()
 
+
 const [loading,setLoading]=useState(true);
 const [showerror,setShowerror]=useState(false);
 const [student,setStudent]=useState(null);

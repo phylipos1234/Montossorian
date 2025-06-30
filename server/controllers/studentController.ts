@@ -10,6 +10,7 @@ import { sendEmail } from '../utils/emial';
 import { Grade, Enrollment } from '../models/courseModel';
 import AppError from '../utils/appError';
 import Setting from '../models/settingModel';
+import { accessSettings } from '../utils/settings';
 
 
 
@@ -855,8 +856,12 @@ export const modifyStudent = asyncError(
 export const getStudent = asyncError(
   async (req: Request, res: Response) => {
     const studentId=req.params.id
-    const data=req.body
-    const studentData=await Student.findById(studentId)
+    const {currentYear} =await  accessSettings()
+    // const studentData=await Student.findById(studentId)
+    const enrollment = await Enrollment.findOne({ student: studentId,year:currentYear }).select('grade section').populate("student").exec();
+  
+
+    const studentData= {...enrollment.student.toObject(),grade:enrollment.grade,section:enrollment.section,enrollmentId:enrollment._id};
     
     res.status(201).json(studentData)
   }
