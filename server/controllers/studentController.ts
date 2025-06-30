@@ -152,8 +152,7 @@ export const getStudentAnalysis = asyncError(
   async (req: Request, res: Response) => {
    
     const {grade,section,year}=req.query
-    console.log("Yilal")
-    console.log(grade,section,year)
+
     const enrollments= await Enrollment.find({grade,section,year}) .populate({
       path: 'student',
       select: 'firstName middleName lastName birthDate age gender'

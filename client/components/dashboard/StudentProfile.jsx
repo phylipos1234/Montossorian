@@ -2,14 +2,11 @@
 import React, { useState } from 'react'
 import {  Modal} from 'reactstrap';
 import CloseIcon from '@mui/icons-material/Close';
-// import profilePic from '/Images/profile-2.jpg'
-import pp from '../../public/Images/profile-2.jpg'
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 
 
 const StudentProfile = ({open,toggleModal,student}) => {
-    console.log("student in detail modal: ",student)
  const [image, setImage] = useState('/Images/profile-2.jpg');
   return (
     <Modal centered size='xl' isOpen={open} toggleModal={toggleModal} className=" "  >

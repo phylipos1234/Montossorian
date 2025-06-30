@@ -1,19 +1,13 @@
 'use client'
-import React, { useState,useEffect, useMemo, useRef } from 'react'
+import React, { useState,useEffect, useRef } from 'react'
 import axios from 'axios';
-import {
-  createColumnHelper,
- 
-} from '@tanstack/react-table'
 import LoadingScreen from '@/components/LoadingScreen';
-// import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-// import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 import { useReactToPrint } from 'react-to-print';
 import '@/components/dashboard/print.css'
 import { usePortal } from '@/context/PortalContext'
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Printer, BarChart2, Table, Home, ChevronRight } from "lucide-react"
@@ -22,30 +16,6 @@ import { Label } from "@/components/ui/label"
 
 
 
-const columnHelper = createColumnHelper()
-
-
-function getBackgroundColor(status){
-  switch(status){
-      case 'pending':
-          return 'bg-[#FFB169]'
-      case 'approved':
-          return 'bg-[#088DA5]'
-      case 'reejected':
-          return 'bg-[#ff4c4c]'
-      default:
-       return  'bg-[#088DA5]'
-  }
-
-
-}
-
-
-function formatDate (date){
-  const d = new Date(date);
-  return d.toLocaleDateString();
-
-}
 
 
 
@@ -58,34 +28,11 @@ const filterGradeOptions = (grades,adminGrades)=>{
 
 
 
-  const statistics = [
-    {
-      category: 'male',
-      lessThan49: 0,
-      between50And74: 0,
-      between75And100: 0,
-      total: 0,
-    },
-    {
-      category: 'female',
-      lessThan49: 0,
-      between50And74: 0,
-      between75And100: 0,
-      total: 0,
-    },
-    {
-      category: 'total',
-      lessThan49: 0,
-      between50And74: 0,
-      between75And100: 0,
-      total: 0,
-    },
-  ];
+  
   
  
   const calculateStatistics = (enrollments, selectedCourses ) => {
 
-    console.log("calculating ", selectedCourses)
     const statistics = [
       { category: 'male', lessThan49: 0, between50And74: 0, between75And100: 0, total: 0 },
       { category: 'female', lessThan49: 0, between50And74: 0, between75And100: 0, total: 0 },
@@ -193,26 +140,31 @@ function Analysis() {
 
 
 
-
-    const getGradeOptions = async () => {
-      // console.log("getting grades ",setting )
-        try {
-          
-          const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
-            withCredentials:true
-          });
-          const grades = response.data.data;
-          const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
-          setGradeOptions(filteredGrades);
-          setGradeSelected(filteredGrades[0]);
+      const getGradeOptions = async () => {
+        const orderedGrades=[
+        'kg-1','kg-2','kg-3','1','2','3','4','5','6','7','8','9','10','11','12'
+      ]
+      try {
+          setLoading(true);
+        const response = await axios(`${process.env.NEXT_PUBLIC_API_URL}/courses/grades?year=2017`,{
+          withCredentials:true
+        });
+        const data = response.data.data;
+        const grades = data.sort((a, b) => {
+          const indexA = orderedGrades.indexOf(a.grade);
+          const indexB = orderedGrades.indexOf(b.grade);
+          return indexA - indexB;
+        });
+        const filteredGrades =  user.role === 'admin'?filterGradeOptions(grades,user.adminGrades):grades
+     
+        setGradeOptions(filteredGrades);
+        setGradeSelected(filteredGrades[0]);
+        setLoading(false);
+      } catch (error) {
           setLoading(false);
-        } catch (error) {
-
-          console.log("error getting grades: ",error)
-            setLoading(false);
-            setShowerror(true);
-        }
-      };
+          setShowerror(true);
+      }
+    };
   
 
    

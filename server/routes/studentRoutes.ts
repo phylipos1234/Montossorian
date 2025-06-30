@@ -33,7 +33,6 @@ const studentRoute = express.Router()
 
 studentRoute.post('/register',registerStudent)
 studentRoute.get('/',protect,getAllStudents)
-studentRoute.get('/:id',protect,getStudent)
 studentRoute.get('/analysis',protect,getStudentAnalysis)
 studentRoute.get('/:studentId/rank',protect,getStudentRank)
 studentRoute.get('/:enrollmentId/semsesterAssessment',protect,getStudentsSemesterAssessment)
@@ -43,6 +42,7 @@ studentRoute.post('/roster',protect,getStudentResults)
 studentRoute.get('/sections/assessment',protect,fetchStudentsAssessment)
 studentRoute.get('/sections/result',protect,getSectionStudents)
 studentRoute.put('/enrollment/:enrollmentId/promote',protect,promoteStudent)
+studentRoute.get('/:id',protect,getStudent)
 studentRoute.put('/:id',protect,modifyStudent)
 
 export default studentRoute

@@ -13,19 +13,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StudentGradeReport from '@/components/grade_report/StudentGradeReport';
 import { CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import axios from "axios";
 import LoadingScreen from "@/components/LoadingScreen";
 import StudentSemesterReport from "@/components/grade_report/StudentSemesterReport";
+import StudentProfileInfo from "@/components/grade_report/StudentProfileInfo";
+import { useMediaQuery } from "react-responsive";
 
 const StudentDetailsPage = ({ params }) => {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("grade-report");
+  const [activeTab, setActiveTab] = useState("profile");
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const { id } = use(params);
+
+  const isMobile = useMediaQuery({ maxWidth: 640 })
 
   const getStudentDetails = async () => {
     try {
@@ -42,7 +45,6 @@ const StudentDetailsPage = ({ params }) => {
     }
   };
 
-  console.log("the student in details page: ", student);
   useEffect(() => {
     getStudentDetails();
   }, []);
@@ -66,17 +68,28 @@ const StudentDetailsPage = ({ params }) => {
         <div className="flex items-center justify-between">
           <Button 
             variant="ghost" 
-            onClick={() => router.push('/portal/admin/grades')}
+            onClick={() => router.back()}
             className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
           >
             <ChevronLeft className="h-5 w-5" />
             <span>Back to Students</span>
           </Button>
           
-          <Badge variant="outline" className="px-3 py-1 text-sm">
-            {/* {selectedGrade?.grade?.level || 'Grade Level'} */}
-          </Badge>
+        
         </div>
+
+      <div className="flex items-center">
+      
+        <div className="ml-6">
+          <h1 className="text-2xl font-bold ">
+            {student?.firstName} {student?.middleName} {student?.lastName}
+          </h1>
+          <p className=" text-green-800 mt-1">
+            {student?.grade} • Section {student?.section}
+          </p>
+        </div>
+ 
+    </div>
 
         <div className="flex flex-col space-y-2">
           <div className="flex items-center gap-3">
@@ -88,7 +101,7 @@ const StudentDetailsPage = ({ params }) => {
             </CardTitle>
           </div>
           <p className="text-sm text-gray-500 ml-[52px]">
-            Manage  students for this grade
+           Student Profile
           </p>
         </div>
       </div>
@@ -98,14 +111,27 @@ const StudentDetailsPage = ({ params }) => {
       {/* Main Content with Enhanced Tabs */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-3 h-14 bg-gray-50 rounded-none border-b">
+          <TabsList className="w-full grid grid-cols-3 h-14 bg-gray-50 rounded-none border-b overflow-x-auto">
+          <TabsTrigger 
+              value="profile"
+              className="flex-col h-full py-2 data-[state=active]:shadow-none"
+            >
+              <div className={`flex items-center gap-2 ${activeTab === 'profile' ? 'text-blue-600' : 'text-gray-500'}`}>
+                <User className="h-5 w-5" />
+                {!isMobile && <span>Student Profile</span>}
+              </div>
+              {activeTab === 'profile' && (
+                <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
+              )}
+            </TabsTrigger>
+
             <TabsTrigger 
               value="grade-report"
               className="flex-col h-full py-2 data-[state=active]:shadow-none"
             >
               <div className={`flex items-center gap-2 ${activeTab === 'grade-report' ? 'text-blue-600' : 'text-gray-500'}`}>
                 <ClipboardList className="h-5 w-5" />
-                <span>Grade Report</span>
+                {!isMobile && <span>Grade Report</span>}
               </div>
               {activeTab === 'grade-report' && (
                 <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
@@ -118,25 +144,14 @@ const StudentDetailsPage = ({ params }) => {
             >
               <div className={`flex items-center gap-2 ${activeTab === 'semester-assessement' ? 'text-blue-600' : 'text-gray-500'}`}>
                 <Bookmark className="h-5 w-5" />
-                <span>Semester Assessement</span>
+               {!isMobile && <span>Semester Assessement</span>}
               </div>
               {activeTab === 'semester-assessement' && (
                 <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
               )}
             </TabsTrigger>
             
-            <TabsTrigger 
-              value="students"
-              className="flex-col h-full py-2 data-[state=active]:shadow-none"
-            >
-              <div className={`flex items-center gap-2 ${activeTab === 'profile' ? 'text-blue-600' : 'text-gray-500'}`}>
-                <User className="h-5 w-5" />
-                <span>Student Profile</span>
-              </div>
-              {activeTab === 'students' && (
-                <div className="h-1 w-full bg-blue-600 mt-1 rounded-t-full" />
-              )}
-            </TabsTrigger>
+            
             
             
           </TabsList>
@@ -151,8 +166,8 @@ const StudentDetailsPage = ({ params }) => {
               <StudentSemesterReport user={student} />
             </TabsContent>
 
-            <TabsContent value="students">
-              {/* <GradeStudents gradeSelected={selectedGrade?.grade} /> */}
+            <TabsContent value="profile">
+              <StudentProfileInfo student={student} />
             </TabsContent>
             
             <TabsContent value="settings">
