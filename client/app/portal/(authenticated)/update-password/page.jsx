@@ -173,7 +173,7 @@ function ResetPassword() {
             <Button
               type="submit"
               className="w-full py-3 rounded-lg bg-gradient-to-r from-warm-green to-sage text-white font-semibold hover:from-warm-green/90 hover:to-sage/90 transition-all duration-300 shadow-md hover:shadow-lg"
-              disabled={loading || password !== confirmPassword || passwordStrength < 3 || !currentPassword}
+              disabled={loading || password !== confirmPassword || passwordStrength < 1 || !currentPassword}
             >
               {loading ? (
                 <>

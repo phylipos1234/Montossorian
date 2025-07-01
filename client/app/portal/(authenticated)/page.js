@@ -1,21 +1,41 @@
 'use client'
 
 import Image from 'next/image'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {  BookOpen, Users, Award, Settings, Edit, Key, Calendar, Shield } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useRouter } from 'next/navigation'
 import { usePortal } from '@/context/PortalContext'
+import axios from 'axios'
 
 
 
 const Profile = () => {
   const {
-    user:profiledata
+    user
   } = usePortal()
    const router = useRouter()
+
+     const [profiledata, setProfileData] = useState(user)
+
+
+   const getMe = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/users/me`, {
+        withCredentials: true
+      })
+    
+      setProfileData(res.data.data.user)
+    } catch (error) {
+      console.log('error getting user me: ', error)
+    }
+  }
+
+  useEffect(() => {
+    getMe()
+  }, [])
 
   // Role-based styling
   const roleConfig = {
@@ -162,7 +182,7 @@ const Profile = () => {
                       <div>
                         <p className="text-sm text-gray-500 mb-1">Full Name</p>
                         <p className="font-medium">
-                          {profiledata?.firstName} {profiledata?.lastName}
+                          {profiledata?.firstName} {profiledata?.middleName}
                         </p>
                       </div>
                       {profiledata?.role !== "student" && (

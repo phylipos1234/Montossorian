@@ -110,7 +110,9 @@ export default function EditProfile() {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/users/update-user/${profileData._id}`
     try {
       await axios.put(url, profileData)
+      
       toast.success("Profile updated successfully")
+      await getMe()
       router.push('/portal')
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to update profile")
