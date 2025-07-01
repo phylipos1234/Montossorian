@@ -50,7 +50,6 @@ const schema = yup.object().shape({
     .min(2, "Subject name must be at least 2 characters")
     .max(50, "Subject name must be at most 50 characters")
     .required("Subject name is required"),
-  grade: yup.string().required("Grade is required"),
 });
 
 
