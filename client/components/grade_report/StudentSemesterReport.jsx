@@ -7,6 +7,7 @@ import { usePortal } from '@/context/PortalContext'
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
 import { Calendar, Printer, School, User } from 'lucide-react';
 import { Button } from "@/components/ui/button"
+import '@/components/dashboard/print.css'
 
 
 
