@@ -166,7 +166,7 @@ function ResetPassword() {
           <p className="text-sm text-gray-600">
             Back to login?{" "}
             <button 
-              onClick={() => router.push('/login')} 
+              onClick={() => router.push('/portal/login')} 
               className="text-sage font-medium hover:underline"
             >
               Log in
