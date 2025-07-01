@@ -1,5 +1,5 @@
 'use client'
-import React, { useState,useEffect, useMemo } from 'react'
+import React, { useState,useEffect, useMemo, useCallback } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
@@ -116,7 +116,8 @@ function StudentsPage() {
 
     
 
-    const handleChangeAccess = async (id,status)=>{
+    const handleChangeAccess = useCallback( async (id,status)=>{
+      // return
       try {
                swal.fire({
                    title: 'Loading...',
@@ -130,32 +131,34 @@ function StudentsPage() {
                  
                  
                    });
-        const response = await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/students/${id}`,{
+        const response = await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/students/${id}/payment-status`,{
           payment:status
         },{
           withCredentials:true
         });
         swal.close()
         swal.fire("Success", "Payment status changed successfuly.", "success");
+        
        
         getStudents()
       } catch (error) {
        
         swal.fire("Error","something went wrong", "error");
       }
-    }
+    },[gradeSelected]);
 
     useEffect(() => {
       getGradeOptions()
     }, []);
 
-    const getStudents = async ()=>{
+    const getStudents = useCallback( async ()=>{
         axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/grade/section?grade=${gradeSelected}&section=${sectionSelected}`,{
             
             withCredentials:true
         })
              
         .then((response) => {
+          console.log("response before before",response.data);
             const enrollments = response.data.data || []
            const students = enrollments.map(enrollment=>{
             return {
@@ -178,7 +181,7 @@ function StudentsPage() {
              setLoading(false);
          });
 
-    }
+    },[gradeSelected,sectionSelected]);
 
    
 
@@ -277,7 +280,7 @@ columnHelper.display({
      
 }),
 
-],[])
+],[gradeSelected])
 
 const handleChange =(e)=>{
   setGradeSelected(e.target.value)

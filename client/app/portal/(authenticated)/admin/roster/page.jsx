@@ -16,7 +16,6 @@ import { Printer, Users,  } from "lucide-react"
 import RosterTable from '@/components/roster/RosterTable';
 import PromotionModal from '@/components/dashboard/Modals/PromotionModal';
 
-const columnHelper = createColumnHelper()
 
 const sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
@@ -446,6 +445,7 @@ if(showerror){
   toggleModal={toggleModal}
   togglePromotionModal={togglePromotionModal}
   findCourseResult={findCourseResult}
+  section={sectionSelected}
 />
 
   {/* </div> */}

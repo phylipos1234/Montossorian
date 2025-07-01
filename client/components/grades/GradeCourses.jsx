@@ -206,7 +206,7 @@ if(showerror){
          
       
        
-      <AddCourse setting={setting} open={open} toggleModal={toggleModal} selectedCourse={selectedCourse}  gradeOptions={gradeOptions} getCourses={getCourses} />
+      <AddCourse setting={setting} open={open} toggleModal={toggleModal} selectedCourse={selectedCourse}  gradeSelected={gradeSelected} getCourses={getCourses} />
 
       
         </div>

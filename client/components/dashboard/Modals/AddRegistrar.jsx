@@ -59,7 +59,6 @@ const schema = yup.object().shape({
     
   phone: yup
     .string()
-    .matches(/^[0-9]{10,15}$/, 'Phone number must be between 10 to 15 digits')
     .required('Phone number is required'),
 
   gender: yup

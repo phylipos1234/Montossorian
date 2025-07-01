@@ -54,16 +54,10 @@ const schema = yup.object().shape({
 
 
 
-export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCourses }) {
-  const [selectedGrade, setSelectedGrade] = React.useState(null);
+export default function AddCourse({ open,setting, toggleModal,gradeSelected,getCourses }) {
   
  
-  const handleGradeChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    setSelectedGrade(value);
-  };
+
 
   const router = useRouter();
 
@@ -83,7 +77,7 @@ export default function AddCourse({ open,setting, toggleModal,gradeOptions,getCo
     console.log("data", data);
     const payload= {
       name: data.name,
-      grade: selectedGrade,
+      grade: gradeSelected,
     }
     // return;
     try {

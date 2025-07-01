@@ -26,7 +26,6 @@ const schema = yup.object().shape({
     absentDays: yup
       .number()
       .integer()
-      .positive()
       .required("Absent days is required"),
       remark: yup
       .string()

@@ -106,18 +106,18 @@ function StudentSemesterReport({user}) {
                 withCredentials:true
             })
            const data = response.data
-           const finalExam =data.categories.find(cat=>cat.name==="Final Exam")
+          //  const finalExam =data.categories.find(cat=>cat.name==="Final Exam")
            const otherCategories=data.categories.filter(cat=>cat.name!=="Final Exam")
            const otherPercentage=otherCategories.reduce((acc,cat)=>acc+cat.percentage,0)
-           const otherCategory ={
-              name:"Other",
-              percentage:otherPercentage
-           }
+          //  const otherCategory ={
+          //     name:"Other",
+          //     percentage:otherPercentage
+          //  }
            const totalCategory={
               name:"Total",
               percentage:100
            }
-            setAssessmentCategories([...otherCategories,otherCategory,finalExam,totalCategory]);
+            setAssessmentCategories([...otherCategories,totalCategory]);
             setLoading(false);
     
         } catch (error) {

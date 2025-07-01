@@ -7,7 +7,7 @@ import { useState } from "react"
 
 
 
-const RosterTable = ({ students, gradeSelected, toggleModal,togglePromotionModal, findCourseResult }) => {
+const RosterTable = ({ students, gradeSelected,section, toggleModal,togglePromotionModal, findCourseResult }) => {
   const [expandedStudent, setExpandedStudent] = useState(null)
 
   return (
@@ -16,7 +16,7 @@ const RosterTable = ({ students, gradeSelected, toggleModal,togglePromotionModal
         <div className="flex items-center gap-2">
           <ClipboardList className="h-5 w-5 text-blue-600" />
           <CardTitle className="text-xl font-semibold">
-            Student Roster - Grade {gradeSelected?.grade} • Section {gradeSelected?.section}
+            Student Roster - Grade {gradeSelected?.grade} • Section {section}
           </CardTitle>
         </div>
       </CardHeader>

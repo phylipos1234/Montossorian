@@ -8,7 +8,7 @@ import {
 // import multer from 'multer'
 // const upload = multer({dest:'uploads'})
 
-import { approveStudent, fetchStudentsAssessment, getAllStudents, getGradeStudents, getSectionStudents, getStudent, getStudentAnalysis, getStudentRank, getStudentReport, getStudentResults, getStudentsSemesterAssessment, modifyStudent, registerStudent } from '../controllers/studentController'
+import { approveStudent, fetchStudentsAssessment, getAllStudents, getGradeStudents, getSectionStudents, getStudent, getStudentAnalysis, getStudentRank, getStudentReport, getStudentResults, getStudentsSemesterAssessment, modifyStudent, modifyStudentPaymentStatus, registerStudent } from '../controllers/studentController'
 import { promoteStudent } from '../controllers/enrollmentController'
 // import { uploadFile } from '../middleware/uploadFile'
 
@@ -43,6 +43,7 @@ studentRoute.get('/sections/assessment',protect,fetchStudentsAssessment)
 studentRoute.get('/sections/result',protect,getSectionStudents)
 studentRoute.put('/enrollment/:enrollmentId/promote',protect,promoteStudent)
 studentRoute.get('/:id',protect,getStudent)
+studentRoute.put('/:id/payment-status',protect,modifyStudentPaymentStatus)
 studentRoute.put('/:id',protect,modifyStudent)
 
 export default studentRoute
