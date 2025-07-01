@@ -40,7 +40,7 @@ export async function createDefaultSettings() {
     const superAdmin = new User({
       firstName: 'Super',
       middleName: 'Admin',
-      userName:'admin',
+      userName:'superadmin18',
       email: 'admin@example.com',
       password: 'admin1234',
       tempPassword:'admin1234',
