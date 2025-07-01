@@ -69,7 +69,7 @@ export async function createDefaultSettings() {
                             { name: 'Class Participation', percentage: 30, isFinal: false },
                             { name: 'Activities', percentage: 30, isFinal: false },
                             { name: 'Projects', percentage: 20, isFinal: false },
-                            { name: 'Final Assessment', percentage: 20, isFinal: true }
+                            { name: 'Homework', percentage: 20, isFinal: false }
                         ]
                         : [
                             // Regular grades categories
