@@ -11,7 +11,7 @@ const HomePage = () => {
 
   useEffect(() => {
     const animateCounters = () => {
-      const targets = { students: 450, staff: 35, years: 15 }
+      const targets = { students: 2500, staff: 35, years: 15 }
       const duration = 2000
       const steps = 60
       const stepTime = duration / steps

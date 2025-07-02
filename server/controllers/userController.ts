@@ -132,29 +132,43 @@ export const getUser = asyncError(
 
 export const updateUser = asyncError(
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if (req.body.password || req.body.passwordConfirm) {
-      return next(
-        new AppError(
-          'This route is not for password updates. Please use /updateMyPassword.',
-          400,
-        ),
-      )
-    }
+    const {role}=req.params
+    
+  if(role==='student'){
+    const updatedStudent = await Student.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    })
+    res.status(200).json({
+      status: 'success',
+      data: {
+        user: updatedStudent,
+      },
+    })
+  }else{
 
-    if (req.file) req.body.photo = req.file.filename
     const updateUser = await User.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     })
-
     res.status(200).json({
       status: 'success',
       data: {
         user: updateUser,
       },
     })
+  }
+
+  
+
+
+
+    
   },
 )
+
+
+
 export const deleteUser = asyncError(
   async (req: Request, res: Response, ): Promise<void> => {
     await User.findByIdAndDelete(req.params.id)
@@ -202,7 +216,6 @@ export const changePassword = asyncError(
   async (req: Request, res: Response): Promise<void> => {
     const {newPassword}=req.body
     const {id,role}=req.params
-    console.log("change password called for user with id",id,role)
     
   let existingUser =  null
   if(role==='student'){

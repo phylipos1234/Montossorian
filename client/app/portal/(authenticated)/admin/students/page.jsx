@@ -117,7 +117,6 @@ function StudentsPage() {
     
 
     const handleChangeAccess = useCallback( async (id,status)=>{
-      // return
       try {
                swal.fire({
                    title: 'Loading...',
@@ -145,7 +144,7 @@ function StudentsPage() {
        
         swal.fire("Error","something went wrong", "error");
       }
-    },[gradeSelected]);
+    },[gradeSelected,sectionSelected]);
 
     useEffect(() => {
       getGradeOptions()

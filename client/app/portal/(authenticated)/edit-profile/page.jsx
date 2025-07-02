@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Image from 'next/image'
+import { usePortal } from '@/context/PortalContext'
+
 
 const roleConfig = {
   student: {
@@ -35,6 +37,7 @@ const roleConfig = {
 }
 
 export default function EditProfile() {
+  const {user} = usePortal()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -109,7 +112,9 @@ export default function EditProfile() {
     setLoading(true)
     const url = `${process.env.NEXT_PUBLIC_API_URL}/users/update-user/${profileData._id}`
     try {
-      await axios.put(url, profileData)
+      await axios.put(url, profileData,{
+        withCredentials: true
+      })
       
       toast.success("Profile updated successfully")
       await getMe()
@@ -160,6 +165,7 @@ export default function EditProfile() {
                       <Input
                         id="firstName"
                         name="firstName"
+                        disabled={user.role === 'student'}
                         value={profileData.firstName}
                         onChange={handleChange}
                         className="mt-1"
@@ -170,6 +176,7 @@ export default function EditProfile() {
                       <Input
                         id="middleName"
                         name="middleName"
+                        disabled={user.role === 'student'}
                         value={profileData.middleName}
                         onChange={handleChange}
                         className="mt-1"
@@ -180,6 +187,7 @@ export default function EditProfile() {
                       <Input
                         id="lastName"
                         name="lastName"
+                        disabled={user.role === 'student'}
                         value={profileData.lastName}
                         onChange={handleChange}
                         className="mt-1"
@@ -218,6 +226,7 @@ export default function EditProfile() {
                           id="email"
                           name="email"
                           type="email"
+                          disabled={user.role === 'studet'}
                           value={profileData.email}
                           onChange={handleChange}
                           className="mt-1"
@@ -228,6 +237,7 @@ export default function EditProfile() {
                         <Input
                           id="phone"
                           name="phone"
+                          disabled={user.role === 'student'}
                           type="tel"
                           value={profileData.phone}
                           onChange={handleChange}

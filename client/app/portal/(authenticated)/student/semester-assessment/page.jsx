@@ -4,6 +4,7 @@ import { usePortal } from '@/context/PortalContext'
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import StudentSemesterReport from '@/components/grade_report/StudentSemesterReport';
+import { Mail } from 'lucide-react'
 
 
 

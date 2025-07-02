@@ -587,24 +587,32 @@ export const resetPassword = asyncError(
 
 export const updatePassword = asyncError(
   async (req: Request, res: Response, next: NextFunction) => {
-    // 1) Get user from collection
-    const user = await User.findById((req as any).user._id).select('+password')
 
-    // 2) Check if POSTed current password is correct
+    const {role}=req.params
+    
+ 
+  let user;
+
+  if(role==='student'){
+    user = await Student.findById((req as any).user._id).select('+password')
+  }else{
+
+    user = await User.findById((req as any).user._id).select('+password')
+  }
+
     if (
       !(await user.correctPassword(req.body.currentPassword, user.password))
     ) {
       return next(new AppError('Your current password is wrong.', 401))
     }
 
-    // 3) If so, update the password
     user.password = req.body.password
     user.confirmPassword = req.body.confirmPassword
     await user.save()
-    // User.findByIdAndUpdate will NOT work as intended!
 
-    // 4) Log the user in, send JWT
     createSendToken(user, 200, res)
+
+
   },
 )
 

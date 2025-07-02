@@ -1,5 +1,5 @@
 'use client'
-import React, { useState,useEffect, useMemo } from 'react'
+import React, { useState,useEffect, useMemo, useCallback } from 'react'
 import axios from 'axios';
 import {
   createColumnHelper,
@@ -116,7 +116,7 @@ function GradeStudents({gradeSelected}) {
 
     
 
-    const handleChangeAccess = async (id,status)=>{
+    const handleChangeAccess = useCallback( async (id,status)=>{
       try {
                swal.fire({
                    title: 'Loading...',
@@ -129,12 +129,12 @@ function GradeStudents({gradeSelected}) {
                     
                  
                  
-                   });
-        const response = await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/students/${id}`,{
-          payment:status
-        },{
-          withCredentials:true
-        });
+                  });
+                  const response = await axios.put(`${process.env.NEXT_PUBLIC_API_URL}/students/${id}/payment-status`,{
+                    payment:status
+                  },{
+                    withCredentials:true
+                  });
         swal.close()
         swal.fire("Success", "Payment status changed successfuly.", "success");
        
@@ -143,13 +143,13 @@ function GradeStudents({gradeSelected}) {
        
         swal.fire("Error","something went wrong", "error");
       }
-    }
+    },[gradeSelected,sectionSelected]);
 
     useEffect(() => {
       getGradeOptions()
     }, []);
 
-    const getStudents = async ()=>{
+    const getStudents =useCallback( async ()=>{
         axios.get(`${process.env.NEXT_PUBLIC_API_URL}/students/grade/section?grade=${gradeSelected}&section=${sectionSelected}`,{
             
             withCredentials:true
@@ -178,7 +178,7 @@ function GradeStudents({gradeSelected}) {
              setLoading(false);
          });
 
-    }
+    }, [gradeSelected,sectionSelected]);
 
    
 

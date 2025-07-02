@@ -195,7 +195,7 @@ const SideBarMenu = () => {
           <SidebarItem 
             icon={item.icon} 
             text={item.text} 
-            active={selectedTab === item.tab || pathname === item.path}
+            active={pathname === item.path}
           />
         </div>
       ))}
